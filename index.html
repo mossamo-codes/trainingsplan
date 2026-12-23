@@ -155,6 +155,34 @@ body.tim main{padding-bottom:170px}
 .row input:focus{outline:2px solid var(--accLine);outline-offset:1px}
 .cols{display:grid;grid-template-columns:3.2em 1fr 1fr 48px;gap:8px;font-size:12px;color:var(--mut);margin-top:6px;text-align:center}
 .cols.b,.row.b{grid-template-columns:3.2em 1fr 48px}
+/* Feedback pro Übung: Belastung als Auswahl, Kommentar zugeklappt */
+.fb{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fb .lv{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:15px;font-weight:700}
+.fb select{width:100%;min-height:44px;padding:8px 10px;font:inherit;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fb select:focus{outline:2px solid var(--accLine);outline-offset:1px}
+:is(.fb,.ufb) summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px;font-weight:700}
+:is(.fb,.ufb) summary::-webkit-details-marker{display:none}
+:is(.fb,.ufb) summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 6px 0 auto;border:solid var(--mut);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+:is(.fb,.ufb) [open]>summary::after,.ufb[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+:is(.fb,.ufb) summary:focus-visible{outline:2px solid var(--accLine);outline-offset:2px;border-radius:4px}
+.fb summary span{color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb [open]>summary span{display:none}
+.fb textarea{margin-top:0}
+.last .fbt,.det .fbt,.fbt{display:inline-block;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:800;background:var(--line);color:var(--ink);white-space:nowrap}
+.last .fbt.f-ok,.det .fbt.f-ok,.fbt.f-ok{background:var(--acc);color:var(--accInk)}
+.det .fbc{margin:-1px 0 6px;color:var(--ink);overflow-wrap:anywhere}
+.ufb{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+.ufb ul{list-style:none;margin:0;padding:0}.ufb li{border-top:1px solid var(--line);padding:10px 0}
+:is(.ufb,.efb) .top{display:flex;justify-content:space-between;align-items:center;gap:8px}:is(.ufb,.efb) p{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
+.efb{margin-top:10px;padding:8px 10px;border-left:3px solid var(--accLine);background:var(--bg);border-radius:0 8px 8px 0}.efb small{color:var(--mut);font-size:13px}
+/* Gewichtsvorschlag */
+.sug{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:2px solid var(--accLine);border-radius:10px;background:var(--bg)}
+.sug p{margin:0;font-size:13px;color:var(--mut);grid-column:1/-1}.sug .q{font-weight:700}
+.sug .big{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.sug .big b{font-size:23px;font-weight:800;line-height:1.2;white-space:nowrap}
+.sug .why{order:3}.sug .act{display:flex;align-items:center;justify-content:flex-end;min-height:44px}
+.sug button{min-height:44px;border:0;border-radius:10px;padding:0 14px;background:var(--acc);color:var(--accInk);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.sug button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sug .yes{font-size:14px;font-weight:700;color:var(--ink)}
 .addset{all:unset;cursor:pointer;margin-top:10px;font-size:14px;font-weight:700;color:var(--mut);padding:8px 0;min-height:28px}
 .addset:focus-visible{outline:2px solid var(--acc)}
 .edbtn{display:block;width:100%;min-height:48px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -252,6 +280,7 @@ textarea:focus{outline:2px solid var(--accLine);outline-offset:1px}
 .lang{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
 .lang button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0 2px;font-size:min(15px,4.2vw)}
 .lang button[aria-pressed=true]{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}
+.lang.pre{margin:0 0 10px}.lang.pre button{min-height:40px;font-size:14px}
 .lang button:focus-visible,.days button:focus-visible{outline:2px solid var(--ink)}
 body.edit .normal{display:none}
 body:not(.edit) .editonly{display:none}
@@ -338,7 +367,68 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 .det{font-size:14px;margin:8px 0 0;display:grid;gap:4px}
 .det div{display:grid;grid-template-columns:1fr auto;gap:8px}
 .det span{color:var(--mut)}
-.del{margin-top:10px;font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--bad);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+.del,.chg{margin-top:10px;font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--bad);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+.chg{color:var(--ink);margin-right:8px}
+#fix{width:100%;max-width:640px;max-height:calc(100dvh - 36px);margin:auto auto 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#fix::backdrop{background:rgb(6 14 21/.62)}
+#fix h2{margin:0;font-size:24px}#fix h3{margin:16px 0 0;font-size:17px}#fix .row span{font-size:13px;color:var(--mut);font-weight:700}
+#fix .row input{border:1px solid var(--line);background:var(--card)}#fix .row:has(+.bad) input{border-color:var(--bad)}
+.bad{margin:6px 0 0;color:var(--bad);font-size:14px;font-weight:700}
+/* Rekorde und Medaillen (siehe MEDALS) */
+.cupi{width:17px;height:17px;vertical-align:-3px}
+.last .rek{display:block;margin-top:3px}.last .rek b{color:var(--ink)}
+.hist .rk{margin-left:auto;display:inline-flex;gap:4px;align-items:center;font-size:13px;font-weight:700}
+#wins{margin-top:0;display:grid;gap:12px}#wins .edbtn{margin:0}#wins[hidden]{display:none}
+.wrow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.wrow .cup{width:62px;height:62px}.wrow h2{margin:0}.wrow .nx{width:62px;text-align:center}.wrow .nx .med{width:52px;display:block;margin:auto}.wrow .nx+div p:first-child{margin:0}.wrow p{margin:3px 0 0;font-size:15px}
+.way2{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.way2 i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+dialog.win{width:calc(100% - 28px);max-width:420px;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:0;border-radius:24px;background:var(--bg);color:var(--ink);overflow:hidden auto;overscroll-behavior:contain;text-align:center}
+dialog.win::backdrop,:is(#all,#rank)::backdrop{background:rgb(6 14 21/.66)}
+dialog.win[open]{animation:grow .3s cubic-bezier(.2,.8,.3,1) both}
+.win .stage{position:relative;height:236px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 76%,var(--deep)))}
+.win .rays{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px;background:repeating-conic-gradient(rgb(255 255 255/.24) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(#000 20%,transparent 66%);mask:radial-gradient(#000 20%,transparent 66%);animation:turn 36s linear infinite}
+.win .cup,.win .stage .med{position:absolute;left:50%;top:50%}
+.win .cup{width:172px;height:172px;margin:-86px;animation:drop .75s cubic-bezier(.3,1.5,.5,1) .15s both;transform-origin:50% 92%}
+.win .stage .med{width:158px;height:190px;margin:-99px -79px;animation:coin 1.05s cubic-bezier(.2,.8,.3,1) .1s both}
+.win .tw{position:absolute;inset:0;width:100%;height:100%;fill:#fff}.win .tw path{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out .7s infinite both}.win .tw path:nth-child(2n){animation-delay:1.3s}.win .tw path:nth-child(3n){animation-delay:1.9s}
+.win .cf{position:absolute;left:50%;top:44%;width:9px;height:14px;border-radius:2px;opacity:0;animation:conf 1.9s cubic-bezier(.15,.6,.5,1) .45s both}
+.win .in{padding:16px 18px 18px}@media(max-height:640px){.win .stage{height:176px}.win .cup{scale:.78}.win .stage .med{scale:.8}}
+.win .up{margin:0;font-size:25px;line-height:1.15;font-weight:800;font-stretch:115%}
+.win .hx{margin:12px 0 0;font-size:18px;font-weight:700}
+.win .val{margin:0;font-size:min(44px,11vw);line-height:1.15;font-weight:800;font-stretch:115%;font-variant-numeric:tabular-nums;animation:pop .5s cubic-bezier(.3,1.5,.5,1) .65s both}
+.win .was{margin:4px 0 0;font-size:15px;color:var(--mut)}.win .was b{color:var(--ink)}
+.win ul{list-style:none;margin:14px 0 0;padding:0;text-align:left}.win li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px;font-weight:700}.win li span{margin-left:auto;white-space:nowrap}
+.win .save{margin:16px 0 0}.win .edbtn{margin:10px 0 0}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes drop{from{transform:translateY(-190px) scale(.8,1.1);opacity:0}55%{transform:translateY(0) scale(1.1,.88);opacity:1}}
+@keyframes coin{from{transform:translateY(40px) rotateY(540deg) scale(.4);opacity:0}30%{opacity:1}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes conf{0%{opacity:1;transform:translate(0,0)}75%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.win,.win *{animation:none!important}.win .cf{display:none}}
+:is(#all,#rank){width:100%;max-width:640px;height:calc(100dvh - 36px);max-height:none;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+:is(#all,#rank) .top{display:grid;grid-template-columns:auto 1fr 44px;gap:12px;align-items:center;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 82%,var(--deep)));color:var(--deep)}
+:is(#all,#rank) .top .cup{width:70px;height:70px}:is(#all,#rank) .top h2{margin:0;font-size:min(27px,6.8vw);line-height:1.1;font-weight:800;font-stretch:115%}:is(#all,#rank) .top p{margin:4px 0 0;font-size:15px;font-weight:700}
+:is(#all,#rank) .x{align-self:start;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--deep);color:#fff;font:700 20px/1 Archivo,system-ui,sans-serif;cursor:pointer}
+:is(#all,#rank) .in{padding:12px 16px calc(20px + env(safe-area-inset-bottom))}:is(#all,#rank) h3{margin:18px 0 8px}:is(#all,#rank) h3:first-child{margin-top:4px}
+.fam{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:var(--card);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.fam b{display:block;font-size:17px;line-height:1.2}.fam small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.fam .m3{display:flex;gap:5px}.fam .med{width:46px;height:56px}
+:is(#all,#rank) .in>.hint{margin:0 0 10px}
+.fam.one{grid-template-columns:auto 1fr}.fam.one .med{width:50px;height:60px}
+.tin{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.tin div{display:grid;justify-items:center;gap:4px;background:var(--card);border-radius:14px;padding:11px 8px;text-align:center;font-size:14px;font-weight:700;line-height:1.25}.tin .med{width:54px;height:65px}
+.recs{list-style:none;margin:0;padding:0}.recs li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}.recs b{font-size:16px}.recs small{grid-column:1/-1;color:var(--mut);font-size:13px}
+/* Rangliste (siehe rankOf) */
+.rt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+.rt th,.rt td{padding:11px 0;text-align:center;border-top:1px solid var(--line);font-size:17px;font-weight:800}
+.rt thead th{border:0;padding:2px 0 7px;font-size:11px;font-weight:700;color:var(--mut)}.rt thead svg{display:block;width:24px;height:24px;margin:0 auto 3px}
+.rt col.p{width:32px}.rt col.m{width:39px}
+.rt tbody th{text-align:left;font-size:16px;line-height:1.2;overflow-wrap:anywhere;padding-right:6px}.rt .pl{text-align:left;padding-left:8px}
+.rt .z{color:var(--mut);font-weight:500}
+.rt .me :is(td,th){background:color-mix(in srgb,var(--acc) 24%,var(--bg));border-top-color:transparent}.rt .me td:first-child{border-radius:10px 0 0 10px}.rt .me td:last-child{border-radius:0 10px 10px 0}
+.rt .no td{font-size:14px;font-weight:500;color:var(--mut);text-align:right;padding-right:8px}
+.rbox{background:var(--card);border-radius:14px;padding:13px 14px;margin:14px 0 0;font-size:15px;line-height:1.4}.rbox b{display:block;font-size:16px;margin-bottom:2px}.rbox p{margin:0}
+#rank .edbtn{margin:14px 0 0}#rank .save{margin:16px 0 0}#rank label{display:block;margin:16px 0 5px;font-size:14px;font-weight:700;color:var(--mut)}
+#rank input{width:100%;box-sizing:border-box;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:8px 12px}#rank .lead{margin:4px 0 14px;font-size:16px;line-height:1.4}
+@media(max-width:359px){.rt thead span{display:none}.rt col.m{width:27px}.rt col.p{width:27px}.rt th,.rt td{font-size:16px}}
 .empty{color:var(--mut);font-size:14px}
 .note{color:var(--mut);font-size:12px;margin:24px 0 8px;text-align:center}
 .note.ver{margin:0 0 4px;font-weight:700}
@@ -361,12 +451,14 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <button class="save" id="loGo">Einloggen</button>
 <div class="msg" id="loMsg" role="alert"></div>
 <button type="button" class="edbtn" id="loNew" hidden>Registrieren</button>
+<div class="lang pre" role="group" aria-label="Sprache"><button type="button" data-lang="de" lang="de">Deutsch</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ro" lang="ro">Română</button></div>
 </div>
 </form>
 <form id="reg" hidden novalidate>
 <div class="lbox">
 <h2 id="rgT">Registrieren</h2>
 <div id="rgIn">
+<div class="lang pre" role="group" aria-label="Sprache"><button type="button" data-lang="de" lang="de">Deutsch</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ro" lang="ro">Română</button></div>
 <label for="rgLab">Name</label><input id="rgLab" name="label" maxlength="40" autocomplete="name">
 <label for="rgUsr">Benutzername</label><input id="rgUsr" name="username" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
 <label for="rgMail">E-Mail-Adresse</label><input id="rgMail" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" autocapitalize="none">
@@ -374,7 +466,7 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <p class="hint">Mindestens 8 Zeichen, ohne Leerzeichen.</p>
 <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="keep"><input type="checkbox" name="consent"><span>Ich bin einverstanden, dass meine Angaben, Trainings und mein Körpergewicht in meinem Konto gespeichert werden.</span></label>
-<details><summary>Was passiert mit deinen Daten?</summary><p class="hint">Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto und stellt deinen Trainingsplan zusammen, andere Benutzer sehen nichts von dir. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.</p></details>
+<details><summary>Was passiert mit deinen Daten?</summary><p class="hint">Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto und dein Feedback zu Übungen (Belastung und Kommentar) und stellt deinen Trainingsplan zusammen, andere Benutzer sehen nichts von dir. Nur wenn du freiwillig bei der Rangliste mitmachst, sehen die anderen Teilnehmer dort deinen Namen und deine Medaillen. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.</p></details>
 </div>
 <div class="msg" id="rgMsg" role="alert"></div>
 <button class="save" id="rgGo">Registrieren</button>
@@ -444,6 +536,7 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <section class="ex ed" id="auto" data-art="bar" hidden></section>
 </div>
 <div class="view v-hist">
+<section class="ex" id="wins" hidden></section>
 <h3>Trainings</h3>
 <ul class="hist" id="hist"><li class="empty">Lade Verlauf …</li></ul>
 <h3>Körpergewicht</h3>
@@ -489,6 +582,10 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 </div>
 </main>
 <dialog id="big" aria-labelledby="bigT"></dialog>
+<dialog id="fix" class="ed" aria-labelledby="fixT"></dialog>
+<dialog id="win" class="win" aria-labelledby="winT"></dialog>
+<dialog id="all" aria-labelledby="allT"></dialog>
+<dialog id="rank" aria-labelledby="rankT"></dialog>
 <nav id="nav" aria-label="Bereiche"><div class="in"><button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-go="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg><span>Training</span></button><button data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>Verlauf</span></button><button data-go="prem" class="locked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z"/></svg><span>Premium</span></button><button data-go="users" id="navU" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.500 2.900-5.500 6.500-5.500s6.500 2 6.500 5.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.900c2.200.7 3.500 2.500 3.500 5.100"/></svg><span>Benutzer</span></button><button data-go="prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.500 8-6.500s8 2.500 8 6.500"/></svg><span>Profil</span></button></div></nav>
 <script>
 {
@@ -509,6 +606,12 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.14.1",d:"2026-12-23",x:[["Rangliste: Auf zwei Handys stimmen die Medaillen jetzt immer, und alte Tippfehler wie 8050 kg geben keine Medaille","Leaderboard: medals now stay correct on two phones, and old typos such as 8050 kg no longer earn a medal","Clasament: medaliile sunt acum corecte și pe două telefoane, iar greșelile vechi, de exemplu 8050 kg, nu mai aduc medalii"]]},
+{v:"0.14.0",d:"2026-12-23",x:[["Rangliste: Vergleiche deine Medaillen mit den anderen, zu finden unter „Verlauf“. Mitmachen ist freiwillig, die anderen sehen nur deinen Namen und deine Medaillen","Leaderboard: compare your medals with others, shown under “History”. Joining is optional, and others only see your name and your medals","Clasament: compară-ți medaliile cu ale celorlalți, în „Istoric”. Participarea este opțională, iar ceilalți văd doar numele și medaliile tale"]]},
+{v:"0.13.0",d:"2026-12-23",x:[["Neuer Rekord? Nach dem Speichern springt ein Pokal auf. Dazu gibt es Medaillen von Blech bis Platin, alle zu sehen unter „Verlauf“","New record? A trophy pops up after you save. There are also medals from tin to platinum, all shown under “History”","Record nou? După salvare apare un trofeu. Primești și medalii, de la tablă la platină, toate în „Istoric”"]]},
+{v:"0.12.0",d:"2026-12-23",x:[["Die App schlägt dir für jede Übung ein Gewicht vor. Grundlage ist, wie die Belastung beim letzten Mal war. Du kannst es übernehmen oder ändern","The app suggests a weight for each exercise, based on how hard it was last time. You can use it or change it","Aplicația îți sugerează o greutate pentru fiecare exercițiu, în funcție de cât de greu a fost data trecută. O poți aplica sau schimba"]]},
+{v:"0.11.0",d:"2026-12-23",x:[["Nach jeder Übung kannst du angeben, wie die Belastung war, und einen Kommentar schreiben. Beides liest auch der Admin, damit er deinen Plan anpassen kann","After each exercise you can say how hard it was and write a comment. The admin can read both to adjust your plan","După fiecare exercițiu poți spune cât de greu a fost și poți scrie un comentariu. Adminul le citește pe amândouă, ca să-ți poată adapta planul"]]},
+{v:"0.10.1",d:"2026-12-23",x:[["Eingetragene Werte bleiben stehen, auch wenn die Seite neu lädt","Values you’ve entered stay, even if the page reloads","Valorile introduse rămân, chiar dacă pagina se reîncarcă"],["Tippfehler wie 9999 kg fallen beim Speichern auf, mit Hinweis am Feld","Typos like 9999 kg are caught when saving, with a hint next to the field","Greșelile de tastare, cum ar fi 9999 kg, sunt observate la salvare, cu un mesaj lângă câmp"],["Gespeicherte Trainings lassen sich im Verlauf bearbeiten","Saved workouts can be edited in the history","Antrenamentele salvate pot fi editate în istoric"],["Sprachwahl im Login und bei der Registrierung, am Anfang gilt die Sprache des Handys","Choose the language at login and sign-up; it starts in your phone’s language","Alegi limba la conectare și la înregistrare; la început e limba telefonului"]]},
 {v:"0.10.0",d:"2026-12-23",x:[["Jedes Workout of the Week hat jetzt ein kurzes Video, das alle Übungen in einem zügigen Durchgang zeigt","Every Workout of the Week now has a short video showing all exercises in one quick run-through","Fiecare Workout of the Week are acum un video scurt care arată toate exercițiile într-o trecere rapidă"]]},
 {v:"0.9.0",d:"2026-12-23",x:[["Workout of the Week „Ruder-Fünfer“: Ein kurzes Video zeigt alle drei Übungen in einem zügigen Durchgang","Workout of the Week “Rowing Five”: a short video shows all three exercises in one quick run-through","Workout of the Week „Cinci la vâsle”: un video scurt arată toate cele trei exerciții într-o trecere rapidă"]]},
 {v:"0.8.0",d:"2026-12-23",x:[["Tippe auf den Namen einer Übung: Eine große Ansicht zeigt die Muskeln und erklärt, wofür die Übung gut ist","Tap the name of an exercise: a large view shows the muscles and explains what it’s good for","Atinge numele unui exercițiu: o vedere mare arată mușchii și explică la ce te ajută"]]},
@@ -568,6 +671,87 @@ B:[
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
 const EN={
+"Rangliste":"Leaderboard",
+"Rangliste lädt …":"Loading leaderboard …",
+"Die Rangliste lädt gerade nicht. Bitte später nochmal öffnen.":"The leaderboard won't load right now. Please open it again later.",
+"Platz {0} von {1}":"Place {0} of {1}",
+"Noch ohne Platz":"Not ranked yet",
+"Medaillen vergleichen":"Compare medals",
+"noch keine Medaille":"no medal yet",
+" und ":" and ",
+"Noch {0}-mal {1}, dann ziehst du an {2} vorbei.":"{0} more {1} and you pass {2}.",
+"Noch macht sonst niemand mit.":"Nobody else has joined yet.",
+"Deine erste Medaille gibt es schon für ein gespeichertes Training.":"You get your first medal for just one saved workout.",
+"So wird gereiht":"How the ranking works",
+"Mehr Platin steht vorn. Bei Gleichstand zählt Gold, dann Silber, Bronze und Blech. Wer genau gleich viele hat, teilt sich den Platz.":"More platinum ranks higher. If that's equal, gold counts, then silver, bronze and tin. Anyone with exactly the same medals shares the place.",
+"Name oder Teilnahme ändern":"Change name or leave",
+"Miss dich mit den anderen Mitgliedern. Mitmachen ist freiwillig, und nur wer mitmacht, sieht die Rangliste.":"See how you compare with other members. Joining is optional, and only those who join can see the leaderboard.",
+"Dein Name in der Rangliste":"Your name on the leaderboard",
+"Ein Spitzname geht auch.":"A nickname is fine too.",
+"Das sehen die anderen":"What others see",
+"Deinen Namen und wie viele Medaillen du von jeder Sorte hast. Bei Platin wissen sie also, dass du 100 kg geschafft hast.":"Your name and how many medals of each kind you have. So with platinum, they know you lifted 100 kg.",
+"Das bleibt privat":"What stays private",
+"Deine Trainings, Gewichte, Rekorde und dein Körpergewicht. Auch bei welcher Übung du eine Medaille geholt hast, sieht niemand.":"Your workouts, weights, records and body weight. Nobody sees which exercise earned you a medal either.",
+"Mitmachen":"Join",
+"Nicht mehr mitmachen":"Leave the leaderboard",
+"Du kannst jederzeit wieder aussteigen. Dann verschwindet dein Eintrag sofort.":"You can leave at any time. Your entry then disappears right away.",
+"Rekorde und Medaillen":"Records and medals",
+"Rekord":"Record",
+"Rekorde":"Records",
+"1 Rekord":"1 record",
+"{0} Rekorde":"{0} records",
+"Medaillen":"Medals",
+"{0} von {1}":"{0} of {1}",
+"Als Nächstes: {0}":"Up next: {0}",
+"Alle ansehen":"View all",
+"Alles geschafft!":"All done!",
+"noch nicht freigeschaltet":"not unlocked yet",
+"Bronze":"Bronze",
+"Silber":"Silver",
+"Gold":"Gold",
+"Blech":"Tin",
+"Platin":"Platinum",
+"Dranbleiber":"Staying power",
+"{0} von {1} Trainings":"{0} of {1} workouts",
+"{0} Trainings geschafft.":"{0} workouts done.",
+"Rekordjäger":"Record hunter",
+"{0} von {1} Rekorden":"{0} of {1} records",
+"{0} Rekorde geschafft.":"{0} records set.",
+"Dein erster Rekord.":"Your first record.",
+"Starke Wochen":"Strong weeks",
+"{0} von {1} Wochen mit 2 Trainings":"{0} of {1} weeks with 2 workouts",
+"{0} Wochen mit mindestens 2 Trainings.":"{0} weeks with at least 2 workouts.",
+"Stärker geworden":"Getting stronger",
+"{0} von {1} % mehr in einer Übung":"{0} of {1}% more on one exercise",
+"{0} % mehr Gewicht in einer Übung.":"{0}% more weight on one exercise.",
+"Tonnenweise":"Tons moved",
+"{0} von {1} Tonnen bewegt":"{0} of {1} tonnes moved",
+"{0} Tonnen bewegt.":"{0} tonnes moved.",
+"Workout of the Week":"Workout of the Week",
+"{0} von {1} geschafft":"{0} of {1} done",
+"{0} Workouts of the Week geschafft.":"{0} Workouts of the Week done.",
+"Erstes Training":"First workout",
+"Dein erstes Training ist gespeichert.":"Your first workout is saved.",
+"Erstes Workout of the Week":"First Workout of the Week",
+"Dein erstes Workout of the Week ist gespeichert.":"Your first Workout of the Week is saved.",
+"Erstes Schwimmen":"First swim",
+"Dein erstes Schwimmtraining ist gespeichert.":"Your first swim is saved.",
+"Erstes Radfahren":"First bike ride",
+"Dein erstes Radtraining ist gespeichert.":"Your first bike workout is saved.",
+"{0} von {1} kg":"{0} of {1} kg",
+"100 kg geschafft. Ein echter Meilenstein!":"100 kg done. A real milestone!",
+"Blech: das erste Mal":"Tin: your first time",
+"Platin: 100 kg":"Platinum: 100 kg",
+"Drei Meilensteine für später. Lass dir Zeit, saubere Technik geht vor.":"Three milestones for later. Take your time, good form comes first.",
+"Deine Rekorde":"Your records",
+"{0} s schneller":"{0} s faster",
+"vorher":"previously",
+"Weiter":"Continue",
+"und {0} weitere":"and {0} more",
+"{0} neue Rekorde freigeschaltet!":"{0} new records unlocked!",
+"Neuer Rekord freigeschaltet!":"New record unlocked!",
+"Neue Medaille!":"New medal!",
+"{0} gibt es ab {1}.":"{0} starts at {1}.",
 "Schließen":"Close",
 "hilft mit":"also working",
 "helfen mit":"also working",
@@ -800,7 +984,7 @@ const EN={
 "E-Mail-Adresse":"Email address",
 "Ich bin einverstanden, dass meine Angaben, Trainings und mein Körpergewicht in meinem Konto gespeichert werden.":"I agree that my details, workouts and body weight are stored in my account.",
 "Was passiert mit deinen Daten?":"What happens to your data?",
-"Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto und stellt deinen Trainingsplan zusammen, andere Benutzer sehen nichts von dir. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.":"We store your name, username, email address and everything you enter in the app. The data is on a server in Frankfurt. The admin sees your account and puts your training plan together, other users see nothing about you. We only use your email address for your account. If you want your account deleted, tell the admin.",
+"Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto und dein Feedback zu Übungen (Belastung und Kommentar) und stellt deinen Trainingsplan zusammen, andere Benutzer sehen nichts von dir. Nur wenn du freiwillig bei der Rangliste mitmachst, sehen die anderen Teilnehmer dort deinen Namen und deine Medaillen. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.":"We store your name, username, email address and everything you enter in the app. The data is on a server in Frankfurt. The admin sees your account and your exercise feedback (effort and comment) and puts your training plan together, other users see nothing about you. We only use your email address for your account. If you want your account deleted, tell the admin.",
 "Zurück zum Login":"Back to login",
 "Bitte gib deine E-Mail-Adresse ein.":"Please enter your email address.",
 "Bitte setz den Haken bei der Einwilligung.":"Please tick the consent box.",
@@ -957,6 +1141,31 @@ const EN={
 "Abbrechen":"Cancel",
 "Ausgangsplan laden":"Load original plan",
 "Bemerkung (freiwillig)":"Note (optional)",
+"Vorschlag für heute":"Suggestion for today",
+"Übernehmen":"Use it",
+"Vorschlag übernehmen":"Use suggestion",
+"Übernommen":"Applied",
+"Eigenes Gewicht":"Your own weight",
+"gleich":"same",
+"Letztes Mal war es zu leicht, darum eine Stufe mehr.":"Last time was too easy, so one step up.",
+"Letztes Mal war es zu schwer, darum eine Stufe weniger.":"Last time was too hard, so one step down.",
+"Letztes Mal hat es gepasst, darum gleich viel.":"Last time was just right, so the same weight.",
+"Letztes Mal hat es gepasst, darum gleich viele.":"Last time was just right, so the same reps.",
+"Ohne Angabe zur Belastung bleibt es gleich.":"No effort selected, so it stays the same.",
+"Schaff erst in jedem Satz {0} Wdh, dann geht es hoch.":"Get {0} reps in every set first, then it goes up.",
+"Leichter geht es hier kaum. Mach lieber weniger Wdh.":"It hardly gets lighter here. Do fewer reps instead.",
+"Letztes Mal war es zu leicht, darum 1 Wdh mehr pro Satz.":"Last time was too easy, so 1 more rep per set.",
+"Letztes Mal war es zu schwer, darum 1 Wdh weniger pro Satz.":"Last time was too hard, so 1 rep less per set.",
+"Belastung":"Effort",
+"Wie war’s?":"How was it?",
+"Zu leicht":"Too easy",
+"Genau richtig":"Just right",
+"Zu schwer":"Too hard",
+"Kommentar":"Comment",
+"z. B. Die Übung mag ich nicht":"e.g. I don’t like this exercise",
+"Belastung und Kommentar liest auch der Admin, der deinen Plan zusammenstellt.":"The admin who puts your plan together can also read your effort rating and comment.",
+"Feedback zu Übungen":"Exercise feedback",
+"Das Feedback zu den Übungen lädt gerade nicht.":"The exercise feedback isn’t loading right now.",
 "z. B. Knie hat gezwickt, nächstes Mal mehr Gewicht":"e.g. knee was sore, more weight next time",
 "Training speichern":"Save workout",
 "Trainings":"Workouts",
@@ -1039,6 +1248,12 @@ const EN={
 "Noch keine Trainings gespeichert.":"No workouts saved yet.",
 "Keine Werte":"No values",
 "Eintrag löschen":"Delete entry",
+"Bitte ein Gewicht bis {0} kg eintragen, z. B. 82,5.":"Please enter a weight up to {0} kg, e.g. 82.5.",
+"Deine Eingaben vom {0} sind noch da. Speichern nicht vergessen.":"Your entries from {0} are still here. Don’t forget to save.",
+"Bitte eine ganze Zahl bis {0} eintragen.":"Please enter a whole number up to {0}.",
+"Bitte eine Zahl bis {0} eintragen.":"Please enter a number up to {0}.",
+"Training bearbeiten":"Edit workout",
+"Änderungen speichern":"Save changes",
 "bis":"to",
 "{0} Tage":"{0} days",
 "Für {0} speichern":"Save for {0}",
@@ -1263,6 +1478,87 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
 const RO={
+"Rangliste":"Clasament",
+"Rangliste lädt …":"Clasamentul se încarcă …",
+"Die Rangliste lädt gerade nicht. Bitte später nochmal öffnen.":"Clasamentul nu se încarcă acum. Deschide-l din nou mai târziu.",
+"Platz {0} von {1}":"Locul {0} din {1}",
+"Noch ohne Platz":"Încă fără loc",
+"Medaillen vergleichen":"Compară medaliile",
+"noch keine Medaille":"încă nicio medalie",
+" und ":" și ",
+"Noch {0}-mal {1}, dann ziehst du an {2} vorbei.":"Încă {0} × {1} și depășești: {2}.",
+"Noch macht sonst niemand mit.":"Încă nu participă nimeni altcineva.",
+"Deine erste Medaille gibt es schon für ein gespeichertes Training.":"Prima medalie o primești deja pentru un antrenament salvat.",
+"So wird gereiht":"Cum se face clasamentul",
+"Mehr Platin steht vorn. Bei Gleichstand zählt Gold, dann Silber, Bronze und Blech. Wer genau gleich viele hat, teilt sich den Platz.":"Cine are mai mult platină e în față. La egalitate contează aurul, apoi argintul, bronzul și tabla. Cine are exact la fel de multe împarte locul.",
+"Name oder Teilnahme ändern":"Schimbă numele sau participarea",
+"Miss dich mit den anderen Mitgliedern. Mitmachen ist freiwillig, und nur wer mitmacht, sieht die Rangliste.":"Compară-te cu ceilalți membri. Participarea este opțională și doar cine participă vede clasamentul.",
+"Dein Name in der Rangliste":"Numele tău în clasament",
+"Ein Spitzname geht auch.":"Merge și o poreclă.",
+"Das sehen die anderen":"Ce văd ceilalți",
+"Deinen Namen und wie viele Medaillen du von jeder Sorte hast. Bei Platin wissen sie also, dass du 100 kg geschafft hast.":"Numele tău și câte medalii ai din fiecare fel. La platină știu deci că ai reușit 100 kg.",
+"Das bleibt privat":"Ce rămâne privat",
+"Deine Trainings, Gewichte, Rekorde und dein Körpergewicht. Auch bei welcher Übung du eine Medaille geholt hast, sieht niemand.":"Antrenamentele, greutățile, recordurile și greutatea ta corporală. Nimeni nu vede nici la ce exercițiu ai câștigat o medalie.",
+"Mitmachen":"Participă",
+"Nicht mehr mitmachen":"Nu mai participa",
+"Du kannst jederzeit wieder aussteigen. Dann verschwindet dein Eintrag sofort.":"Poți ieși oricând. Atunci datele tale dispar imediat din clasament.",
+"Rekorde und Medaillen":"Recorduri și medalii",
+"Rekord":"Record",
+"Rekorde":"Recorduri",
+"1 Rekord":"1 record",
+"{0} Rekorde":"{0#} recorduri",
+"Medaillen":"Medalii",
+"{0} von {1}":"{0} din {1}",
+"Als Nächstes: {0}":"Urmează: {0}",
+"Alle ansehen":"Vezi toate",
+"Alles geschafft!":"Totul realizat!",
+"noch nicht freigeschaltet":"încă nedeblocată",
+"Bronze":"Bronz",
+"Silber":"Argint",
+"Gold":"Aur",
+"Blech":"Tablă",
+"Platin":"Platină",
+"Dranbleiber":"Perseverență",
+"{0} von {1} Trainings":"{0} din {1#} antrenamente",
+"{0} Trainings geschafft.":"{0#} antrenamente făcute.",
+"Rekordjäger":"Vânător de recorduri",
+"{0} von {1} Rekorden":"{0} din {1#} recorduri",
+"{0} Rekorde geschafft.":"{0#} recorduri stabilite.",
+"Dein erster Rekord.":"Primul tău record.",
+"Starke Wochen":"Săptămâni bune",
+"{0} von {1} Wochen mit 2 Trainings":"{0} din {1#} săptămâni cu 2 antrenamente",
+"{0} Wochen mit mindestens 2 Trainings.":"{0#} săptămâni cu cel puțin 2 antrenamente.",
+"Stärker geworden":"Tot mai puternic",
+"{0} von {1} % mehr in einer Übung":"{0} din {1} % în plus la un exercițiu",
+"{0} % mehr Gewicht in einer Übung.":"Cu {0} % mai multă greutate la un exercițiu.",
+"Tonnenweise":"Tone ridicate",
+"{0} von {1} Tonnen bewegt":"{0} din {1#} tone ridicate",
+"{0} Tonnen bewegt.":"{0#} tone ridicate.",
+"Workout of the Week":"Workout of the Week",
+"{0} von {1} geschafft":"{0} din {1#} făcute",
+"{0} Workouts of the Week geschafft.":"{0#} Workouts of the Week făcute.",
+"Erstes Training":"Primul antrenament",
+"Dein erstes Training ist gespeichert.":"Primul tău antrenament este salvat.",
+"Erstes Workout of the Week":"Primul Workout of the Week",
+"Dein erstes Workout of the Week ist gespeichert.":"Primul tău Workout of the Week este salvat.",
+"Erstes Schwimmen":"Primul înot",
+"Dein erstes Schwimmtraining ist gespeichert.":"Primul tău antrenament de înot este salvat.",
+"Erstes Radfahren":"Prima tură cu bicicleta",
+"Dein erstes Radtraining ist gespeichert.":"Primul tău antrenament pe bicicletă este salvat.",
+"{0} von {1} kg":"{0} din {1} kg",
+"100 kg geschafft. Ein echter Meilenstein!":"100 kg reușite. O adevărată bornă!",
+"Blech: das erste Mal":"Tablă: prima dată",
+"Platin: 100 kg":"Platină: 100 kg",
+"Drei Meilensteine für später. Lass dir Zeit, saubere Technik geht vor.":"Trei borne pentru mai târziu. Nu te grăbi, tehnica corectă e mai importantă.",
+"Deine Rekorde":"Recordurile tale",
+"{0} s schneller":"cu {0} s mai rapid",
+"vorher":"înainte",
+"Weiter":"Continuă",
+"und {0} weitere":"și încă {0}",
+"{0} neue Rekorde freigeschaltet!":"{0#} recorduri noi deblocate!",
+"Neuer Rekord freigeschaltet!":"Record nou deblocat!",
+"Neue Medaille!":"Medalie nouă!",
+"{0} gibt es ab {1}.":"{0} se obține de la {1}.",
 "Schließen":"Închide",
 "hilft mit":"ajută",
 "helfen mit":"ajută",
@@ -1495,7 +1791,7 @@ const RO={
 "E-Mail-Adresse":"Adresă de e-mail",
 "Ich bin einverstanden, dass meine Angaben, Trainings und mein Körpergewicht in meinem Konto gespeichert werden.":"Sunt de acord ca datele mele, antrenamentele și greutatea mea să fie salvate în contul meu.",
 "Was passiert mit deinen Daten?":"Ce se întâmplă cu datele tale?",
-"Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto und stellt deinen Trainingsplan zusammen, andere Benutzer sehen nichts von dir. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.":"Salvăm numele, numele de utilizator, adresa de e-mail și tot ce introduci în aplicație. Datele se află pe un server din Frankfurt. Adminul îți vede contul și îți alcătuiește planul de antrenament, alți utilizatori nu văd nimic despre tine. Folosim adresa de e-mail doar pentru contul tău. Dacă vrei să-ți ștergi contul, anunță adminul.",
+"Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto und dein Feedback zu Übungen (Belastung und Kommentar) und stellt deinen Trainingsplan zusammen, andere Benutzer sehen nichts von dir. Nur wenn du freiwillig bei der Rangliste mitmachst, sehen die anderen Teilnehmer dort deinen Namen und deine Medaillen. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.":"Salvăm numele, numele de utilizator, adresa de e-mail și tot ce introduci în aplicație. Datele se află pe un server din Frankfurt. Adminul îți vede contul și feedbackul la exerciții (efort și comentariu) și îți alcătuiește planul de antrenament, alți utilizatori nu văd nimic despre tine. Folosim adresa de e-mail doar pentru contul tău. Dacă vrei să-ți ștergi contul, anunță adminul.",
 "Zurück zum Login":"Înapoi la conectare",
 "Bitte gib deine E-Mail-Adresse ein.":"Te rugăm să introduci adresa ta de e-mail.",
 "Bitte setz den Haken bei der Einwilligung.":"Te rugăm să bifezi acordul.",
@@ -1650,6 +1946,31 @@ const RO={
 "Abbrechen":"Anulează",
 "Ausgangsplan laden":"Încarcă planul inițial",
 "Bemerkung (freiwillig)":"Notă (opțional)",
+"Vorschlag für heute":"Sugestie pentru azi",
+"Übernehmen":"Aplică",
+"Vorschlag übernehmen":"Aplică sugestia",
+"Übernommen":"Aplicat",
+"Eigenes Gewicht":"Greutatea ta",
+"gleich":"la fel",
+"Letztes Mal war es zu leicht, darum eine Stufe mehr.":"Data trecută a fost prea ușor, deci o treaptă în plus.",
+"Letztes Mal war es zu schwer, darum eine Stufe weniger.":"Data trecută a fost prea greu, deci o treaptă în minus.",
+"Letztes Mal hat es gepasst, darum gleich viel.":"Data trecută a fost potrivit, deci aceeași greutate.",
+"Letztes Mal hat es gepasst, darum gleich viele.":"Data trecută a fost potrivit, deci la fel de multe repetări.",
+"Ohne Angabe zur Belastung bleibt es gleich.":"Fără efort ales, rămâne la fel.",
+"Schaff erst in jedem Satz {0} Wdh, dann geht es hoch.":"Fă întâi {0} repetări în fiecare serie, apoi crește.",
+"Leichter geht es hier kaum. Mach lieber weniger Wdh.":"Mai ușor aproape că nu se poate. Fă mai bine mai puține repetări.",
+"Letztes Mal war es zu leicht, darum 1 Wdh mehr pro Satz.":"Data trecută a fost prea ușor, deci 1 repetare în plus pe serie.",
+"Letztes Mal war es zu schwer, darum 1 Wdh weniger pro Satz.":"Data trecută a fost prea greu, deci 1 repetare în minus pe serie.",
+"Belastung":"Efort",
+"Wie war’s?":"Cum a fost?",
+"Zu leicht":"Prea ușor",
+"Genau richtig":"Exact cum trebuie",
+"Zu schwer":"Prea greu",
+"Kommentar":"Comentariu",
+"z. B. Die Übung mag ich nicht":"de ex. Nu-mi place exercițiul",
+"Belastung und Kommentar liest auch der Admin, der deinen Plan zusammenstellt.":"Efortul și comentariul le citește și adminul care îți alcătuiește planul.",
+"Feedback zu Übungen":"Feedback la exerciții",
+"Das Feedback zu den Übungen lädt gerade nicht.":"Feedbackul la exerciții nu se încarcă momentan.",
 "z. B. Knie hat gezwickt, nächstes Mal mehr Gewicht":"de ex. m-a supărat genunchiul, data viitoare mai multă greutate",
 "Training speichern":"Salvează antrenamentul",
 "Training":"Antrenament",
@@ -1734,6 +2055,12 @@ const RO={
 "Noch keine Trainings gespeichert.":"Niciun antrenament salvat încă.",
 "Keine Werte":"Fără valori",
 "Eintrag löschen":"Șterge înregistrarea",
+"Deine Eingaben vom {0} sind noch da. Speichern nicht vergessen.":"Datele tale din {0} sunt încă aici. Nu uita să salvezi.",
+"Bitte eine ganze Zahl bis {0} eintragen.":"Te rog introdu un număr întreg până la {0}.",
+"Bitte eine Zahl bis {0} eintragen.":"Te rog introdu un număr până la {0}.",
+"Bitte ein Gewicht bis {0} kg eintragen, z. B. 82,5.":"Te rog introdu o greutate până la {0} kg, de ex. 82,5.",
+"Training bearbeiten":"Editează antrenamentul",
+"Änderungen speichern":"Salvează modificările",
 "bis":"până la",
 "{0} Tage":"{0#} zile",
 "Für {0} speichern":"Salvează pentru {0}",
@@ -2016,18 +2343,36 @@ let plan="A",sessions=[],db=null,draft=each(()=>({})),extra=each(()=>({}));
 
 function lastFor(k){
   const s=sessions.find(x=>x.ex&&x.ex[k]&&x.ex[k].some(r=>has(r)));
-  return s?{d:s.date,sets:s.ex[k]}:null;
+  return s?{d:s.date,sets:s.ex[k],load:s.fb?.[k]?.l}:null;
 }
 // LIB merkt sich jede je benutzte Übung, damit der Verlauf auch nach dem Löschen lesbar bleibt.
 // c:1 = Ausdauer (Minuten/Meter), b:1 = ohne Gewicht, nur Wiederholungen
-function learn(plans,L=LIB){for(const e of Object.values(plans).flat())L[e.k]={n:e.n,c:e.c?1:0,b:e.b?1:0}}
+// Zuletzt berechnete Rekorde (siehe wins). Ändern sich die Übungen, wird neu gerechnet
+let tallied=[null,null];
+function learn(plans,L=LIB){tallied=[null,null];for(const e of Object.values(plans).flat())L[e.k]={n:e.n,c:e.c?1:0,b:e.b?1:0}}
 const ALLWODS={w:WODS.map(w=>({k:w.id,n:w.n,c:1}))};
 learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
 const isC=k=>!!LIB[k]?.c;
 const isB=k=>!!LIB[k]?.b;
 const wodOf=k=>WODS.find(w=>w.id===k);
 function setTxt(sets,k){const wd=wodOf(k);if(wd)return sets.filter(has).map(r=>r.l?r.l+(r.l==="1"?" "+tr("Runde"):" "+tr("Runden")):(r.w||"0")+":"+(r.r||"0").padStart(2,"0")+" Min").join(", ");if(isC(k))return sets.filter(r=>has(r)).map(r=>[r.w!==""?num(r.w)+" Min":"",r.l?r.l+" "+tr("Bahnen"):"",r.r!==""?num(r.r)+" m":""].filter(Boolean).join(", ")).join("; ");return sets.filter(r=>has(r)).map(r=>(r.w!==""?num(r.w)+" kg":"")+(r.w!==""&&r.r!==""?" × ":"")+(r.r!==""?r.r:"")).join(", ")}
-const ok=x=>/^\s*\d+([.,]\d+)?\s*$/.test(x||"");
+// Erlaubte Werte je Feld: [höchstens, ganze Zahl]. Fängt Tippfehler wie 8050 statt 80,50 ab.
+const LIMIT=(k,f)=>wodOf(k)?f==="r"?[59,1]:[600,1]:isC(k)?f==="w"?[1440]:f==="l"?[2000,1]:[500000]:f==="w"?[600]:[1000,1];
+function okVal(k,f,x){const v=String(x??"").trim().replace(",","."),[max,int]=LIMIT(k,f);return(int?/^\d+$/:/^\d+(\.\d{1,2})?$/).test(v)&&+v<=max}
+// Erster Wert, der nicht passt, mit Text dazu
+function wrong(ex){
+  for(const[k,l]of Object.entries(ex))for(const[j,r]of l.entries())for(const f of["w","l","r"])if((r[f]??"")!==""&&!okVal(k,f,r[f])){
+    const[max,int]=LIMIT(k,f);
+    return{k,j,f,t:tn(LIB[k]?.n||k)+(isC(k)?"":", "+tr("Satz")+" "+(j+1))+": "+tr(int?"Bitte eine ganze Zahl bis {0} eintragen.":f==="w"&&!isC(k)?"Bitte ein Gewicht bis {0} kg eintragen, z. B. 82,5.":"Bitte eine Zahl bis {0} eintragen.",max)};
+  }
+}
+// Hinweis direkt unter der Zeile zeigen, bis jemand das Feld ändert
+function flag(box,x){
+  box.querySelectorAll(".bad").forEach(e=>e.remove());if(!x)return;
+  const i=[...box.querySelectorAll("input[data-k]")].find(i=>i.dataset.k===x.k&&+i.dataset.j===x.j&&i.dataset.f===x.f);if(!i)return;
+  const p=document.createElement("p");p.className="bad";p.setAttribute("role","alert");p.textContent=x.t;i.closest(".row").after(p);
+  i.focus({preventScroll:true});i.scrollIntoView({block:"center"});
+}
 const REST=120;let done=each(()=>({})),T=null,ac=null,hideT=0,wl=null;
 function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}catch(e){}}
 const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
@@ -2240,18 +2585,277 @@ function render(){
   document.body.classList.toggle("edit",!!ed);
   if(ed){renderEdit();snap();return}
   $("list").innerHTML=exOf(plan).map((e,i)=>{
-    const L=lastFor(e.k),n=e.s+(extra[plan][e.k]||0),d=draft[plan][e.k]||[];
+    const L=lastFor(e.k),n=e.s+(extra[plan][e.k]||0),d=draft[plan][e.k]||[],S=suggest(e,L);
     const rows=Array.from({length:n},(_,j)=>{
       const p=L&&L.sets[j]?L.sets[j]:{w:"",r:""},v=d[j]||{w:"",r:""};
-      return `<div class="row${e.b?" b":e.l?" l":""}"><label for="w-${plan}-${i}-${j}">${e.c?"":tr("Satz")+" "+(j+1)}</label>${e.b?"":`<input id="w-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="${esc(p.w||(e.c?"Min":"kg"))}" value="${esc(v.w)}" class="${ok(v.w)?"v":""}" aria-label="${e.c?tr("Minuten"):tr("Satz {0} Gewicht in kg",j+1)}">`}${e.l?`<input id="l-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="l" inputmode="numeric" placeholder="${esc(p.l||tr("Bahnen"))}" value="${esc(v.l||"")}" class="o${ok(v.l)?" v":""}" aria-label="${tr("Bahnen")}">`:""}<input id="r-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="r" inputmode="${e.c?"decimal":"numeric"}" placeholder="${esc(p.r||(e.c?tr("Meter"):tr("Wdh")))}" value="${esc(v.r)}" class="${e.l?"o"+(ok(v.r)?" v":""):e.c?"n":ok(v.r)?"v":""}" aria-label="${e.c?tr("Distanz in Metern"):tr("Satz {0} Wiederholungen",j+1)}">${e.c?"<span></span>":`<button class="ok${(done[plan][e.k]||{})[j]?" on":""}" data-ok="${e.k}|${j}" aria-pressed="${!!(done[plan][e.k]||{})[j]}" aria-label="${tr("Satz {0} fertig, Pause starten",j+1)}">✓</button>`}</div>`}).join("");
+      return `<div class="row${e.b?" b":e.l?" l":""}"><label for="w-${plan}-${i}-${j}">${e.c?"":tr("Satz")+" "+(j+1)}</label>${e.b?"":`<input id="w-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="${esc(S?.w?kgs(S.w(j)):p.w||(e.c?"Min":"kg"))}" value="${esc(v.w)}" class="${okVal(e.k,"w",v.w)?"v":""}" aria-label="${e.c?tr("Minuten"):tr("Satz {0} Gewicht in kg",j+1)}">`}${e.l?`<input id="l-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="l" inputmode="numeric" placeholder="${esc(p.l||tr("Bahnen"))}" value="${esc(v.l||"")}" class="o${okVal(e.k,"l",v.l)?" v":""}" aria-label="${tr("Bahnen")}">`:""}<input id="r-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="r" inputmode="${e.c?"decimal":"numeric"}" placeholder="${esc(S?.r?.[j]||p.r||(e.c?tr("Meter"):tr("Wdh")))}" value="${esc(v.r)}" class="${e.l?"o"+(okVal(e.k,"r",v.r)?" v":""):e.c?"n":okVal(e.k,"r",v.r)?"v":""}" aria-label="${e.c?tr("Distanz in Metern"):tr("Satz {0} Wiederholungen",j+1)}">${e.c?"<span></span>":`<button class="ok${(done[plan][e.k]||{})[j]?" on":""}" data-ok="${e.k}|${j}" aria-pressed="${!!(done[plan][e.k]||{})[j]}" aria-label="${tr("Satz {0} fertig, Pause starten",j+1)}">✓</button>`}</div>`}).join("");
     if(e.wod){
-      const v=d[0]||{w:"",r:"",l:""},inp=(f,l,x)=>`<input data-k="${e.k}" data-j="0" data-f="${f}" inputmode="numeric" maxlength="4" placeholder="${l}" value="${esc(x||"")}" class="o${ok(x)?" v":""}" aria-label="${l}">`,T=e.wod.score==="t";
-      return `<section class="ex" data-art="watch"><h2>Workout of the Week</h2><p class="wowt">${esc(tn(e.n))}</p>${wodList(e.wod)}${DEMOS[e.k]?demoBox(e):""}<button class="edbtn dice" data-dice="1">${tr("Anderes Workout auslosen")}</button></section><section class="ex"><h2>${tr("Dein Ergebnis")}</h2><div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols ${T?"w2":"w1"}">${T?`<span>${tr("Minuten")}</span><span>${tr("Sekunden")}</span>`:`<span>${tr("Runden")}</span>`}</div><div class="row ${T?"w2":"w1"}">${T?inp("w",tr("Minuten"),v.w)+inp("r",tr("Sekunden"),v.r):inp("l",tr("Runden"),v.l)}</div></section>`;
+      const v=d[0]||{w:"",r:"",l:""},inp=(f,l,x)=>`<input data-k="${e.k}" data-j="0" data-f="${f}" inputmode="numeric" maxlength="4" placeholder="${l}" value="${esc(x||"")}" class="o${okVal(e.k,f,x)?" v":""}" aria-label="${l}">`,T=e.wod.score==="t";
+      return `<section class="ex" data-art="watch"><h2>Workout of the Week</h2><p class="wowt">${esc(tn(e.n))}</p>${wodList(e.wod)}${DEMOS[e.k]?demoBox(e):""}<button class="edbtn dice" data-dice="1">${tr("Anderes Workout auslosen")}</button></section><section class="ex"><h2>${tr("Dein Ergebnis")}</h2><div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}${recFor(e.k)?`<span class="rek">${CUPI} ${tr("Rekord")}: <b>${esc(bestTxt(e.k,recFor(e.k)))}</b></span>`:""}</div><div class="cols ${T?"w2":"w1"}">${T?`<span>${tr("Minuten")}</span><span>${tr("Sekunden")}</span>`:`<span>${tr("Runden")}</span>`}</div><div class="row ${T?"w2":"w1"}">${T?inp("w",tr("Minuten"),v.w)+inp("r",tr("Sekunden"),v.r):inp("l",tr("Runden"),v.l)}</div></section>`;
     }
-    return `<section class="ex" data-art="${artOf(e)}"><h2>${Object.hasOwn(ABOUT,e.k)?`<button type="button" class="nm" data-big="${e.k}" aria-haspopup="dialog">${esc(tn(e.n))}<span class="arr"></span><svg class="nfo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.9"/><path d="M10 9.3v5.2M10 5.9v.01"/></svg></button>`:esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}${musIcons(e)}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":ytLink(e)}</section>`;
+    return `<section class="ex" data-art="${artOf(e)}"><h2>${Object.hasOwn(ABOUT,e.k)?`<button type="button" class="nm" data-big="${e.k}" aria-haspopup="dialog">${esc(tn(e.n))}<span class="arr"></span><svg class="nfo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.9"/><path d="M10 9.3v5.2M10 5.9v.01"/></svg></button>`:esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}${musIcons(e)}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))} ${fbTag(L.load)}`:`<span>${tr("Noch kein Eintrag")}</span>`}${recFor(e.k)?`<span class="rek">${CUPI} ${tr("Rekord")}: <b>${esc(bestTxt(e.k,recFor(e.k)))}</b></span>`:""}</div>${sugBox(e,S)}<div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":ytLink(e)}${fbBox(e)}</section>`;
   }).join("");
   playDemo();snap();
 }
+/* Gewichtsvorschlag fürs nächste Training. Grundlage ist das letzte Training mit dieser Übung (lastFor) und die Belastung dort:
+   zu leicht und alle Wiederholungen geschafft = eine Stufe mehr, zu schwer = eine Stufe weniger, sonst gleich.
+   Verändert werden nur die Sätze mit dem höchsten Gewicht, leichtere Aufwärmsätze bleiben. Ohne Gewicht (b:1) geht es um 1 Wdh.
+   Bänder, Ausdauer, Warm-up und Cooldown bekommen keinen Vorschlag. */
+const gearOf=k=>k==="swing"?["kb"]:POOL.find(x=>x.k===k)?.q||[];
+// Kettlebells gibt es meist in 4-kg-Schritten, Hanteln in 2,5 kg, unter 10 kg in 1 kg
+const stepOf=(k,w,up)=>gearOf(k).includes("kb")?4:w<10||w===10&&!up?1:2.5;
+// Anders als de() mit zwei Stellen, sonst würde aus 61,25 beim Übernehmen 61,3
+const kgs=n=>num(String(+n.toFixed(2)));
+function suggest(e,L){
+  if(!L||e.c||NOFB.test(e.k)||gearOf(e.k).includes("band"))return null;
+  const goal=+(/x\s*(\d+)/.exec(e.t||"")?.[1]||0),l=L.load,rs=r=>parseInt(r.r)||0;
+  if(e.b){
+    const S=L.sets.map(rs).filter(Boolean);if(!S.length)return null;
+    const d=l==="easy"?1:l==="hard"&&Math.max(...S)>1?-1:0,r=S.map(x=>Math.max(1,x+d));
+    return{b:1,d,r,why:d>0?tr("Letztes Mal war es zu leicht, darum 1 Wdh mehr pro Satz."):d<0?tr("Letztes Mal war es zu schwer, darum 1 Wdh weniger pro Satz."):l?tr("Letztes Mal hat es gepasst, darum gleich viele."):tr("Ohne Angabe zur Belastung bleibt es gleich.")};
+  }
+  const W=L.sets.map(r=>parseFloat(r.w)||0),top=Math.max(...W);if(!(top>0))return null;
+  const all=!goal||L.sets.every((r,j)=>W[j]!==top||rs(r)>=goal),t=stepOf(e.k,top,l==="easy");
+  let to=top,why=l?tr("Letztes Mal hat es gepasst, darum gleich viel."):tr("Ohne Angabe zur Belastung bleibt es gleich.");
+  if(l==="easy"&&all){to=Math.min(Math.floor(top/t+1e-9)*t+t,LIMIT(e.k,"w")[0]);why=tr("Letztes Mal war es zu leicht, darum eine Stufe mehr.")}
+  else if(l==="easy")why=tr("Schaff erst in jedem Satz {0} Wdh, dann geht es hoch.",goal);
+  else if(l==="hard"){
+    const x=Math.ceil(top/t-1e-9)*t-t,min=gearOf(e.k).includes("rack")?20:t;
+    if(x>=min){to=x;why=tr("Letztes Mal war es zu schwer, darum eine Stufe weniger.")}else why=tr("Leichter geht es hier kaum. Mach lieber weniger Wdh.");
+  }
+  return{w:j=>W[j]&&W[j]!==top?Math.min(W[j],to):to,to,d:to-top,why};
+}
+const sugBtn=(e,S)=>{
+  const n=e.s+(extra[plan][e.k]||0),d=draft[plan][e.k]||[],v=Array.from({length:n},(_,j)=>(d[j]?.w||"").trim().replace(",","."));
+  return v.every((x,j)=>x!==""&&+x===S.w(j))?`<span class="yes">✓ ${tr("Übernommen")}</span>`:v.every(x=>x!=="")?`<span class="yes">${tr("Eigenes Gewicht")}</span>`:`<button type="button" data-sug="${e.k}" aria-label="${tr("Vorschlag übernehmen")}: ${esc(tn(e.n))}">${tr("Übernehmen")}</button>`};
+const sugBox=(e,S)=>S?`<div class="sug"><p class="q">${tr("Vorschlag für heute")}</p><div class="big"><b>${S.b?S.r.join(", ")+" "+tr("Wdh"):kgs(S.to)+" kg"}</b>${S.d?`<span class="fbt${S.d>0?" f-ok":""}">${S.d>0?"+":"−"}${S.b?1:kgs(Math.abs(S.d))}</span>`:`<span class="fbt">${tr("gleich")}</span>`}</div><p class="why">${S.why}</p>${S.b?"":`<div class="act" data-act="${e.k}">${sugBtn(e,S)}</div>`}</div>`:"";
+// Übernehmen füllt nur leere Felder, eigene Eingaben bleiben stehen
+$("list").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-sug]");if(!b||ed)return;
+  const k=b.dataset.sug,e=exOf(plan).find(x=>x.k===k),S=suggest(e,lastFor(k)),a=draft[plan][k]||(draft[plan][k]=[]);
+  for(let j=0;j<e.s+(extra[plan][k]||0);j++){a[j]=a[j]||{w:"",r:""};if(!(a[j].w||"").trim())a[j].w=kgs(S.w(j))}
+  render();
+});
+// Beim Tippen nur den Knopf auffrischen
+function sugAct(k){
+  const x=$("list").querySelector(`[data-act="${k}"]`),e=x&&exOf(plan).find(x=>x.k===k);
+  if(x)x.innerHTML=sugBtn(e,suggest(e,lastFor(k)));
+}
+/* Feedback pro Übung. fb[Training][Übung] = {l: Belastung, c: Kommentar}, fbo = aufgeklappte Kommentare.
+   Gespeichert wird es im Training unter fb. Online liest es auch der Admin (Aktion "feedback"). */
+const LOADS={easy:"Zu leicht",ok:"Genau richtig",hard:"Zu schwer"},FBMAX=200;
+let fb=each(()=>({})),fbo=new Set();
+const fbTag=l=>Object.hasOwn(LOADS,l||"")?`<span class="fbt f-${l}">${tr(LOADS[l])}</span>`:"";
+// Warm-up und Cooldown brauchen kein Feedback
+const NOFB=/^(warm|cool)/;
+const fbBox=e=>{
+  if(NOFB.test(e.k))return"";
+  const f=fb[plan][e.k]||{},n=esc(tn(e.n));
+  // Wer mitliest, steht bei der ersten Übung immer da, bei den anderen im aufgeklappten Kommentar
+  const first=exOf(plan).find(x=>!NOFB.test(x.k))===e,hint=SRV&&!ME?.main?`<p class="hint">${tr("Belastung und Kommentar liest auch der Admin, der deinen Plan zusammenstellt.")}</p>`:"";
+  return`<div class="fb"><label class="lv">${tr("Belastung")}<select data-fbl="${e.k}" aria-label="${tr("Belastung")}: ${n}"><option value="">${tr("Wie war’s?")}</option>${Object.entries(LOADS).map(([l,x])=>`<option value="${l}"${f.l===l?" selected":""}>${tr(x)}</option>`).join("")}</select></label>${first?hint:""}<details data-fbo="${e.k}"${fbo.has(e.k)?" open":""}><summary>${tr("Kommentar")}<span>${esc(f.c||"")}</span></summary><textarea data-fbc="${e.k}" maxlength="${FBMAX}" aria-label="${tr("Kommentar")}: ${n}" placeholder="${tr("z. B. Die Übung mag ich nicht")}">${esc(f.c||"")}</textarea>${first?"":hint}</details></div>`};
+$("list").addEventListener("input",ev=>{
+  const t=ev.target,k=t.dataset.fbl||t.dataset.fbc;if(!k||ed)return;
+  const f=fb[plan][k]||(fb[plan][k]={});
+  if(t.dataset.fbl)f.l=t.value;else{f.c=t.value;t.closest("details").querySelector("summary span").textContent=t.value}
+  snap();
+});
+$("list").addEventListener("toggle",ev=>{const k=ev.target.dataset?.fbo;if(k)fbo[ev.target.open?"add":"delete"](k)},true);
+function collectFb(){
+  const o={};
+  for(const{k}of exOf(plan)){const f=fb[plan][k],c=(f?.c||"").trim().slice(0,FBMAX);if(f?.l||c)o[k]={...(f.l&&{l:f.l}),...(c&&{c})}}
+  return o;
+}
+/* Rekorde und Medaillen werden immer aus den gespeicherten Trainings berechnet, nichts davon wird extra gespeichert.
+   So zählen alte Trainings mit, und ein korrigierter Tippfehler nimmt den falschen Rekord wieder weg. */
+// Bester Satz einer Übung in einem Training. u = was verglichen wird, v = Wert (größer ist besser), r = Wiederholungen bei gleichem Gewicht
+const nr=x=>{const n=parseFloat(String(x??"").replace(",","."));return n>0?n:0};
+// Tippfehler wie 8050 kg, die vor 0.10.1 gespeichert wurden, zählen nicht
+const sane=(k,s)=>["w","r","l"].every(f=>nr(s[f])<=LIMIT(k,f)[0]);
+function bestOf(k,sets){
+  if(/^(warm|cool)/.test(k))return null;
+  const w=wodOf(k),c=[];
+  for(const s of (sets||[]).filter(s=>sane(k,s)))if(w){if(w.score==="t"){const t=nr(s.w)*60+nr(s.r);if(t)c.push({u:"zeit",v:-t,r:0,s})}else if(nr(s.l))c.push({u:"runden",v:nr(s.l),r:0,s})}
+    else if(isC(k)){if(nr(s.r))c.push({u:"m",v:nr(s.r),r:0,s:{w:"",r:s.r}});else if(nr(s.l))c.push({u:"bahnen",v:nr(s.l),r:0,s:{w:"",r:"",l:s.l}})}
+    else if(nr(s.r))c.push(!isB(k)&&nr(s.w)?{u:"kg",v:nr(s.w),r:nr(s.r),s}:{u:"wdh",v:nr(s.r),r:0,s:{w:"",r:s.r}});
+  return c.sort((a,b)=>(b.u==="kg")-(a.u==="kg")||b.v-a.v||b.r-a.r)[0]||null;
+}
+const beats=(a,b)=>a.v>b.v||a.v===b.v&&a.r>b.r;
+const bestTxt=(k,b)=>b.u==="wdh"?`${b.v} ${tr("Wdh")}`:setTxt([b.s],k);
+// Unterschied zum alten Rekord in Worten
+const gain=(a,b)=>a.u==="kg"?a.v>b.v?`+${de(a.v-b.v)} kg`:`+${a.r-b.r} ${tr("Wdh")}`:a.u==="zeit"?tr("{0} s schneller",a.v-b.v):`+${de(a.v-b.v)} ${{wdh:tr("Wdh"),m:"m",bahnen:tr("Bahnen"),runden:tr("Runden")}[a.u]}`;
+// Stufen: 0 bis 2 = Bronze, Silber, Gold, dazu Blech fürs erste Mal und Platin für 100 kg
+const TIERS=["Bronze","Silber","Gold","Blech","Platin"];
+const DUMB='<path d="M28 60h24M31 50v20M49 50v20M26 54v12M54 54v12"/>',WATCH='<circle cx="40" cy="61" r="11"/><path d="M40 50v-5M36 45h8M40 61v-6"/>';
+// n = Name, t = Ziele, of = Stand aus den Zählern (siehe tally), s = Text zum Stand, g = Text beim Erreichen, tier = feste Stufe (Blech, Platin), mod = nur mit dieser Sportart
+// id nie ändern, neue Medaille: Zeile anhängen und Texte übersetzen
+const MEDALS=[
+{id:"fit",n:"Dranbleiber",t:[10,50,100],of:c=>c.fit,s:"{0} von {1} Trainings",g:"{0} Trainings geschafft.",i:DUMB},
+{id:"rec",n:"Rekordjäger",t:[1,25,100],of:c=>c.rec,s:"{0} von {1} Rekorden",g:"{0} Rekorde geschafft.",g1:"Dein erster Rekord.",i:'<path d="M33 48h14v9q0 8-7 8t-7-8zM33 51h-5q0 8 6 8M47 51h5q0 8-6 8M40 65v6M34 72h12"/>'},
+{id:"week",n:"Starke Wochen",t:[4,12,26],of:c=>c.week,s:"{0} von {1} Wochen mit 2 Trainings",g:"{0} Wochen mit mindestens 2 Trainings.",i:'<path d="M28 50h24v21H28zM28 57h24M34 46v6M46 46v6M35 64l4 4 7-7"/>'},
+{id:"up",n:"Stärker geworden",t:[10,25,50],of:c=>c.up,pc:1,s:"{0} von {1} % mehr in einer Übung",g:"{0} % mehr Gewicht in einer Übung.",i:'<path d="M27 70l9-10 6 5 11-15M44 50h9v9"/>'},
+{id:"ton",n:"Tonnenweise",t:[10,100,500],of:c=>c.ton,s:"{0} von {1} Tonnen bewegt",g:"{0} Tonnen bewegt.",i:'<path d="M29 72l3-17h16l3 17zM35 55q-3-9 5-9t5 9"/>'},
+{id:"wow",n:"Workout of the Week",mod:"wow",t:[5,10,25],of:c=>c.wow,s:"{0} von {1} geschafft",g:"{0} Workouts of the Week geschafft.",i:WATCH},
+{id:"one",n:"Erstes Training",tier:3,t:[1],of:c=>c.plan,g:"Dein erstes Training ist gespeichert.",i:DUMB},
+{id:"onewow",n:"Erstes Workout of the Week",tier:3,mod:"wow",t:[1],of:c=>c.wow,g:"Dein erstes Workout of the Week ist gespeichert.",i:WATCH},
+{id:"oneswim",n:"Erstes Schwimmen",tier:3,mod:"swim",t:[1],of:c=>c.swim,g:"Dein erstes Schwimmtraining ist gespeichert.",i:'<path d="M26 63q5-5 9 0t9 0 9 0M28 71q4-4 8 0t8 0 7 0M30 57l9-7 6 7"/><circle cx="50" cy="53" r="3"/>'},
+{id:"onebike",n:"Erstes Radfahren",tier:3,mod:"bike",t:[1],of:c=>c.bike,g:"Dein erstes Radtraining ist gespeichert.",i:'<circle cx="30" cy="64" r="7"/><circle cx="50" cy="64" r="7"/><path d="M30 64l6-11h10l4 11M36 53l5 11 5-11M34 49h5M46 53l-1-5h4"/>'},
+...[["squat","Kniebeugen"],["bench","Bankdrücken"],["deadlift","Kreuzheben"]].map(([k,n])=>({id:"kg"+k,n,tier:4,t:[100],of:c=>c.kg[k],s:"{0} von {1} kg",g:"100 kg geschafft. Ein echter Meilenstein!",i:'<path d="M23 60h34M29 49v22M34 53v14M51 49v22M46 53v14"/>'}))
+];
+// Selbst angelegte Übungen mit gleichem Namen zählen bei Platin mit
+const LIFT=[["squat",/^(back )?(squats?|kniebeugen?)$/i],["bench",/^(bench press|bankdrücken)$/i],["deadlift",/^(deadlifts?|kreuzheben)$/i]];
+const lift=k=>LIFT.find(([x,r])=>x===k||r.test((LIB[k]?.n||"").trim()))?.[0];
+const medals=()=>MEDALS.filter(m=>!m.mod||hasMod(m.mod));
+function tally(list){
+  const c={fit:0,rec:0,week:0,up:0,ton:0,wow:0,plan:0,swim:0,bike:0,kg:{squat:0,bench:0,deadlift:0}},best={},first={},days={},by={},got={};
+  for(const s of [...list].sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts)){
+    let real=false;
+    for(const[k,sets]of Object.entries(s.ex||{})){
+      if(sets.some(has))real=true;
+      if(!isC(k)&&!isB(k))for(const x of sets)if(sane(k,x))c.ton+=nr(x.w)*nr(x.r)/1000;
+      const b=bestOf(k,sets);if(!b)continue;
+      const id=k+"|"+b.u,old=best[id];
+      if(!old){best[id]={...b,k,d:s.date};if(b.u==="kg")first[k]=b.v}
+      else if(beats(b,old)){best[id]={...b,k,d:s.date};c.rec++;(by[s.id]||=[]).push(k)}
+      if(b.u==="kg"&&lift(k))c.kg[lift(k)]=Math.max(c.kg[lift(k)],b.v);
+      if(b.u==="kg")c.up=Math.max(c.up,Math.round((best[id].v/first[k]-1)*100));
+    }
+    if(!real)continue;
+    c.fit++;if(isPlan(s.plan))c.plan++;else c[s.plan]++;
+    const m=monday(s.date),d=days[m]||=new Set();if(!d.has(s.date)){d.add(s.date);if(d.size===2)c.week++}
+    for(const m of MEDALS)m.t.forEach((t,i)=>{if(m.of(c)>=t)got[m.id+i]||=s.date});
+  }
+  return{c,best,by,got};
+}
+const wins=()=>{if(tallied[0]!==sessions)tallied=[sessions,tally(sessions)];return tallied[1]};
+// Rekord für die Karte einer Übung, Gewicht geht vor Wiederholungen
+const recFor=k=>["kg","wdh","m","bahnen","zeit","runden"].map(u=>wins().best[k+"|"+u]).find(Boolean);
+const CUP='<svg class="cup" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 22H14q-1 25 21 28M73 22h13q1 25-21 28" fill="none" stroke="#d9a02b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 56h12l3 20H41z" fill="#d9a02b"/><path d="M25 12h50q2 48-25 50Q23 60 25 12z" fill="#f4c64a"/><path d="M50 12h25q2 48-25 50z" fill="#e6b03a"/><path d="M33 19q0 22 8 31" fill="none" stroke="#fff3c4" stroke-width="4.5" stroke-linecap="round"/><rect x="21" y="8" width="58" height="8" rx="4" fill="#ffdc7a"/><path d="M50 23l3.9 8 8.8 1.2-6.4 6.2 1.5 8.8-7.8-4.2-7.8 4.2 1.5-8.8-6.4-6.2 8.8-1.2z" fill="#fff6d8"/><rect x="30" y="75" width="40" height="17" rx="4" fill="#0b2233"/><rect x="40" y="80" width="20" height="6" rx="2" fill="#f4c64a"/></svg>';
+const CUPI='<svg class="cupi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4H2q0 5 5 6M15 4h3q0 5-5 6" fill="none" stroke="#c98f17" stroke-width="1.8"/><path d="M5 2h10q0 10-5 10T5 2zM9 12h2v3H9zM6 15h8v3H6z" fill="#dba229"/></svg>';
+const METAL=[["#e2a878","#c17f4c","#7a451e"],["#e8edf1","#b9c4cd","#4d5a65"],["#fbdc7c","#e6b03a","#7a5206"],["#a9aba6","#83867f","#3f423d"],["#f4fbff","#8fb9d6","#1d4a6b"]];
+// i = Stelle in m.t. Blech hat Beulen und Nieten, Platin einen Kranz aus Zacken
+function medal(m,i,on){
+  const T=m.tier??i,[a,b,x]=METAL[T],al=esc((m.tier===4?tn(m.n):tr(m.n))+", "+tr(TIERS[T])+(on?"":", "+tr("noch nicht freigeschaltet"))),g=c=>`<g fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${m.i}</g>`,head=`<svg class="med" viewBox="0 0 80 96" role="img" aria-label="${al}">`;
+  if(!on)return head+`<path d="M18 2h17l11 32-14 6zM62 2H45L34 34l14 6z" fill="var(--line)"/><circle cx="40" cy="60" r="31.5" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>${m.tier?g("var(--line)"):`<text x="40" y="69" text-anchor="middle" font-size="${m.t[i]>99?23:26}" font-weight="800" fill="var(--mut)">${m.t[i]}</text>`}</svg>`;
+  const rim=T===4?`<path d="${Array.from({length:40},(_,j)=>{const r=j%2?31:35.5,w=j*Math.PI/20;return(j?"L":"M")+(40+r*Math.sin(w)).toFixed(1)+" "+(60-r*Math.cos(w)).toFixed(1)}).join("")}z" fill="${b}"/>`:T===3?`<path d="M40 27q14-1 23 8 11 9 9 24 1 15-9 24-9 10-23 9-15 1-24-9-9-9-8-24-1-14 8-23 10-10 24-9z" fill="${b}"/>`:`<circle cx="40" cy="60" r="33" fill="${b}"/>`;
+  return head+`<path d="M18 2h17l11 32-14 6z" fill="var(--acc)"/><path d="M62 2H45L34 34l14 6z" fill="color-mix(in srgb,var(--acc) 68%,var(--deep))"/>${rim}<circle cx="40" cy="60" r="27" fill="${a}"/>${T===3?`<path d="M20 70q5 9 13 12M56 40q6 4 8 11" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round"/><g fill="${x}" opacity=".55"><circle cx="40" cy="30" r="1.8"/><circle cx="40" cy="90" r="1.8"/><circle cx="10" cy="60" r="1.8"/><circle cx="70" cy="60" r="1.8"/></g>`:`<path d="M19 52a23 23 0 0 1 14-14" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>`}${g(x)}</svg>`;
+}
+const stand=(m,c)=>{const v=Math.floor(m.of(c)),i=m.t.findIndex(t=>v<t);return{v,i,to:i<0?m.t.at(-1):m.t[i]}};
+const count=()=>{const w=wins(),l=medals();return[l.reduce((n,m)=>n+m.t.filter((t,i)=>w.got[m.id+i]).length,0),l.flatMap(m=>m.t).length]};
+const standTxt=(m,s)=>tr(m.s,de(s.v),String(s.to));
+const bar=s=>`<div class="way2"><i style="width:${Math.min(100,s.v/s.to*100)}%"></i></div>`;
+// Kleiner Pokal im Verlauf
+const rk=id=>{const n=wins().by[id]?.length;return n?`<span class="rk">${CUPI}${n===1?tr("1 Rekord"):tr("{0} Rekorde",n)}</span>`:""};
+function renderWins(){
+  const el=$("wins");el.hidden=!sessions.length&&!onBoard();if(el.hidden)return;
+  // Am nächsten dran: größter Anteil bis zur nächsten Stufe
+  const w=wins(),[n,all]=count(),next=medals().filter(m=>!m.tier).map(m=>({m,s:stand(m,w.c)})).filter(x=>x.s.i>=0).sort((a,b)=>b.s.v/b.s.to-a.s.v/a.s.to)[0];
+  el.innerHTML=`<div class="wrow">${CUP}<div><h2>${tr("Rekorde und Medaillen")}</h2><p>${tr("Rekorde")}: <b>${w.c.rec}</b> · ${tr("Medaillen")}: <b>${tr("{0} von {1}",n,all)}</b></p></div></div>${next?`<div class="wrow"><div class="nx">${medal(next.m,next.s.i,true)}</div><div><p><b>${tr("Als Nächstes: {0}",`${esc(tr(next.m.n))}, ${tr(TIERS[next.s.i])}`)}</b></p>${bar(next.s)}<p class="hint">${standTxt(next.m,next.s)}</p></div></div>`:""}<button class="edbtn" data-all="1">${tr("Alle ansehen")}</button>${SRV?`<button class="edbtn" data-rank="1">${tr("Rangliste")}${onBoard()?" · "+rankTxt(ranks()):""}</button>`:""}`;
+}
+function openAll(){
+  const w=wins(),[n,all]=count(),d=$("all"),M=medals(),on=(m,i=0)=>!!w.got[m.id+i];
+  const R=Object.values(w.best).filter(b=>recFor(b.k)===b).sort((a,b)=>b.d.localeCompare(a.d));
+  const text=(m,s)=>s.i<0?tr("Alles geschafft!"):standTxt(m,s);
+  d.innerHTML=`<div class="top">${CUP}<div><h2 id="allT">${tr("Rekorde und Medaillen")}</h2><p>${tr("Medaillen")}: ${tr("{0} von {1}",n,all)}</p></div><button type="button" class="x" data-x="1" aria-label="${tr("Schließen")}">✕</button></div><div class="in"><h3>${tr("Medaillen")}</h3>${M.filter(m=>!m.tier).map(m=>{const s=stand(m,w.c);return`<div class="fam"><div><b>${tr(m.n)}</b><small>${text(m,s)}</small>${bar(s)}</div><div class="m3">${m.t.map((t,i)=>medal(m,i,on(m,i))).join("")}</div></div>`}).join("")}<h3>${tr("Blech: das erste Mal")}</h3><div class="tin">${M.filter(m=>m.tier===3).map(m=>`<div>${medal(m,0,on(m))}${tr(m.n)}</div>`).join("")}</div><h3>${tr("Platin: 100 kg")}</h3><p class="hint">${tr("Drei Meilensteine für später. Lass dir Zeit, saubere Technik geht vor.")}</p>${M.filter(m=>m.tier===4).map(m=>{const s=stand(m,w.c);return`<div class="fam one">${medal(m,0,on(m))}<div><b>${esc(tn(m.n))}</b><small>${text(m,s)}</small>${bar(s)}</div></div>`}).join("")}<h3>${tr("Deine Rekorde")}</h3><ul class="recs">${R.map(b=>`<li><b>${esc(tn(LIB[b.k]?.n||b.k))}</b><b>${esc(bestTxt(b.k,b))}</b><small>${fmtD(b.d)}</small></li>`).join("")||`<li class="empty">${tr("Noch kein Eintrag")}</li>`}</ul></div>`;
+  d.showModal();d.scrollTop=0;
+}
+$("wins").onclick=ev=>{if(ev.target.closest("[data-all]"))openAll();if(ev.target.closest("[data-rank]")){openRank();loadBoard()}};
+/* Rangliste wie der olympische Medaillenspiegel: erst Platin, bei Gleichstand Gold, Silber, Bronze, Blech. Keine Punkte.
+   Der Server kennt nur, wer freiwillig mitmacht, und davon nur Name und Anzahl (Tabelle board). Wer nicht mitmacht, bekommt nichts zu sehen. */
+const RANKS=[4,2,1,0,3],RCOL=["platin","gold","silber","bronze","blech"];
+// null = noch nicht geladen, sonst Einträge {id, n = Name, m = Anzahl je Stufe wie in RANKS}
+let board=null;
+const mine=()=>board?.find(x=>x.id===ME?.uid),onBoard=()=>!!mine();
+const rcmp=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return b[i]-a[i];return 0};
+const myMedals=()=>{const w=wins(),c=RANKS.map(()=>0);for(const m of medals())m.t.forEach((t,i)=>{if(w.got[m.id+i])c[RANKS.indexOf(m.tier??i)]++});return c};
+const medalRow=m=>Object.fromEntries(RCOL.map((c,i)=>[c,m[i]]));
+// Gleiche Medaillen = gleicher Platz, danach wird übersprungen (1, 2, 2, 4). Ohne Medaille kein Platz
+function rankOf(list){
+  const l=[...list].sort((a,b)=>rcmp(a.m,b.m)||a.n.localeCompare(b.n));
+  l.forEach((x,i)=>x.p=!x.m.some(Boolean)?0:i&&!rcmp(l[i-1].m,x.m)?l[i-1].p:i+1);
+  return l;
+}
+const ranks=()=>rankOf(board.map(x=>({...x,me:x.id===ME.uid})));
+const rankTxt=l=>{const me=l.find(x=>x.me);return me.p?tr("Platz {0} von {1}",me.p,l.length):tr("Noch ohne Platz")};
+// Was bis zum nächsten Platz fehlt. Nie bei Platin: dafür soll sich niemand an 100 kg versuchen
+function rankGap(l){
+  const me=l.find(x=>x.me),up=l.filter(x=>x.p&&rcmp(x.m,me.m)<0).pop();if(!up)return"";
+  const t=me.m.findIndex((v,i)=>v!==up.m[i]);if(!t)return"";
+  const plus=d=>me.m.map((v,i)=>i===t?v+d:v);let d=up.m[t]-me.m[t];if(rcmp(plus(d),up.m)>=0)d++;
+  const max=medals().reduce((n,m)=>n+m.t.filter((x,i)=>RANKS[t]===(m.tier??i)).length,0);if(me.m[t]+d>max)return"";
+  return tr("Noch {0}-mal {1}, dann ziehst du an {2} vorbei.",d,tr(TIERS[RANKS[t]]),l.filter(x=>x.p===up.p).map(x=>x.n).join(tr(" und ")));
+}
+const COIN=T=>{const[a,b]=METAL[T],zig=Array.from({length:32},(_,j)=>{const r=j%2?9.6:12,w=j*Math.PI/16;return(j?"L":"M")+(12+r*Math.sin(w)).toFixed(1)+" "+(12-r*Math.cos(w)).toFixed(1)}).join("")+"z";
+  return`<svg viewBox="0 0 24 24" aria-hidden="true">${T===4?`<path d="${zig}" fill="${b}"/>`:T===3?`<path d="M12 1q6 0 8 4 4 3 3 8 0 6-5 8-4 3-9 1-6-1-7-7-2-5 2-9 3-5 8-5z" fill="${b}"/>`:`<circle cx="12" cy="12" r="11" fill="${b}"/>`}<circle cx="12" cy="12" r="7.8" fill="${a}"/></svg>`};
+const rankTable=l=>`<table class="rt"><colgroup><col class="p"><col>${'<col class="m">'.repeat(5)}</colgroup><thead><tr><th></th><th></th>${RANKS.map(T=>`<th scope="col" aria-label="${tr(TIERS[T])}">${COIN(T)}<span>${tr(TIERS[T])}</span></th>`).join("")}</tr></thead><tbody>${l.map(x=>`<tr class="${x.me?"me":""}${x.p?"":" no"}"><td class="pl">${x.p||"–"}</td><th scope="row">${esc(x.n)}${x.me?" "+tr("(du)"):""}${x.p===1?" "+CUPI:""}</th>${x.p?x.m.map(v=>`<td${v?"":' class="z"'}>${v}</td>`).join(""):`<td colspan="5">${tr("noch keine Medaille")}</td>`}</tr>`).join("")}</tbody></table>`;
+// Eigene Zahlen nachziehen, z. B. nach einem Training. Ändert nur einen vorhandenen Eintrag, damit niemand nach dem Aussteigen wieder auftaucht
+// Vorher den neuesten Stand holen: Auf einem Gerät mit älteren Daten fehlen Trainings, das würde die Zahlen zurückdrehen
+async function syncBoard(){
+  const me=ME,same=()=>{const x=mine();return!x||!rcmp(x.m,myMedals())};
+  if(same()||!await srv.fresh()||ME!==me||same())return;
+  const x=mine();
+  x.m=myMedals();srv.board.sync(medalRow(x.m)).catch(()=>{});
+}
+async function loadBoard(){
+  const me=ME;let bad=false;
+  try{const r=await srv.board.list();if(ME!==me)return;board=r.map(x=>({id:x.user_id,n:x.name,m:RCOL.map(c=>x[c])}));syncBoard()}
+  catch(e){if(ME!==me)return;bad=!board}
+  renderWins();
+  // Das Formular nicht unter den Fingern austauschen
+  if($("rank").open&&!$("rkN"))openRank(false,bad);
+}
+function openRank(edit,bad){
+  const d=$("rank"),on=onBoard()&&!edit,l=on?ranks():[],lead=t=>`<p class="lead">${tr(t)}</p>`,box=(t,h)=>`<div class="rbox">${h?`<b>${tr(h)}</b>`:""}<p>${t}</p></div>`;let h;
+  if(!board)h=lead(bad?"Die Rangliste lädt gerade nicht. Bitte später nochmal öffnen.":"Rangliste lädt …");
+  else if(on){
+    const me=l.find(x=>x.me),g=l.length<2?tr("Noch macht sonst niemand mit."):me.p?rankGap(l):tr("Deine erste Medaille gibt es schon für ein gespeichertes Training.");
+    h=rankTable(l)+(g?box(esc(g)):"")+box(tr("Mehr Platin steht vorn. Bei Gleichstand zählt Gold, dann Silber, Bronze und Blech. Wer genau gleich viele hat, teilt sich den Platz."),"So wird gereiht")+`<button type="button" class="edbtn" data-edit="1">${tr("Name oder Teilnahme ändern")}</button>`;
+  }else h=lead("Miss dich mit den anderen Mitgliedern. Mitmachen ist freiwillig, und nur wer mitmacht, sieht die Rangliste.")
+    +`<label for="rkN">${tr("Dein Name in der Rangliste")}</label><input id="rkN" maxlength="20" autocomplete="off" value="${esc(mine()?.n||NAME.slice(0,20))}"><p class="hint">${tr("Ein Spitzname geht auch.")}</p>`
+    +box(tr("Deinen Namen und wie viele Medaillen du von jeder Sorte hast. Bei Platin wissen sie also, dass du 100 kg geschafft hast."),"Das sehen die anderen")
+    +box(tr("Deine Trainings, Gewichte, Rekorde und dein Körpergewicht. Auch bei welcher Übung du eine Medaille geholt hast, sieht niemand."),"Das bleibt privat")
+    +`<button type="button" class="save" data-join="1">${tr(onBoard()?"Speichern":"Mitmachen")}</button>`+(onBoard()?`<button type="button" class="edbtn" data-leave="1">${tr("Nicht mehr mitmachen")}</button>`:`<p class="hint">${tr("Du kannst jederzeit wieder aussteigen. Dann verschwindet dein Eintrag sofort.")}</p>`)+`<div class="msg" id="rkMsg" role="status"></div>`;
+  d.innerHTML=`<div class="top">${CUP}<div><h2 id="rankT">${tr("Rangliste")}</h2><p>${on?rankTxt(l):tr("Medaillen vergleichen")}</p></div><button type="button" class="x" data-x="1" aria-label="${tr("Schließen")}">✕</button></div><div class="in">${h}</div>`;
+  if(!d.open)d.showModal();d.scrollTop=0;
+}
+$("rank").onclick=async ev=>{
+  const d=$("rank"),t=x=>ev.target.closest(x),me=ME;
+  if(ev.target===d||t("[data-x]"))return d.close();
+  if(t("[data-edit]"))return openRank(true);
+  const join=t("[data-join]"),b=join||t("[data-leave]");if(!b||b.disabled)return;
+  const name=$("rkN").value.trim()||NAME.slice(0,20),m=myMedals(),all=d.querySelectorAll("[data-join],[data-leave]");
+  all.forEach(x=>x.disabled=true);$("rkMsg").textContent="";
+  try{
+    await(join?srv.board.join({name,...medalRow(m)}):srv.board.leave());if(ME!==me)return;
+    // Beim ersten Mitmachen kennt die App die anderen noch nicht, darum erst laden statt „Platz 1 von 1“ zeigen
+    if(!join){board=[];d.close()}else{if(onBoard())Object.assign(mine(),{n:name,m});else board=null;openRank();loadBoard()}
+    renderWins();
+  }catch(e){if(ME!==me)return;all.forEach(x=>x.disabled=false);if($("rkMsg"))$("rkMsg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+};
+$("all").onclick=ev=>{if(ev.target===$("all")||ev.target.closest("[data-x]"))$("all").close()};
+// Was ein neues Training bringt: Rekorde gegen alle anderen Trainings, dazu frisch erreichte Medaillen
+function newWins(doc){
+  const rest=sessions.filter(s=>s.id!==doc.id),a=tally(rest),b=tally([...rest,doc]);
+  const recs=Object.entries(doc.ex).map(([k,l])=>{const now=bestOf(k,l),was=now&&a.best[k+"|"+now.u];return was&&beats(now,was)?{k,now,was,p:now.u==="kg"&&now.v===was.v?0:Math.abs(now.v/was.v-1)}:null}).filter(Boolean).sort((x,y)=>(y.now.u==="kg")-(x.now.u==="kg")||y.p-x.p);
+  // Mehrere Stufen auf einmal: nur die höchste zeigen
+  const meds=medals().map(m=>{const i=[...m.t.keys()].reverse().find(i=>b.got[m.id+i]&&!a.got[m.id+i]);return i===undefined?null:{m,i}}).filter(Boolean);
+  return{recs,meds};
+}
+let winQ=[];
+const TWINK='<svg class="tw" viewBox="0 0 360 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+[[70,60,13],[292,52,11],[52,150,9],[306,150,14],[104,196,8],[262,204,9],[250,24,7]].map(([x,y,r])=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z"/>`).join("")+"</svg>";
+// Konfetti aus den Farben der App, fest verteilt
+const CONF=()=>Array.from({length:34},(_,i)=>{const a=i*2.4,q=90+(i*37)%110;return`<i class="cf" style="background:${COLORS[i*5%COLORS.length][0]};--x:${Math.round(Math.cos(a)*q*1.25)}px;--y:${Math.round(Math.sin(a)*q*.7+55)}px;--r:${200+i*53%500}deg"></i>`}).join("");
+function winNext(){
+  const d=$("win"),x=winQ.shift();if(!x){if(d.open)d.close();return}
+  const stage=c=>`<div class="stage"><div class="rays"></div>${TWINK}${CONF()}${c}</div>`,btn=`<button type="button" class="save" data-x="1">${tr("Weiter")}</button>`;
+  if(x.recs){const[h,...o]=x.recs;d.innerHTML=stage(CUP)+`<div class="in"><h2 class="up" id="winT">${o.length?tr("{0} neue Rekorde freigeschaltet!",o.length+1):tr("Neuer Rekord freigeschaltet!")}</h2><p class="hx">${esc(tn(LIB[h.k]?.n||h.k))}</p><p class="val">${esc(bestTxt(h.k,h.now))}</p><p class="was"><b>${gain(h.now,h.was)}</b>, ${tr("vorher")} ${esc(bestTxt(h.k,h.was))}</p>${o.length?`<ul>${o.slice(0,3).map(r=>`<li>${CUPI}${esc(tn(LIB[r.k]?.n||r.k))}<span>${esc(bestTxt(r.k,r.now))}</span></li>`).join("")}${o.length>3?`<li>${tr("und {0} weitere",o.length-3)}</li>`:""}</ul>`:""}${btn}</div>`}
+  else{const{m,i}=x,t=m.t[i],up=m.t[i+1];d.innerHTML=stage(medal(m,i,true))+`<div class="in"><h2 class="up" id="winT">${tr("Neue Medaille!")}</h2><p class="hx">${esc(m.tier===4?tn(m.n):tr(m.n))}</p><p class="val">${tr(TIERS[m.tier??i])}</p><p class="was">${t===1&&m.g1?tr(m.g1):tr(m.g,String(t))}${up?" "+tr("{0} gibt es ab {1}.",tr(TIERS[i+1]),up+(m.pc?" %":"")):""}</p>${btn}</div>`}
+  // Neu öffnen, damit die Animation von vorn beginnt
+  if(d.open)d.close();d.showModal();d.scrollTop=0;
+}
+function showWins({recs,meds}){winQ=[...recs.length?[{recs}]:[],...meds];if(winQ.length)winNext()}
+$("win").onclick=ev=>{if(ev.target.closest("[data-x]"))winNext()};
+$("win").addEventListener("cancel",ev=>{ev.preventDefault();winNext()});
 // Aufeinanderfolgende Rest Days mit gleicher Bemerkung werden zu einem Eintrag
 function restGroups(){
   const out=[];
@@ -2262,11 +2866,11 @@ function restGroups(){
   return out;
 }
 function renderHist(){
-  const h=$("hist"),G=restGroups();
+  renderWins();const h=$("hist"),G=restGroups();
   if(!sessions.length&&!G.length){h.innerHTML=`<li class="empty">${tr("Noch keine Trainings gespeichert.")}</li>`;return}
   const items=sessions.map(s=>{
-    const det=Object.entries(s.ex||{}).filter(([,v])=>v.some(r=>has(r))).map(([k,v])=>`<div>${esc(tn(LIB[k]?.n||k))}<span>${esc(setTxt(v,k))}</span></div>`).join("");
-    return {d:s.date,h:`<li><details><summary><span class="pl">${esc(LETTERS.includes(s.plan)?s.plan:kn(s.plan))}</span><span class="d">${fmtD(s.date)}</span></summary><div class="det">${det||`<span>${tr("Keine Werte")}</span>`}</div>${noteHtml(s.note)}<button class="del" data-del="${esc(s.id)}">${tr("Eintrag löschen")}</button></details></li>`}});
+    const det=Object.entries(s.ex||{}).filter(([k,v])=>v.some(r=>has(r))||s.fb?.[k]).map(([k,v])=>`<div>${esc(tn(LIB[k]?.n||k))}<span>${esc(setTxt(v,k))}</span></div>${s.fb?.[k]?`<p class="fbc">${fbTag(s.fb[k].l)}${s.fb[k].c?` „${esc(s.fb[k].c)}“`:""}</p>`:""}`).join("");
+    return {d:s.date,h:`<li><details><summary><span class="pl">${esc(LETTERS.includes(s.plan)?s.plan:kn(s.plan))}</span><span class="d">${fmtD(s.date)}</span>${rk(s.id)}</summary><div class="det">${det||`<span>${tr("Keine Werte")}</span>`}</div>${noteHtml(s.note)}<button class="chg" data-fix="${esc(s.id)}">${tr("Bearbeiten")}</button><button class="del" data-del="${esc(s.id)}">${tr("Eintrag löschen")}</button></details></li>`}});
   for(const g of G)items.push({d:g.to,h:`<li><details><summary><span class="pl">${tr("Rest Day")}</span><span class="d">${g.n>1?`${fmtD(g.from)} ${tr("bis")} ${fmtD(g.to)}`:fmtD(g.from)}</span></summary>${g.n>1?`<p class="noteq">${tr("{0} Tage",g.n)}</p>`:""}${noteHtml(g.note)}<button class="del" data-from="${esc(g.from)}" data-to="${esc(g.to)}">${tr("Eintrag löschen")}</button></details></li>`});
   h.innerHTML=items.sort((a,b)=>b.d.localeCompare(a.d)).map(x=>x.h).join("");
 }
@@ -2275,7 +2879,11 @@ function collect(){
   for(const e of exOf(plan)){const d=draft[plan][e.k]||[];const n=e.s+(extra[plan][e.k]||0);ex[e.k]=Array.from({length:n},(_,j)=>({w:(e.b?"":d[j]?.w||"").trim().replace(",","."),r:(e.c?(d[j]?.r||"").replace(",","."):d[j]?.r||"").trim(),...(e.l?{l:(d[j]?.l||"").trim()}:{})}))}
   return ex;
 }
-function snap(){window.claude?.hot?.snapshot?.(()=>({user:ME&&ME.id,view,plan,notes,draft,extra,done,ed,dt:$("dt").value}))}
+// Offene Eingaben liegen auch auf dem Gerät, damit sie ein Neuladen der Seite überstehen. Nach 7 Tagen zählen sie nicht mehr.
+const isOpen=(d,n,f)=>Object.values(d||{}).some(p=>Object.values(p||{}).some(l=>l?.some?.(r=>r&&(r.w||r.r||r.l))))||Object.values(n||{}).some(x=>x?.trim())||Object.values(f||{}).some(p=>Object.values(p||{}).some(x=>x&&(x.l||x.c?.trim())));
+function keepOpen(){if(ME)remember("open-"+ME.id,isOpen(draft,notes,fb)?JSON.stringify({plan,notes,draft,extra,done,fb,dt:day(),ts:Date.now()}):null)}
+function readOpen(id){try{const o=JSON.parse(remember("open-"+id));return o&&Date.now()-o.ts<6048e5&&isOpen(o.draft,o.notes,o.fb)?o:null}catch(e){return null}}
+function snap(){keepOpen();window.claude?.hot?.snapshot?.(()=>({user:ME&&ME.id,view,plan,notes,draft,extra,done,fb,ed,dt:$("dt").value}))}
 
 const okColor=c=>COLORS.some(x=>x[0]===c);
 const okPat=p=>PATS.some(x=>x[0]===p);
@@ -2298,6 +2906,7 @@ function go(v){
   document.querySelectorAll("[data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   for(const i of ["msg","kgMsg","pMsg","picMsg"])$(i).textContent="";
   if(v==="home")renderHome();
+  if(v==="hist")renderHist();
   if(v==="prof")renderProf();
   if(v==="users"){renderAccts();loadAccts()}
   if(v==="prem"){renderTease();renderGoal();renderAuto()}
@@ -2732,11 +3341,13 @@ function startEdit(plans,x){stopTimer();ed={plans:toEdit(plans),n:planCount(plan
 function editFor(u){
   const t=u.training,plans=okPlan(t)?t.plans:START,lib={};
   learn(START,lib);Object.assign(lib,copy(t?.lib||{}));learn(plans,lib);
-  startEdit(plans,{who:{id:u.id,label:u.label},lib});
+  startEdit(plans,{who:{id:u.id,label:u.label,fb:fbOf(u)},lib});
 }
 $("edNum").onclick=ev=>{const d=+ev.target.closest("[data-n]")?.dataset.n,n=ed.n+d;if(!d||n<1||n>LETTERS.length)return;ed.n=n;ed.dirty=true;disarm();if(d>0||!edLetters().includes(plan))plan=LETTERS[n-1];render()};
 // Kann die Übung ihren Verlauf nach der Änderung überhaupt behalten?
 const renamed=e=>!!e.k&&norm(e.n)!==norm(e.on)&&(e.kind==="c")===(e.ok==="c");
+// Was die Person zu dieser Übung gesagt hat, direkt beim Bearbeiten
+const fbNote=e=>{const f=e.k&&ed.who?.fb?.find(f=>f.k===e.k);return f?`<div class="efb"><div class="top"><small>${esc(ed.who.label)}, ${fmtD(f.c?f.cd:f.d)}</small>${fbTag(f.l)}</div>${f.c?`<p>„${esc(f.c)}“</p>`:""}</div>`:""};
 function renderEdit(){
   const L=ed.plans[plan];
   $("edWho").hidden=!ed.who;$("edWho").textContent=ed.who?tr("Trainingspläne von {0}",ed.who.label):"";
@@ -2744,7 +3355,7 @@ function renderEdit(){
   $("edNum").firstElementChild.hidden=ed.n>=LETTERS.length;$("edCut").hidden=ed.n<2;$("edCut").textContent=tr("{0} entfernen",kn(LETTERS[ed.n-1]));
   $("edLess").textContent=ed.n<ed.was?tr("Beim Speichern fällt weg: {0}",LETTERS.slice(ed.n,ed.was).map(kn).join(", ")):"";
   $("list").innerHTML=(L.length?"":`<p class="empty">${tr("Plan {0} ist leer. Füge unten eine Übung hinzu.",plan)}</p>`)+
-  L.map((e,i)=>`<section class="ex ed" data-i="${i}"><h2>${i+1}. ${esc(e.n||tr("Neue Übung"))}</h2>
+  L.map((e,i)=>`<section class="ex ed" data-i="${i}"><h2>${i+1}. ${esc(e.n||tr("Neue Übung"))}</h2>${fbNote(e)}
 <label>${tr("Übung")}<input data-e="n" maxlength="60" value="${esc(e.n)}" placeholder="${tr("z. B. Hip Thrusts")}" autocomplete="off"></label>
 <label class="keep"${renamed(e)?"":" hidden"}><input type="checkbox" data-e="keep"${e.keep?" checked":""}><span>${esc(tr("Nur umbenannt: Verlauf von „{0}“ behalten",e.on))}</span></label>
 <label>${tr("Art")}<select data-e="kind"><option value="w"${e.kind==="w"?" selected":""}>${tr("Mit Gewicht (kg und Wdh)")}</option><option value="b"${e.kind==="b"?" selected":""}>${tr("Ohne Gewicht (nur Wdh)")}</option><option value="c"${e.kind==="c"?" selected":""}>${tr("Ausdauer (Minuten und Meter)")}</option></select></label>
@@ -2869,7 +3480,7 @@ $("list").addEventListener("input",ev=>{
   if(ed){editInput(ev.target);return}
   const t=ev.target;if(!t.dataset.k)return;
   const a=draft[plan][t.dataset.k]||(draft[plan][t.dataset.k]=[]);const j=+t.dataset.j;
-  a[j]=a[j]||{w:"",r:""};a[j][t.dataset.f]=t.value;if(!t.classList.contains("n"))t.classList.toggle("v",ok(t.value));snap();
+  a[j]=a[j]||{w:"",r:""};a[j][t.dataset.f]=t.value;if(!t.classList.contains("n"))t.classList.toggle("v",okVal(t.dataset.k,t.dataset.f,t.value));const bad=t.closest(".row").nextElementSibling;if(bad?.matches(".bad"))bad.remove();sugAct(t.dataset.k);snap();
 });
 $("list").addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
@@ -2894,16 +3505,49 @@ $("save").onclick=async()=>{
   if(!Object.values(ex).some(v=>v.some(r=>has(r)))){$("msg").textContent=tr("Trag erst mindestens einen Wert ein.");return}
   if(plan==="wow"&&wowNow().score==="t"&&ex[wowNow().id].some(r=>+r.r>59)){$("msg").textContent=tr("Sekunden gehen nur bis 59.");return}
   if(plan==="swim"&&!ex.swim.some(r=>r.l||r.r)){$("msg").textContent=tr("Trag noch Bahnen oder Meter ein, eins davon reicht.");return}
+  const no=wrong(ex);flag($("list"),no);if(no){$("msg").textContent=no.t;return}
   if(!db){$("msg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const doc={id,plan,date:day(),ts:Date.now(),ex};
   const note=notes[plan].trim().slice(0,NOTE);if(note)doc.note=note;
+  const F=collectFb();if(Object.keys(F).length)doc.fb=F;
   $("save").disabled=true;$("msg").textContent=tr("Speichere …");
-  try{await db.doc("sessions/"+id).set(doc);draft[plan]={};extra[plan]={};done[plan]={};notes[plan]="";if(rests.has(doc.date))db.doc("rests/"+doc.date).delete().catch(()=>{});const past=doc.date<today();setDay(today());$("msg").textContent=past?tr("Nachgetragen für {0}. Das Datum steht wieder auf heute.",fmtD(doc.date)):tr("Gespeichert. Stark!");render()}
+  const won=newWins(doc);
+  try{await db.doc("sessions/"+id).set(doc);draft[plan]={};extra[plan]={};done[plan]={};notes[plan]="";fb[plan]={};fbo.clear();if(rests.has(doc.date))db.doc("rests/"+doc.date).delete().catch(()=>{});const past=doc.date<today();setDay(today());$("msg").textContent=past?tr("Nachgetragen für {0}. Das Datum steht wieder auf heute.",fmtD(doc.date)):tr("Gespeichert. Stark!");render();showWins(won)}
   catch(e){$("msg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
   $("save").disabled=false;
 };
+/* Gespeichertes Training korrigieren. Datum, Plan und alles, was hier nicht vorkommt, bleiben unverändert. */
+let fixId="";
+function openFix(id){
+  const s=sessions.find(s=>s.id===id),d=$("fix");if(!s)return;fixId=id;
+  const f=(k,j,f,v,ph,al)=>`<input data-k="${esc(k)}" data-j="${j}" data-f="${f}" inputmode="${LIMIT(k,f)[1]?"numeric":"decimal"}" maxlength="8" value="${esc(num(String(v??"")))}" placeholder="${ph}" aria-label="${esc(al)}">`;
+  const body=Object.entries(s.ex||{}).map(([k,l])=>{
+    const w=wodOf(k),c=isC(k),laps=l.some(r=>"l"in r),kg=!isB(k)||l.some(r=>r.w),n=tn(LIB[k]?.n||k);
+    const cols=w?w.score==="t"?[["w",tr("Minuten")],["r",tr("Sekunden")]]:[["l",tr("Runden")]]:c?[["w","Min"],...laps?[["l",tr("Bahnen")]]:[],["r",tr("Meter")]]:[...kg?[["w","kg"]]:[],["r",tr("Wdh")]];
+    const g=`style="grid-template-columns:${c?"":"3.2em "}repeat(${cols.length},1fr)"`;
+    return `<section><h3>${esc(n)}</h3><div class="cols" ${g}>${c?"":"<span></span>"}${cols.map(x=>`<span>${x[1]}</span>`).join("")}</div>${l.map((r,j)=>`<div class="row" ${g}>${c?"":`<span>${tr("Satz")} ${j+1}</span>`}${cols.map(([x,t])=>f(k,j,x,r[x],t,`${n}, ${c?"":tr("Satz")+" "+(j+1)+", "}${t}`)).join("")}</div>`).join("")}</section>`;
+  }).join("");
+  d.innerHTML=`<h2 id="fixT">${tr("Training bearbeiten")}</h2><p class="hint">${esc(kn(s.plan))}, ${fmtD(s.date)}</p>${body}<label for="fixN">${tr("Bemerkung (freiwillig)")}</label><textarea id="fixN" maxlength="${NOTE}">${esc(s.note||"")}</textarea><div class="msg" role="status"></div><button type="button" class="save">${tr("Änderungen speichern")}</button><button type="button" class="edbtn" data-x="1">${tr("Abbrechen")}</button>`;
+  d.showModal();d.scrollTop=0;
+}
+$("fix").addEventListener("input",ev=>{const n=ev.target.closest(".row")?.nextElementSibling;if(n?.matches(".bad"))n.remove()});
+$("fix").addEventListener("click",async ev=>{
+  const d=$("fix"),b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.x){d.close();return}
+  const say=t=>d.querySelector(".msg").textContent=t,s=sessions.find(s=>s.id===fixId);
+  if(!s||!db){say(tr("Speichern ist hier gerade nicht verfügbar."));return}
+  const doc=JSON.parse(JSON.stringify(s));
+  for(const i of d.querySelectorAll("input[data-k]")){const{k,j,f}=i.dataset,v=i.value.trim().replace(",",".");if(doc.ex[k]?.[j]&&(v||f in doc.ex[k][j]))doc.ex[k][j][f]=v}
+  if(!Object.values(doc.ex).some(l=>l.some(has))){say(tr("Trag erst mindestens einen Wert ein."));return}
+  const no=wrong(doc.ex);flag(d,no);if(no){say("");return}
+  const note=$("fixN").value.trim().slice(0,NOTE);if(note)doc.note=note;else delete doc.note;
+  b.disabled=true;say(tr("Speichere …"));
+  try{await db.doc("sessions/"+doc.id).set(doc);d.close()}
+  catch(e){b.disabled=false;say(tr("Speichern fehlgeschlagen. Bitte nochmal versuchen."))}
+});
 $("hist").addEventListener("click",async ev=>{
+  const c=ev.target.closest("[data-fix]");if(c){openFix(c.dataset.fix);return}
   const b=ev.target.closest(".del");if(!b||!db)return;
   if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=tr("Wirklich löschen? Nochmal tippen");return}
   b.disabled=true;try{if(b.dataset.from)for(const d of [...rests.keys()].filter(d=>d>=b.dataset.from&&d<=b.dataset.to))await db.doc("rests/"+d).delete();else await db.doc("sessions/"+b.dataset.del).delete()}catch(e){b.disabled=false;b.textContent=tr("Löschen fehlgeschlagen")}
@@ -2977,7 +3621,8 @@ const confirmLoad=(f,n)=>confirm(tr(SRV?"Backup mit {0} laden? Deine gespeichert
 const okNote=n=>typeof n==="string"&&n.length<=NOTE;
 const okRest=r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&okNote(r.note);
 const okWeight=w=>w&&/^\d{4}-\d\d-\d\d$/.test(w.date)&&typeof w.kg==="number"&&w.kg>=20&&w.kg<=400;
-const okSession=s=>s&&/^[a-z0-9]+$/i.test(s.id)&&Object.hasOwn(KINDS,s.plan)&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&typeof s.ts==="number"&&(s.note===undefined||okNote(s.note))&&s.ex&&typeof s.ex==="object"&&Object.values(s.ex).every(v=>Array.isArray(v)&&v.every(r=>r&&typeof r.w==="string"&&typeof r.r==="string"&&(r.l===undefined||typeof r.l==="string")));
+const okFb=f=>f&&typeof f==="object"&&!Array.isArray(f)&&Object.values(f).every(x=>x&&typeof x==="object"&&(x.l===undefined||Object.hasOwn(LOADS,x.l))&&(x.c===undefined||typeof x.c==="string"&&x.c.length<=FBMAX));
+const okSession=s=>s&&/^[a-z0-9]+$/i.test(s.id)&&Object.hasOwn(KINDS,s.plan)&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&typeof s.ts==="number"&&(s.note===undefined||okNote(s.note))&&(s.fb===undefined||okFb(s.fb))&&s.ex&&typeof s.ex==="object"&&Object.values(s.ex).every(v=>Array.isArray(v)&&v.every(r=>r&&typeof r.w==="string"&&typeof r.r==="string"&&(r.l===undefined||typeof r.l==="string")));
 
 // Feste Texte aus dem HTML merken, damit sie sich in beide Richtungen umschalten lassen
 const FIX=[];
@@ -2989,11 +3634,11 @@ if(SRV){
 }
 {
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(Object.hasOwn(EN,k)&&!n.parentElement.closest("script,h1"))FIX.push([n,k,n.data])}
+  while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(Object.hasOwn(EN,k)&&!n.parentElement.closest("script,h1,.pre"))FIX.push([n,k,n.data])}
   document.querySelectorAll("[placeholder],[aria-label]").forEach(e=>{for(const a of ["placeholder","aria-label"])if(Object.hasOwn(EN,e.getAttribute(a)||""))FIX.push([e,e.getAttribute(a),a])});
 }
 function setLang(l){
-  LANG=l;document.documentElement.lang=l;remember("lang",l);$("loT").innerHTML=LANGS[l].title;$("loMsg").textContent="";
+  LANG=l;document.documentElement.lang=l;remember("lang",l);document.querySelectorAll(".pre button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));$("loT").innerHTML=LANGS[l].title;$("loMsg").textContent="";
   if(!ME){for(const [n,k,x] of FIX)if(n.nodeType===3)n.data=x.replace(k,()=>tr(k));else n.setAttribute(x,tr(k));return}
   document.querySelector("h1").innerHTML=LANGS[l].title;
   for(const [n,k,x] of FIX)if(n.nodeType===3)n.data=x.replace(k,()=>tr(k));else n.setAttribute(x,tr(k));
@@ -3005,6 +3650,9 @@ function setLang(l){
   renderTease();renderAuto(1);
   for(const i of ["pMsg","picMsg","uMsg"])$(i).textContent="";
 }
+// Vor dem Login: Auswahl von Hand, sonst die Sprache des Handys. Nach dem Login gilt die Sprache aus dem Konto.
+document.querySelectorAll(".pre").forEach(e=>e.onclick=ev=>{const b=ev.target.closest("[data-lang]");if(!b)return;setLang(b.dataset.lang);$("rgT").textContent=tr("Registrieren");$("rgMsg").textContent=""});
+const phoneLang=()=>(navigator.languages||[]).map(x=>x.slice(0,2).toLowerCase()).find(x=>Object.hasOwn(LANGS,x))||"de";
 /* Film hinter dem Login: fünf gezeichnete Szenen auf einem Canvas, mit weichen Übergängen. Keine Videodatei nötig.
    Jede Szene zeichnet um den Nullpunkt (Boden, Bildmitte), y nach oben negativ. hw = halbe Breite, top/bot = sichtbarer Rand. */
 const FILM=(()=>{
@@ -3635,8 +4283,9 @@ function playFilm(){
 }
 // Alles vom vorherigen Benutzer aus dem Speicher nehmen
 function clearUser(){
+  winQ=[];board=null;for(const i of ["fix","win","all","rank"])if($(i).open)$(i).close();
   stopTimer();clearTimeout(hideT);
-  notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));
+  notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));fb=each(()=>({}));fbo.clear();
   rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";acc={list:null,open:"",fresh:null,at:0};$("accts").innerHTML="";badge();closePw();autoReady=goalReady=planReady=loadFailed=false;
   show={k:"",t:0,on:false};PLANS=START;MODS=null;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
   COLOR=COLORS[0][0];PAT="";DAYS=[];setDays=[];helloDays=[];pick=restNote="";restLen=1;plan="A";view="home";
@@ -3644,21 +4293,25 @@ function clearUser(){
 }
 // d: Stand vor einer Aktualisierung der Seite, nur für denselben Benutzer
 function login(u,d){
+  const open=d&&d.draft?null:readOpen(u.id);if(open)d={...open,view:"train"};
   clearUser();ME=u;PREMIUM=isPrem(u);document.body.classList.toggle("vip",PREMIUM);NAME=u.name;remember("user",u.id);assigned();$("navU").hidden=!isAdmin();
   document.body.classList.remove("out");
-  if(d&&d.draft){plan=KINDS[d.plan]?d.plan:"A";Object.assign(draft,d.draft);Object.assign(notes,d.notes);Object.assign(extra,d.extra);Object.assign(done,d.done);ed=d.ed||null}
+  if(d&&d.draft){plan=KINDS[d.plan]?d.plan:"A";Object.assign(draft,d.draft);Object.assign(notes,d.notes);Object.assign(extra,d.extra);Object.assign(done,d.done);Object.assign(fb,d.fb);ed=d.ed||null}
   $("dt").value=d&&d.dt||today();
   setupHello();setLang(LANG);if(SRV&&u.main)loadAccts();
   go(ed?"train":["home","train","hist","prem","prof"].includes(d&&d.view)?d.view:"home");
+  if(open)$("msg").textContent=tr("Deine Eingaben vom {0} sind noch da. Speichern nicht vergessen.",fmtD(open.dt));
   connect();
 }
-function logout(){
+// keep: Die Anmeldung ist abgelaufen, offene Eingaben warten bis zum nächsten Login
+function logout(keep){
+  if(!keep&&ME)remember("open-"+ME.id,null);
   srv?.out();
   subs.splice(0).forEach(f=>f());ME=null;PREMIUM=false;$("navU").hidden=true;clearUser();remember("user",null);
   document.body.classList.add("out");document.body.dataset.view="home";$("loU").value=$("loP").value=$("loMsg").textContent="";snap();scrollTo(0,0);playFilm();
 }
 $("logout").onclick=()=>{
-  const b=$("logout"),open=Object.values(draft).some(d=>Object.keys(d).length)||Object.values(notes).some(Boolean);
+  const b=$("logout"),open=isOpen(draft,notes,fb);
   if(open&&!b.dataset.on){b.dataset.on="1";b.textContent=tr("Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen");return}
   logout();
 };
@@ -3696,7 +4349,7 @@ const srv=SRV&&(()=>{
     return wire(path,{...o,token:await access(t)});
   };
   // Konto gelöscht, Passwort vom Admin geändert oder Anmeldung abgelaufen
-  const gone=()=>{keep(null);if(ME){logout();$("loMsg").textContent=tr("Bitte melde dich neu an.")}};
+  const gone=()=>{keep(null);if(ME){logout(1);$("loMsg").textContent=tr("Bitte melde dich neu an.")}};
   const profile=async token=>(await(token?wire(PROFILE,{token}):api(PROFILE)))?.[0];
   const PROFILE="/rest/v1/profiles?select=id,username,label,premium,admin,training";
   const user=()=>{const p=ses?.p;return p?{id:p.username,uid:p.id,label:p.label,name:p.label,main:p.admin,premium:p.premium,training:p.training}:null};
@@ -3721,7 +4374,16 @@ const srv=SRV&&(()=>{
     },
     register:x=>wire("/functions/v1/register",{method:"POST",body:x}),
     admin:(action,x)=>api("/functions/v1/admin",{method:"POST",body:{action,...x}}),
+    // Rangliste: Die Datenbank gibt fremde Einträge nur heraus, wenn man selbst mitmacht
+    board:{
+      list:()=>api("/rest/v1/board?select=user_id,"+["name",...RCOL].join()+"&limit=1000"),
+      join:x=>api("/rest/v1/board?on_conflict=user_id",{method:"POST",body:x,headers:{Prefer:"resolution=merge-duplicates,return=minimal"}}),
+      sync:x=>api("/rest/v1/board?user_id=eq."+ME.uid,{method:"PATCH",body:x,headers:{Prefer:"return=minimal"}}),
+      leave:()=>api("/rest/v1/board?user_id=eq."+ME.uid,{method:"DELETE"})
+    },
     refresh:()=>live?.refresh(),
+    // Jetzt neu laden, true = der Stand ist aktuell
+    fresh:async()=>!!await live?.load(),
     // Gleiche Schnittstelle wie die Claude-Datenbank: alles einmal laden, danach aus dem Speicher
     store(me){
       let cache=new Map(),ready=false,edits=0,busy=null,at=0;const subs=new Set();
@@ -3749,10 +4411,11 @@ const srv=SRV&&(()=>{
           cache=m;ready=true;if(!same)fire();
           if(JSON.stringify(me.training)!==JSON.stringify(p.training)){me.training=p.training;reassign()}
           if(me.premium!==p.premium){me.premium=p.premium;applyPremium()}
+          return true;
         }catch(e){if(!ready)[...subs].forEach(s=>s.e?.(e))}
         finally{busy=null}
       })();
-      self.refresh=()=>{if(!ready||Date.now()-at>15000)load()};live=self;load();
+      self.load=load;self.refresh=()=>{if(!ready||Date.now()-at>15000)load()};live=self;load();
       const on=(f,e)=>{const s={f,e};subs.add(s);if(ready)f();return()=>subs.delete(s)};
       const put=async(k,job,done)=>{edits++;await job();edits++;done();fire()};
       return{
@@ -3835,6 +4498,9 @@ async function loadAccts(force){
   a.at=Date.now();
   try{const d=await srv.admin("list");if(acc!==a)return;a.list=d.users;a.bad=false;badge()}catch(e){if(acc!==a)return;a.bad=!a.list}
   if(!acc.open)renderAccts();
+  // Feedback getrennt laden: Klappt das nicht, bleibt die Benutzerliste trotzdem benutzbar
+  try{const d=await srv.admin("feedback");if(acc!==a)return;a.fb=d.feedback||{};a.fbBad=false}catch(e){if(acc!==a)return;a.fbBad=true}
+  if(!acc.open)renderAccts();
 }
 // Pläne oder Sportarten einer Person speichern. Ändert der Admin sein eigenes Konto, gilt es gleich hier.
 async function assign(id,x){
@@ -3843,6 +4509,12 @@ async function assign(id,x){
   if(ME?.uid===id){ME.training=t;assigned();if(!ed)render();renderHome()}
   return t;
 }
+// Neuestes Feedback je Übung aus den letzten 90 Tagen: {k, p: Training, d: Datum, l: Belastung, c: Kommentar, cd: Datum des Kommentars}
+const fbOf=u=>acc.fb&&Object.hasOwn(acc.fb,u.id)?acc.fb[u.id]:[];
+const fbList=u=>{
+  const F=fbOf(u),lib={...LIB,...u.training?.lib};if(okPlan(u.training))learn(u.training.plans,lib);
+  return F.length?`<details class="ufb" data-ufb="${u.id}"${acc.fbo?.has(u.id)?" open":""}><summary>${tr("Feedback zu Übungen")} (${F.length})</summary><ul>${[...F].sort((a,b)=>!!b.c-!!a.c).map(f=>`<li><div class="top"><b>${esc(tn(lib[f.k]?.n||f.k))}</b>${fbTag(f.l)}</div>${f.c?`<p>„${esc(f.c)}“</p>`:""}<small>${esc(kn(f.p))} · ${fmtD(f.c?f.cd:f.d)}</small></li>`).join("")}</ul></details>`:""};
+$("accts").addEventListener("toggle",ev=>{const id=ev.target.dataset?.ufb;if(id)(acc.fbo||=new Set())[ev.target.open?"add":"delete"](id)},true);
 const modBtns=u=>{const m=Array.isArray(u.training?.mods)?u.training.mods:["wow"];return`<div class="chips" role="group" aria-label="${tr("Sportarten")}">${["swim","bike","wow"].map(k=>`<button type="button" role="switch" data-mod="${u.id}|${k}" aria-checked="${m.includes(k)}" aria-pressed="${m.includes(k)}">${m.includes(k)?"✓ ":""}${kn(k)}</button>`).join("")}</div>`};
 const planLine=u=>{const t=u.training,own=okPlan(t);return`<p class="pl2"><b>${tr("Trainingspläne")}: ${LETTERS.filter(p=>(own?t.plans:START)[p]).join(", ")}${own?"":` (${tr("Beispielplan")})`}</b></p>`};
 const pwField=v=>`<label for="aPw">${tr("Passwort")}</label><div class="pwr"><input id="aPw" name="password" value="${v}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="72"${v?"":` placeholder="${tr("bleibt unverändert")}"`}><button type="button" data-gen>${tr("Generieren")}</button></div>`;
@@ -3855,12 +4527,12 @@ function renderAccts(say){
     (f?`<div class="fresh"><p><b>${tr(f.yes?"{0} ist freigegeben.":f.neu?"{0} ist angelegt.":"Neues Passwort für {0} gespeichert.",esc(f.label))}</b></p><p>${tr("Benutzername")}: <code>${esc(f.username)}</code>${f.yes?"":`<br>${tr("Passwort")}: <code>${esc(f.password)}</code>`}</p><p class="hint">${tr(f.yes?"Sag am besten gleich Bescheid, dass es losgehen kann.":"Das Passwort siehst du nur jetzt. Gib es am besten gleich weiter.")}</p><div class="two2"><button type="button" data-share>${tr("Teilen")}</button><button type="button" data-done>${tr("Fertig")}</button></div></div>`:"")+
     (W.length?`<div class="wait"><h3>${tr("Wartet auf Freigabe")}</h3><ul>${W.map(u=>`<li><b>${esc(u.label)}</b><small>${esc(u.username)} · ${esc(u.email||"")}</small><small>${tr("Registriert am {0}",fmtD(iso(new Date(u.created_at))))}</small><div class="two2"><button type="button" class="yes" data-yes="${u.id}" aria-label="${tr("{0} freigeben",esc(u.label))}">${tr("Freigeben")}</button><button type="button" data-no="${u.id}" aria-label="${tr("{0} ablehnen",esc(u.label))}">${tr("Ablehnen")}</button></div></li>`).join("")}</ul></div>`:"")+
     (acc.open==="+"?`<form data-new><label for="aLab">${tr("Name")}</label><input id="aLab" name="label" maxlength="40" autocomplete="off"><label for="aUsr">${tr("Benutzername")}</label><input id="aUsr" name="username" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">${mailField("")}${pwField(newPw())}<label class="keep"><input type="checkbox" name="premium"> ${tr("Mit Premium")}</label><button class="save">${tr("Benutzer anlegen")}</button><button type="button" class="edbtn" data-open="">${tr("Abbrechen")}</button></form>`:"")+
-    `<div class="msg" id="aMsg" role="status"></div>`+
+    `<div class="msg" id="aMsg" role="status"></div>`+(L&&acc.fbBad?`<p class="hint">${tr("Das Feedback zu den Übungen lädt gerade nicht.")}</p>`:"")+
     (!L?`<p class="hint">${tr(acc.bad?"Die Liste lädt gerade nicht. Später nochmal öffnen.":"Lade Benutzer …")}</p>`:`<ul>${L.map(u=>{
       const self=u.id===ME.uid;
       return`<li><div class="uh"><span class="ini" aria-hidden="true">${esc([...u.label][0]||"?").toUpperCase()}</span><div><b>${esc(u.label)}${self?" "+tr("(du)"):""}</b><small>${esc(u.username)}${u.email?" · "+esc(u.email):""}</small><small>${u.last?tr("Zuletzt angemeldet: {0}",fmtD(iso(new Date(u.last)))):tr("Noch nie angemeldet")}</small></div></div>`+
         (acc.open===u.id?`<form data-edit="${u.id}">${mailField(u.email)}${self?"":pwField("")}<button class="save">${tr("Speichern")}</button><button type="button" class="edbtn" data-open="">${tr("Abbrechen")}</button>${u.admin?"":`<button type="button" class="edbtn bad" data-kill="${u.id}">${tr("Benutzer löschen")}</button>`}</form>`:
-        `${planLine(u)}<button type="button" class="edbtn" data-plans="${u.id}" aria-label="${tr("Trainingspläne von {0}",esc(u.label))}">${tr("Trainingspläne bearbeiten")}</button>${modBtns(u)}<div class="two2">${u.admin?"":`<button type="button" class="sw2" role="switch" aria-checked="${u.premium}" data-aprem="${u.id}" aria-label="${tr("Premium für {0}",esc(u.label))}">★ Premium</button>`}<button type="button" data-open="${u.id}" aria-label="${tr("{0} bearbeiten",esc(u.label))}">${tr("Konto bearbeiten")}</button></div>`)+`</li>`}).join("")}</ul>`)+
+        `${planLine(u)}<button type="button" class="edbtn" data-plans="${u.id}" aria-label="${tr("Trainingspläne von {0}",esc(u.label))}">${tr("Trainingspläne bearbeiten")}</button>${fbList(u)}${modBtns(u)}<div class="two2">${u.admin?"":`<button type="button" class="sw2" role="switch" aria-checked="${u.premium}" data-aprem="${u.id}" aria-label="${tr("Premium für {0}",esc(u.label))}">★ Premium</button>`}<button type="button" data-open="${u.id}" aria-label="${tr("{0} bearbeiten",esc(u.label))}">${tr("Konto bearbeiten")}</button></div>`)+`</li>`}).join("")}</ul>`)+
     (acc.open==="+"?"":`<button type="button" class="edbtn" data-open="+">${tr("+ Neuer Benutzer")}</button>`);
   if(say)$("aMsg").textContent=say;
 }
@@ -3989,7 +4661,7 @@ $("login").onsubmit=async ev=>{
 };
 function start(d){
   const l=remember("lang"),id=d&&d.user!==undefined?d.user:remember("user"),u=SRV?srv.user():USERS.find(x=>x.id===id);
-  setLang(Object.hasOwn(LANGS,l||"")?l:"de");hot=d;
+  setLang(Object.hasOwn(LANGS,l||"")?l:phoneLang());hot=d;
   loadLogins();
   if(u)login(u,d);else playFilm();
 }
@@ -4043,6 +4715,7 @@ async function connect(){
   db.collection("sessions").onSnapshot(q=>{
     clearTimeout(timer);
     sessions=q.docs.map(x=>x.data()).filter(x=>x&&x.date).sort((a,b)=>(b.date.localeCompare(a.date))||(b.ts-a.ts));
+    if(SRV)board?syncBoard():loadBoard();
     renderHist();renderHome();if(!$("list").contains(document.activeElement))render();
   },()=>{clearTimeout(timer);$("hist").innerHTML=`<li class="empty">${tr("Verlauf konnte nicht geladen werden.")}</li>`});
 }
