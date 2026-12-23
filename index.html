@@ -127,7 +127,7 @@ main{padding:16px}
 .demo canvas{display:block;width:100%;aspect-ratio:1/1;max-height:70vh}.demo .dv p{margin:0;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.35;color:#fff;background:#14283a;min-height:81px;box-sizing:border-box}
 .dplay{all:unset;position:absolute;inset:0 0 81px;cursor:pointer}.dplay::before{content:"";position:absolute;left:50%;top:42%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgb(10 24 36/.6)}.dplay::after{content:"";position:absolute;left:50%;top:42%;margin:-14px 0 0 -8px;border-left:24px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent}
 @media(max-width:374px){.demo .dv p{min-height:101px}.dplay{bottom:101px}}.dplay.on::before,.dplay.on::after{display:none}.dplay:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:12px}
-.demo .part{position:absolute;left:10px;top:10px;padding:5px 12px;border-radius:99px;font-size:15px;color:#fff;background:rgb(10 24 36/.75);pointer-events:none}
+.demo .part{display:block;padding:10px 14px;font-size:15px;color:#ffe08a;background:#14283a}
 .demo h3{margin:14px 0 6px;font-size:16px}.demo ol{margin:0;padding-left:22px;font-size:15px}.demo li{padding:4px 0}.demo li.on{font-weight:700}.demo .ai{margin:12px 0;padding:10px 12px;border-left:3px solid #d99a1c;border-radius:0 8px 8px 0;background:var(--bg);font-size:14px}
 .yt:focus-visible{outline:2px solid var(--acc)}
 .ok{width:48px;height:48px;border-radius:10px;border:2px solid #d93025;background:var(--bg);color:#d93025;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
@@ -509,6 +509,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.10.0",d:"2026-12-23",x:[["Jedes Workout of the Week hat jetzt ein kurzes Video, das alle Übungen in einem zügigen Durchgang zeigt","Every Workout of the Week now has a short video showing all exercises in one quick run-through","Fiecare Workout of the Week are acum un video scurt care arată toate exercițiile într-o trecere rapidă"]]},
 {v:"0.9.0",d:"2026-12-23",x:[["Workout of the Week „Ruder-Fünfer“: Ein kurzes Video zeigt alle drei Übungen in einem zügigen Durchgang","Workout of the Week “Rowing Five”: a short video shows all three exercises in one quick run-through","Workout of the Week „Cinci la vâsle”: un video scurt arată toate cele trei exerciții într-o trecere rapidă"]]},
 {v:"0.8.0",d:"2026-12-23",x:[["Tippe auf den Namen einer Übung: Eine große Ansicht zeigt die Muskeln und erklärt, wofür die Übung gut ist","Tap the name of an exercise: a large view shows the muscles and explains what it’s good for","Atinge numele unui exercițiu: o vedere mare arată mușchii și explică la ce te ajută"]]},
 {v:"0.7.0",d:"2026-12-23",x:[["Eigene Videos mit Hinweisen für alle Übungen in Plan A und B, auch für Warm-up am Rower und Cooldown auf dem Bike","Our own videos with technique tips for every exercise in plans A and B, including the warm-up on the rower and the cooldown on the bike","Videoclipuri proprii cu indicații pentru toate exercițiile din planurile A și B, inclusiv încălzirea la aparatul de vâslit și revenirea pe bicicletă"]]},
@@ -695,6 +696,17 @@ const EN={
 "Darauf achten":"What to watch for",
 "Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.":"Note: AI-generated video. For proper form, please ask a trainer. Stop if anything hurts.",
 "Video schließen":"Close video",
+"Schieb die Hüfte nach hinten, statt tief in die Knie zu gehen. Der Rücken bleibt gerade.":"Push your hips back instead of bending your knees deeply. Your back stays straight.",
+"Der Schwung kommt aus der Hüfte, nicht aus den Armen. Brusthöhe reicht.":"The swing comes from your hips, not your arms. Chest height is enough.",
+"Halt die Kettlebell nah an der Brust. Geh mit geradem Rücken nach unten, die Fersen bleiben am Boden.":"Hold the kettlebell close to your chest. Go down with a straight back, heels on the floor.",
+"Die Ellbogen zeigen nach unten, die Knie in Richtung der Zehen.":"Your elbows point down, your knees point in the direction of your toes.",
+"Roll dich mit dem Bauch hoch, ohne Schwung. Die Füße bleiben am Boden, der Nacken bleibt locker.":"Curl up using your abs, without momentum. Your feet stay on the floor, your neck stays relaxed.",
+"Tritt gleichmäßig und rund. Der Rücken bleibt lang, die Schultern sind locker.":"Pedal smoothly and evenly. Your back stays long, your shoulders relaxed.",
+"Mach einen großen Schritt nach vorn. Senk das hintere Knie bis knapp über den Boden.":"Take a big step forward. Lower your back knee to just above the floor.",
+"Der Oberkörper bleibt aufrecht. Drück dich mit dem vorderen Fuß zurück und wechsle das Bein.":"Your upper body stays upright. Push back with your front foot and switch legs.",
+"Die Ellbogen stehen unter den Schultern. Dein Körper bildet eine gerade Linie.":"Your elbows are under your shoulders. Your body forms a straight line.",
+"Spann Bauch und Po fest an, damit die Hüfte nicht durchhängt. Atme ruhig weiter.":"Brace your abs and glutes so your hips don’t sag. Keep breathing calmly.",
+"Der Schwung kommt aus der Hüfte, nicht aus den Armen. Der Rücken bleibt gerade.":"The swing comes from your hips, not your arms. Your back stays straight.",
 "Durchgang ansehen":"Watch a run-through",
 "Achtung: KI-generiertes Video. Hol dir bei Fragen bitte immer einen Coach zur Hilfe. Geh bei Schmerzen jederzeit zum Arzt.":"Note: AI-generated video. If you have questions, please always ask a coach for help. If you have any pain, see a doctor at any time.",
 "Erst drücken die Beine, dann geht der Rücken mit, dann ziehen die Arme. Zurück geht es umgekehrt.":"Push with your legs first, then swing your back, then pull with your arms. Reverse the order on the way back.",
@@ -1379,6 +1391,17 @@ const RO={
 "Darauf achten":"La ce să fii atent",
 "Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.":"Atenție: video generat cu AI. Pentru o execuție corectă, întreabă un antrenor. Oprește-te dacă simți durere.",
 "Video schließen":"Închide videoclipul",
+"Schieb die Hüfte nach hinten, statt tief in die Knie zu gehen. Der Rücken bleibt gerade.":"Împinge șoldul în spate, nu îndoi mult genunchii. Spatele rămâne drept.",
+"Der Schwung kommt aus der Hüfte, nicht aus den Armen. Brusthöhe reicht.":"Avântul vine din șold, nu din brațe. Până la nivelul pieptului e destul.",
+"Halt die Kettlebell nah an der Brust. Geh mit geradem Rücken nach unten, die Fersen bleiben am Boden.":"Ține kettlebell-ul aproape de piept. Coboară cu spatele drept, călcâiele rămân pe podea.",
+"Die Ellbogen zeigen nach unten, die Knie in Richtung der Zehen.":"Coatele sunt orientate în jos, genunchii spre vârfurile picioarelor.",
+"Roll dich mit dem Bauch hoch, ohne Schwung. Die Füße bleiben am Boden, der Nacken bleibt locker.":"Ridică-te din abdomen, fără avânt. Picioarele rămân pe podea, ceafa rămâne relaxată.",
+"Tritt gleichmäßig und rund. Der Rücken bleibt lang, die Schultern sind locker.":"Pedalează uniform și rotund. Spatele rămâne lung, umerii sunt relaxați.",
+"Mach einen großen Schritt nach vorn. Senk das hintere Knie bis knapp über den Boden.":"Fă un pas mare în față. Coboară genunchiul din spate până aproape de podea.",
+"Der Oberkörper bleibt aufrecht. Drück dich mit dem vorderen Fuß zurück und wechsle das Bein.":"Trunchiul rămâne drept. Împinge-te înapoi cu piciorul din față și schimbă piciorul.",
+"Die Ellbogen stehen unter den Schultern. Dein Körper bildet eine gerade Linie.":"Coatele sunt sub umeri. Corpul tău formează o linie dreaptă.",
+"Spann Bauch und Po fest an, damit die Hüfte nicht durchhängt. Atme ruhig weiter.":"Încordează abdomenul și fesierii, ca șoldul să nu cadă. Respiră calm în continuare.",
+"Der Schwung kommt aus der Hüfte, nicht aus den Armen. Der Rücken bleibt gerade.":"Avântul vine din șold, nu din brațe. Spatele rămâne drept.",
 "Durchgang ansehen":"Vezi cum decurge",
 "Achtung: KI-generiertes Video. Hol dir bei Fragen bitte immer einen Coach zur Hilfe. Geh bei Schmerzen jederzeit zum Arzt.":"Atenție: video generat cu AI. Dacă ai întrebări, cere mereu ajutorul unui antrenor. Dacă ai dureri, mergi oricând la medic.",
 "Erst drücken die Beine, dann geht der Rücken mit, dann ziehen die Arme. Zurück geht es umgekehrt.":"Întâi împing picioarele, apoi vine spatele, apoi trag brațele. Înapoi în ordine inversă.",
@@ -2126,12 +2149,15 @@ pushup:["Setz die Hände etwas breiter als schulterbreit auf, die Finger zeigen 
 deadbug:["Leg dich auf den Rücken. Streck die Arme zur Decke, die Knie stehen über der Hüfte.","Drück den unteren Rücken in den Boden und spann den Bauch an. Er bleibt die ganze Zeit unten.","Streck langsam einen Arm nach hinten und das andere Bein nach vorn. Atme ruhig weiter.","Geh nur so tief, wie der Rücken am Boden bleibt.","Komm langsam zurück und wechsle die Seite. Schwung hilft hier nicht."],
 warmup:["Am Rower: Mach die Füße fest. Vorn sind die Arme gestreckt und die Schienbeine fast senkrecht.","Drück dich zuerst mit den Beinen ab. Die Arme bleiben dabei noch gestreckt.","Lehn dich dann leicht zurück und zieh den Griff locker bis unter die Rippen.","Zurück geht es umgekehrt: erst die Arme, dann der Oberkörper, dann die Knie.","Fang ganz locker an, mit ruhigen Zügen. Der Rücken bleibt gerade, die Schultern bleiben unten."],
 cooldown:["Auf dem Bike: Der Sattel passt, wenn dein Bein mit der Ferse auf dem unteren Pedal gerade gestreckt ist.","Beim Fahren steht der Fußballen auf dem Pedal. Unten bleibt das Knie leicht gebeugt.","Der Rücken bleibt lang, die Schultern sind locker und die Ellbogen leicht gebeugt.","Tritt gleichmäßig und rund. Die Hüfte bleibt ruhig auf dem Sattel.","Stell wenig Widerstand ein und werde immer langsamer, bis dein Atem wieder ruhig ist."],
-wow1:["Erst drücken die Beine, dann geht der Rücken mit, dann ziehen die Arme. Zurück geht es umgekehrt.", "Hüfte nach hinten und unten, als würdest du dich hinsetzen. Die Fersen bleiben am Boden.", "Die Knie zeigen in Richtung der Zehen und fallen nicht nach innen.", "Der Körper bleibt eine gerade Linie. Senk die Brust bis knapp über den Boden.", "Die Ellbogen zeigen schräg nach hinten. Zu schwer? Dann geh auf die Knie."]};
+wow1:["Erst drücken die Beine, dann geht der Rücken mit, dann ziehen die Arme. Zurück geht es umgekehrt.", "Hüfte nach hinten und unten, als würdest du dich hinsetzen. Die Fersen bleiben am Boden.", "Die Knie zeigen in Richtung der Zehen und fallen nicht nach innen.", "Der Körper bleibt eine gerade Linie. Senk die Brust bis knapp über den Boden.", "Die Ellbogen zeigen schräg nach hinten. Zu schwer? Dann geh auf die Knie."],
+wow2:["Schieb die Hüfte nach hinten, statt tief in die Knie zu gehen. Der Rücken bleibt gerade.", "Der Schwung kommt aus der Hüfte, nicht aus den Armen. Brusthöhe reicht.", "Halt die Kettlebell nah an der Brust. Geh mit geradem Rücken nach unten, die Fersen bleiben am Boden.", "Die Ellbogen zeigen nach unten, die Knie in Richtung der Zehen.", "Roll dich mit dem Bauch hoch, ohne Schwung. Die Füße bleiben am Boden, der Nacken bleibt locker."],
+wow3:["Tritt gleichmäßig und rund. Der Rücken bleibt lang, die Schultern sind locker.", "Mach einen großen Schritt nach vorn. Senk das hintere Knie bis knapp über den Boden.", "Der Oberkörper bleibt aufrecht. Drück dich mit dem vorderen Fuß zurück und wechsle das Bein.", "Die Ellbogen stehen unter den Schultern. Dein Körper bildet eine gerade Linie.", "Spann Bauch und Po fest an, damit die Hüfte nicht durchhängt. Atme ruhig weiter."],
+wow4:["Der Schwung kommt aus der Hüfte, nicht aus den Armen. Der Rücken bleibt gerade.", "Der Körper bleibt eine gerade Linie. Senk die Brust bis knapp über den Boden.", "Die Ellbogen zeigen schräg nach hinten. Zu schwer? Dann geh auf die Knie.", "Hüfte nach hinten und unten, als würdest du dich hinsetzen. Die Fersen bleiben am Boden.", "Die Knie zeigen in Richtung der Zehen und fallen nicht nach innen."]};
 // Workout of the Week: welche Übung aus WODS.x zu welcher Szene gehört
-const WODPART={wow1:[0,1,1,2,2]};
+const WODPART={wow1:[0,1,1,2,2],wow2:[0,0,1,1,2],wow3:[0,1,1,2,2],wow4:[0,1,1,2,2]};
 // k = Übung, deren Video offen ist, t = Stelle in Sekunden
 let show={k:"",t:0,on:false};
-const demoBox=e=>show.k!==e.k?`<button type="button" class="yt own" data-demo="${e.k}">${tr(e.wod?"Durchgang ansehen":"Ausführung ansehen")}</button>`:`<div class="demo"><div class="dv"><canvas role="img" aria-label="${esc(tr("Video: {0} richtig ausführen",tn(e.n)))}"></canvas><button type="button" class="dplay" data-dplay="1"></button>${e.wod?`<b class="part" aria-hidden="true"></b>`:""}<p aria-hidden="true"></p></div><h3>${tr("Darauf achten")}</h3><ol>${(e.wod?e.wod.x.map((n,i)=>`<b>${esc(tn(n))}</b><br>`+DEMOS[e.k].filter((_,j)=>WODPART[e.k][j]===i).map(x=>tr(x)).join(" ")):DEMOS[e.k].map(x=>tr(x))).map(x=>`<li>${x}</li>`).join("")}</ol><p class="ai">${tr(e.wod?"Achtung: KI-generiertes Video. Hol dir bei Fragen bitte immer einen Coach zur Hilfe. Geh bei Schmerzen jederzeit zum Arzt.":"Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.")}</p><button type="button" class="edbtn" data-demo="">${tr("Video schließen")}</button></div>`;
+const demoBox=e=>show.k!==e.k?`<button type="button" class="yt own" data-demo="${e.k}">${tr(e.wod?"Durchgang ansehen":"Ausführung ansehen")}</button>`:`<div class="demo"><div class="dv">${e.wod?`<b class="part" aria-hidden="true"></b>`:""}<canvas role="img" aria-label="${esc(tr("Video: {0} richtig ausführen",tn(e.n)))}"></canvas><button type="button" class="dplay" data-dplay="1"></button><p aria-hidden="true"></p></div><h3>${tr("Darauf achten")}</h3><ol>${(e.wod?e.wod.x.map((n,i)=>`<b>${esc(tn(n))}</b><br>`+DEMOS[e.k].filter((_,j)=>WODPART[e.k][j]===i).map(x=>tr(x)).join(" ")):DEMOS[e.k].map(x=>tr(x))).map(x=>`<li>${x}</li>`).join("")}</ol><p class="ai">${tr(e.wod?"Achtung: KI-generiertes Video. Hol dir bei Fragen bitte immer einen Coach zur Hilfe. Geh bei Schmerzen jederzeit zum Arzt.":"Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.")}</p><button type="button" class="edbtn" data-demo="">${tr("Video schließen")}</button></div>`;
 /* Große Übungsansicht. Schlüssel: Übungen (k) mit gleichem Text. main = Hauptmuskel genauer, help = Muskeln, die mithelfen,
    back = Bein von hinten betont (Po, hintere Oberschenkel), lead = wofür die Übung gut ist, use = Beispiele passend zu USE */
 const USE=["Im Alltag","Im Training","Beim Sport"];
@@ -3340,9 +3366,9 @@ const FILM=(()=>{
   // Ganze Figur. o: H, la, A, W, dazu r = runder Rücken, n/look = Kopf, fa = Fußwinkel, K2/A2/W2 = hintere Seite, belly = Bauch markieren. mid zeichnet das Gerät vor den vorderen Arm
   function person(o,mid){
     const{H,la,A,W,r=0,n=la*.8,look=n*.8,fa=0,K=knee(H,A)}=o,S=up(H,la),A2=o.A2||shift(A,7),K2=o.K2||(o.A2?knee(H,A2):shift(K,7)),W2=o.W2||shift(W,5);
-    legS(H,K2,A2,o.fa2??fa,1);armS(shift(S,5),W2,1);neck(S,n,look);torso(H,la,r,o.belly);
-    if(o.between){mid?.();armS(S,W)}
-    legS(H,K,A,fa);if(!o.between){mid?.();armS(S,W)}
+    legS(H,K2,A2,o.fa2??fa,1);armS(shift(S,5),W2,1,o.E&&shift(o.E,5));neck(S,n,look);torso(H,la,r,o.belly);
+    if(o.between){mid?.();armS(S,W,0,o.E)}
+    legS(H,K,A,fa);if(!o.between){mid?.();armS(S,W,0,o.E)}
     return S;
   }
   const spine=(H,la,d=-21)=>{const q=y=>[H[0]+d*cos(la)-y*sin(la),H[1]+d*sin(la)+y*cos(la)];dots([q(6),q(-62)],9)};
@@ -3507,8 +3533,8 @@ const FILM=(()=>{
     const K=knee(H,A);
     if(fit){dots([H,A],8);ring(P[0]+1,P[1]-4,14);arrow(-62,-88,-62,-112);arrow(-62,-88,-62,-64)}
     if(show==="ball"){ring(P[0],P[1]-2,13);const d=sin(a);if(d>.7){c.globalAlpha=min(1,(d-.7)*5);dots([H,K,A],8);c.globalAlpha=1}}
-    if(show==="long"){spine(H,la);const E=elbow(S,G);ring(E[0],E[1],13)}
-    if(show==="round"){c.beginPath();c.arc(X,Y,24,a-2.200,a-.3);c.lineWidth=4;c.strokeStyle=HI;c.stroke();ring(H[0],H[1],19)}
+    if(show==="long"||show==="flow"){spine(H,la);const E=elbow(S,G);if(show==="long")ring(E[0],E[1],13)}
+    if(show==="round"||show==="flow"){c.beginPath();c.arc(X,Y,24,a-2.200,a-.3);c.lineWidth=4;c.strokeStyle=HI;c.stroke();if(show==="round")ring(H[0],H[1],19)}
   }
   // Kniebeugen ohne Gewicht: u = 0 Stand, 1 unten. Die Arme gehen als Gegengewicht nach vorn.
   function airSide(u,show){
@@ -3522,6 +3548,40 @@ const FILM=(()=>{
     // Arme zeigen unten nach vorn zum Betrachter, darum kurz und mit größeren Händen
     for(const s of[-1,1]){const x=s*mix(39,25,u),y=sh+mix(63,12,u);armF(s,[s*mix(40,35,u),sh+mix(34,17,u)],abs(x),y,sh);circ(x,y,mix(6,8,u),sk)}
     if(show==="knee")for(const s of[-1,1]){dots([[s*(kx+1),ky],[s*42,2]],5);if(u>.12)arrow(s*(kx+14),ky,s*(kx+32),ky)}
+  }
+  // Goblet Squat: wie die Kniebeuge, die Kettlebell bleibt vor der Brust
+  function gobletSide(u,show){
+    const A=[0,-10],ph=mix(.03,.6,u),th=mix(.03,1.620,u),K=[A[0]+43*sin(ph),A[1]-43*cos(ph)],H=[K[0]-45*sin(th),K[1]-45*cos(th)],la=mix(.02,.480,u),S=up(H,la),q=(x,y)=>[H[0]+x*cos(la)-y*sin(la),H[1]+x*sin(la)+y*cos(la)],W=q(25,-58);
+    shade(4,74);person({H,la,A,K,W,E:q(15,-33),n:la*.4,look:la*.3},()=>kettle(W[0]+1,W[1]-3,la*.5));
+    if(show==="chest"){spine(H,la);ring(W[0]+4,W[1]+14,21);line([[-10,8],[24,8]],4.500,HI)}
+  }
+  function gobletFront(u,show){
+    const hip=mix(-97,-46,u),sh=mix(-157,-101,u),kx=mix(22,49,u),ky=mix(-52,-49,u);
+    shade(0,80);trunk(hip,sh);for(const s of[-1,1])legF(s,kx,ky,33,hip);
+    kettle(0,sh+9,0);for(const s of[-1,1])armF(s,[s*36,sh+36],10,sh+14,sh);
+    if(show==="knee")for(const s of[-1,1]){dots([[s*(kx+1),ky],[s*42,2]],5);dots([[s*29,sh+6],[s*36,sh+36]],3);if(u>.12)arrow(s*(kx+14),ky,s*(kx+32),ky)}
+  }
+  // Sit-up: u = 0 Rücken am Boden, 1 oben. Die Arme liegen gekreuzt auf der Brust.
+  function situp(u,show){
+    const H=[2,-14],la=mix(-1.540,.180,u),A=[56,-10],q=(x,y)=>[H[0]+x*cos(la)-y*sin(la),H[1]+x*sin(la)+y*cos(la)],mid=4*u*(1-u);
+    shade(-8,108);box(-106,0,196,5,2.500,"#2f6fb0");
+    person({H,la,A,W:q(17,-52),E:q(17,-30),r:7*mid,n:la+.250*mid,look:la+.350*mid,belly:1});
+    if(show==="curl"){line([[46,8],[80,8]],4.500,HI);if(!rising&&u>.05&&u<.95){const a=at(...H,112,la-PI/2-.100),b=at(...H,112,la-PI/2+.180);arrow(...a,...b)}}
+  }
+  // Ausfallschritt nach vorn: u = 0 Stand, 1 unten. Beim zweiten Mal ist das andere Bein vorn.
+  function lunge(u,show){
+    const H=[via(-45,-10,1,u),via(-97,-78,-54,u)],p=ease(min(1,u/.55)),F=[mix(-45,46,p),-10-9*sin(PI*p)],fb=ease(min(1,u*1.100)),B=[-28-17*cos(fb),-10-14*sin(fb)],la=.040,far=now%4>=2,S=up(H,la);
+    shade(0,88);person({H,la,A:far?B:F,A2:far?shift(F,4):shift(B,4),fa:far?fb:0,fa2:far?0:fb,W:[H[0]+9,H[1]-6],n:0,look:0});
+    const K=knee(H,F),K2=knee(H,B);
+    if(show==="step"&&u>.5){c.globalAlpha=min(1,(u-.5)*4);dots([K,F],4);ring(K2[0],K2[1],13);c.globalAlpha=1;if(!rising&&u<.97)arrow(-62,-70,-62,-42)}
+    if(show==="tall"){spine(H,la);if(u>.6)line([[36,8],[70,8]],4.500,HI);if(rising&&u>.1&&u<.97)arrow(S[0]+44,S[1]+30,S[0]+18,S[1]+30)}
+  }
+  // Unterarmstütz. Er wird gehalten, nur der Atem bewegt sich leicht.
+  function plank(u,show){
+    const A=[-98,-23],y=-41-.8*sin(now*2.200),S=[A[0]+Math.sqrt(147*147-(y-A[1])**2),y],H=[mix(A[0],S[0],.592),mix(A[1],S[1],.592)],la=atan2(S[0]-H[0],H[1]-S[1]),E=[S[0],-8];
+    shade(-6,112);person({H,la,A,K:[mix(A[0],H[0],.49),mix(A[1],H[1],.49)],W:[S[0]+30,-6],E,n:la,look:la,fa:1.130,belly:show==="tight"});
+    if(show==="line"){dots([[A[0],A[1]-14],[S[0]+26,S[1]-20]],14);ring(E[0],E[1],12)}
+    if(show==="tight"){arrow(H[0]+16,8,H[0]+16,-14)}
   }
   let now=0,rising=false;
   // Szene: [Sekunden, Zeichnung, Markierung, Bewegung 0/1 oder 2 = zügig, Ausschnitt (größer = weiter weg), Versatz nach rechts, Tempo]
@@ -3539,6 +3599,9 @@ const FILM=(()=>{
     warmup:[[5,rower,"catch",0,1.120,-26],[6,rower,"legs",0,1.120,-26],[6,rower,"pull",0,1.120,-26],[6,rower,"return",0,1.120,-26],[6,rower,"easy",0,1.120,-26]],
     // Workout of the Week: ein schneller Durchgang, die Übung zu jeder Szene steht in WODPART
     wow1:[[6,rower,"flow",0,1.120,-26,1.500],[4,airSide,"sit",2,1,-4],[4,airFront,"knee",2],[4,pushup,"flow",2,1,4],[4,pushTop,"elbow",2]],
+    wow2:[[4,swing,"hinge",0,1,-20],[4,swing,"top",0,1,-20],[4,gobletSide,"chest",2,1,-4],[4,gobletFront,"knee",2],[6,situp,"curl",2]],
+    wow3:[[5,bike,"flow",0,1.070,0,1.300],[4,lunge,"step",2],[4,lunge,"tall",2],[4,plank,"line",0,1,4],[4,plank,"tight",0,1,4]],
+    wow4:[[4,swing,"snap",0,1,-20],[4,pushup,"flow",2,1,4],[4,pushTop,"elbow",2],[4,airSide,"sit",2,1,-4],[4,airFront,"knee",2]],
     cooldown:[[5,bike,"seat",0,1.070],[6,bike,"ball",0,1.070],[6,bike,"long",0,1.070],[6,bike,"round",0,1.070],[6,bike,"easy",0,1.070]]};
   // Zeichnet ein Übungsvideo und gibt zurück, welcher Hinweis gerade dran ist
   function demo(ctx,W,H,name,time){
