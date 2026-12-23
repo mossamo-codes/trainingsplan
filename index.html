@@ -82,6 +82,32 @@ main{padding:16px}
 .mus svg+svg .b{fill:color-mix(in srgb,var(--mut) 28%,var(--card))}
 .mus svg+svg .m{fill:color-mix(in srgb,var(--accLine) 80%,var(--mut))}
 .hint{color:var(--mut);font-size:13px;margin:4px 0 0}
+/* Große Übungsansicht: öffnet sich beim Tippen auf den Namen (siehe ABOUT) */
+.ex h2 .nm{all:unset;cursor:pointer}.ex h2 .arr{display:inline-block;width:7px;height:7px;margin:0 2px 3px 6px;border:solid var(--mut);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.ex h2 .nfo{width:21px;height:21px;margin:0 2px 0 6px;vertical-align:-3px;fill:none;stroke:color-mix(in srgb,var(--accLine) 78%,var(--ink));stroke-width:1.7;stroke-linecap:round}.ex h2 .nfo path{stroke-width:2.3}
+.ex h2 .nm:focus-visible{outline:2px solid var(--accLine);outline-offset:3px;border-radius:4px}
+#big{width:100%;max-width:640px;max-height:calc(100dvh - 36px);margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#big::backdrop{background:rgb(6 14 21/.62)}
+#big[open]{animation:grow .28s cubic-bezier(.2,.8,.3,1)}@keyframes grow{from{transform:translateY(60px) scale(.94);opacity:0}}
+@media(prefers-reduced-motion:reduce){#big[open]{animation:none}}
+#big .top{position:relative;overflow:hidden;isolation:isolate;padding:18px 68px 16px 20px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 82%,var(--deep)));color:var(--deep)}
+#big .top::after{content:"";position:absolute;z-index:-1;right:-14px;bottom:-12px;width:190px;height:104px;transform:rotate(-6deg);background:var(--deep);opacity:.13;-webkit-mask:var(--art) right center/contain no-repeat;mask:var(--art) right center/contain no-repeat}
+#big h2{margin:0;font-size:min(40px,9.6vw);line-height:1.05;font-weight:800;font-stretch:115%;overflow-wrap:anywhere;hyphens:auto}#big h2.long{font-size:min(29px,7.4vw)}
+#big .goal{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:8px;background:var(--deep);color:#fff;font-size:16px;font-weight:800}
+#big .x{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--deep);color:#fff;font:700 20px/1 Archivo,system-ui,sans-serif;cursor:pointer}
+#big .in{padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+#big h3{margin:14px 0 0;font-size:21px;line-height:1.2;font-weight:800}
+#big .mg{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
+#big .mg div{background:var(--card);border-radius:14px;padding:10px;display:grid;justify-items:center;align-content:center;text-align:center;line-height:1.25}
+#big .mg .hero{grid-row:span 2;padding:14px 10px}
+#big .help:last-child:nth-child(2){grid-row:span 2}#big .hero:only-child{grid-column:1/-1}
+#big .mg svg{width:52px;height:52px}#big .mg .hero svg{width:112px;height:112px;margin-bottom:4px}
+#big .mg b{font-size:16px}#big .mg .hero b{font-size:22px}#big .mg small{font-size:13px;color:var(--mut);font-weight:600}
+#big .b{fill:color-mix(in srgb,var(--mut) 38%,var(--card))}#big .m{fill:color-mix(in srgb,var(--accLine) 78%,var(--ink))}
+#big .help .m{fill:color-mix(in srgb,var(--accLine) 62%,var(--mut))}
+#big .lead{margin:4px 0 9px;font-size:17px;line-height:1.45}
+#big dl{margin:0}#big dl div{padding:7px 0;border-top:1px solid var(--line)}#big dt{font-weight:800;font-size:16px}#big dd{margin:1px 0 0;font-size:16px;line-height:1.4}
+#big .save{margin:8px 0 0;padding:14px}#big a.save{text-align:center;text-decoration:none}#big :is(.save,.x):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* Eine sanfte Zeichnung rechts oben in jeder Karte, Motiv über data-art (siehe ART) */
 .ex[data-art]{position:relative;isolation:isolate;overflow:hidden}
 .ex[data-art]::after{content:"";position:absolute;z-index:-1;right:-6px;top:22px;width:150px;height:88px;transform:rotate(-6deg);pointer-events:none;background:var(--accLine);opacity:.1;-webkit-mask:var(--art) right center/contain no-repeat;mask:var(--art) right center/contain no-repeat}
@@ -461,6 +487,7 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <details class="log" id="log"><summary>Änderungsprotokoll</summary><div id="logList"></div></details>
 </div>
 </main>
+<dialog id="big" aria-labelledby="bigT"></dialog>
 <nav id="nav" aria-label="Bereiche"><div class="in"><button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-go="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg><span>Training</span></button><button data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>Verlauf</span></button><button data-go="prem" class="locked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z"/></svg><span>Premium</span></button><button data-go="users" id="navU" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.500 2.900-5.500 6.500-5.500s6.500 2 6.500 5.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.900c2.200.7 3.500 2.500 3.500 5.100"/></svg><span>Benutzer</span></button><button data-go="prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.500 8-6.500s8 2.500 8 6.500"/></svg><span>Profil</span></button></div></nav>
 <script>
 {
@@ -481,6 +508,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.8.0",d:"2026-12-23",x:[["Tippe auf den Namen einer Übung: Eine große Ansicht zeigt die Muskeln und erklärt, wofür die Übung gut ist","Tap the name of an exercise: a large view shows the muscles and explains what it’s good for","Atinge numele unui exercițiu: o vedere mare arată mușchii și explică la ce te ajută"]]},
 {v:"0.7.0",d:"2026-12-23",x:[["Eigene Videos mit Hinweisen für alle Übungen in Plan A und B, auch für Warm-up am Rower und Cooldown auf dem Bike","Our own videos with technique tips for every exercise in plans A and B, including the warm-up on the rower and the cooldown on the bike","Videoclipuri proprii cu indicații pentru toate exercițiile din planurile A și B, inclusiv încălzirea la aparatul de vâslit și revenirea pe bicicletă"]]},
 {v:"0.6.0",d:"2026-12-23",x:[["Eigenes Video zum Bankdrücken mit Hinweisen zur Ausführung, statt YouTube","Our own bench press video with technique tips, instead of YouTube","Videoclip propriu pentru împins la bancă, cu indicații de execuție, în loc de YouTube"]]},
 {v:"0.5.1",d:"2026-12-23",x:[["Kleine Icons neben jeder Übung zeigen, welche Muskeln sie trainiert","Small icons next to each exercise show which muscles it trains","Pictograme mici lângă fiecare exercițiu arată ce mușchi lucrează"]]},
@@ -537,6 +565,117 @@ B:[
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
 const EN={
+"Schließen":"Close",
+"hilft mit":"also working",
+"helfen mit":"also working",
+"Wofür ist die Übung gut?":"What is it good for?",
+"Im Alltag":"In daily life",
+"Im Training":"In training",
+"Beim Sport":"In sports",
+"Oberschenkel und Po":"Thighs and glutes",
+"Po und Oberschenkel":"Glutes and thighs",
+"Po und hintere Oberschenkel":"Glutes and hamstrings",
+"Seite von Hüfte und Po":"Side of hips and glutes",
+"Ganze Brust":"Whole chest",
+"Vor allem vorn":"Mainly the front",
+"Oberer Rücken und Seiten":"Upper back and lats",
+"Vor allem die Seiten":"Mainly the lats",
+"Oberer Rücken":"Upper back",
+"Unterer Rücken":"Lower back",
+"Ganzer Bauch":"Whole core",
+"Vor allem tief innen":"Mainly the deep core",
+"Seitlicher Bauch":"Side abs",
+"Kniebeugen machen vor allem deine Beine und deinen Po stark. Bauch und Rücken halten dich dabei stabil.":"Squats mainly make your legs and glutes strong. Your core and back keep you stable.",
+"Aufstehen, Treppen steigen und schwere Sachen heben fällt dir leichter.":"Standing up, climbing stairs and lifting heavy things gets easier.",
+"Viele große Muskeln arbeiten gleichzeitig. Du trainierst also viel mit nur einer Übung.":"Many big muscles work at the same time, so you train a lot with just one exercise.",
+"Kräftige Beine helfen dir auch beim Laufen und Radfahren.":"Strong legs also help you with running and cycling.",
+"Kreuzheben macht Po, Beine und Rücken stark. Du lernst, schwere Sachen mit geradem Rücken vom Boden zu heben.":"Deadlifts make your glutes, legs and back strong. You learn to lift heavy things off the floor with a straight back.",
+"Getränkekisten, Koffer oder Möbel hebst du leichter an.":"Crates, suitcases or furniture get easier to pick up.",
+"Fast der ganze Körper arbeitet mit, auch deine Griffkraft wird besser.":"Almost your whole body works, and your grip gets stronger too.",
+"Eine starke Hüfte hilft dir beim Springen und Sprinten.":"Strong hips help you jump and sprint.",
+"Diese Übung trainiert vor allem die Rückseite deiner Beine und den Po. Der Rücken hält dabei die Spannung.":"This exercise mainly trains the back of your legs and your glutes. Your back stays tight throughout.",
+"Du bückst dich sicherer und hebst Sachen aus der Hüfte statt aus dem Rücken.":"You bend down with more control and lift from your hips instead of your back.",
+"Sie ergänzt Kniebeugen gut, weil die Rückseite der Beine dort weniger arbeitet.":"It goes well with squats, where the back of your legs works less.",
+"Eine kräftige Rückseite der Beine hilft dir beim Sprinten.":"Strong hamstrings help you sprint.",
+"Swings trainieren Kraft und Ausdauer zusammen. Der Schwung kommt aus Po und Hüfte.":"Swings train strength and endurance together. The power comes from your glutes and hips.",
+"Du kommst nicht so schnell aus der Puste, zum Beispiel beim Treppensteigen.":"You don’t get out of breath as quickly, for example on the stairs.",
+"Dein Puls geht schnell hoch. So machst du in kurzer Zeit viel.":"Your heart rate goes up fast, so you get a lot done in little time.",
+"Schnelle Kraft aus der Hüfte hilft dir beim Springen und Sprinten.":"Quick power from your hips helps you jump and sprint.",
+"Diese Übung trainiert gezielt deinen Po. Dein Bauch hält dabei die Hüfte stabil.":"This exercise targets your glutes. Your core keeps your hips stable.",
+"Ein kräftiger Po hilft dir beim Aufstehen und Treppensteigen, auch wenn du sonst viel sitzt.":"Strong glutes help you stand up and climb stairs, even if you sit a lot.",
+"Du trainierst den Po kräftig, ohne dass der Rücken viel tragen muss.":"You train your glutes hard without loading your back much.",
+"Beim Laufen und Springen kommt viel Kraft aus dem Po.":"A lot of your power for running and jumping comes from your glutes.",
+"Ausfallschritte trainieren jedes Bein einzeln. Das macht Beine und Po stark und verbessert dein Gleichgewicht.":"Lunges train one leg at a time. They strengthen your legs and glutes and improve your balance.",
+"Du stehst sicherer, zum Beispiel auf Treppen oder unebenem Boden.":"You stand more securely, for example on stairs or uneven ground.",
+"Du merkst, ob ein Bein schwächer ist, und kannst das ausgleichen.":"You notice if one leg is weaker and can even it out.",
+"Beim Laufen landest du immer auf einem Bein. Genau das übst du hier.":"When you run, you always land on one leg. That’s what you practise here.",
+"Diese Übung trainiert die Muskeln an der Seite der Hüfte. Sie halten dein Becken gerade.":"This exercise trains the muscles on the side of your hips. They keep your pelvis level.",
+"Du stehst und gehst stabiler, vor allem auf einem Bein.":"You stand and walk more steadily, especially on one leg.",
+"Kniebeugen und Ausfallschritte fühlen sich sicherer an.":"Squats and lunges feel more secure.",
+"Eine stabile Hüfte hilft dir beim Laufen und bei schnellen Richtungswechseln.":"Stable hips help you run and change direction quickly.",
+"Bankdrücken macht deine Brust stark. Die hinteren Oberarme und die Schultern drücken mit.":"The bench press makes your chest strong. The backs of your arms and your shoulders help push.",
+"Schwere Türen, Kisten oder ein Auto anschieben geht leichter.":"Pushing heavy doors, boxes or a car gets easier.",
+"Du trainierst Brust, Schultern und Arme in einer Übung und siehst gut, wie das Gewicht steigt.":"You train chest, shoulders and arms in one exercise and can easily see the weight go up.",
+"Kraft beim Drücken hilft dir beim Werfen und in Ballsportarten.":"Pushing strength helps with throwing and ball sports.",
+"Liegestütze machen Brust und Arme stark. Dein Bauch hält den Körper dabei gerade.":"Push-ups make your chest and arms strong. Your core keeps your body straight.",
+"Dich vom Boden hochdrücken oder etwas wegschieben geht leichter.":"Pushing yourself up off the floor or pushing something away gets easier.",
+"Du brauchst kein Gerät und kannst überall trainieren.":"You need no equipment and can train anywhere.",
+"Ein fester Bauch und starke Arme helfen dir beim Schwimmen und Klettern.":"A firm core and strong arms help you swim and climb.",
+"Diese Übung macht deine Schultern stark. Die Arme drücken mit und der Bauch hält dich gerade.":"This exercise makes your shoulders strong. Your arms help push and your core keeps you upright.",
+"Sachen ins obere Regal stellen fällt dir leichter.":"Putting things on a high shelf gets easier.",
+"Sie ergänzt Bankdrücken und Liegestütze, weil du nach oben drückst statt nach vorn.":"It goes well with bench press and push-ups because you push up instead of forward.",
+"Starke Schultern helfen dir beim Werfen, Schwimmen und Klettern.":"Strong shoulders help you throw, swim and climb.",
+"Rudern macht deinen Rücken stark. Die vorderen Oberarme ziehen mit.":"Rows make your back strong. Your biceps help pull.",
+"Einkäufe tragen und Sachen zu dir heranziehen geht leichter.":"Carrying groceries and pulling things towards you gets easier.",
+"Rudern ist das Gegenstück zum Bankdrücken. So trainierst du vorn und hinten gleich viel.":"Rows are the counterpart to the bench press, so you train front and back equally.",
+"Ein starker Zug hilft dir beim Rudern, Klettern und Schwimmen.":"A strong pull helps you row, climb and swim.",
+"Klimmzüge machen Rücken und Arme stark. Du ziehst dabei dein ganzes Körpergewicht hoch.":"Pull-ups make your back and arms strong. You pull up your whole body weight.",
+"Festhalten, Hochziehen und Tragen geht leichter, auch weil dein Griff stärker wird.":"Holding on, pulling up and carrying gets easier, also because your grip gets stronger.",
+"Du brauchst nur eine Stange und merkst jeden Fortschritt an den Wiederholungen.":"All you need is a bar, and every extra rep shows your progress.",
+"Kraft beim Ziehen hilft dir beim Klettern und Schwimmen.":"Pulling strength helps you climb and swim.",
+"Diese Übung trainiert den breiten Rückenmuskel an den Seiten. Die Arme bleiben fast gestreckt, darum arbeitet vor allem der Rücken.":"This exercise trains the wide back muscle on your sides. Your arms stay almost straight, so your back does most of the work.",
+"Etwas von oben zu dir herunterziehen geht leichter, zum Beispiel ein Rolltor.":"Pulling something down towards you gets easier, for example a roller door.",
+"Du lernst, den Rücken bewusst anzuspannen. Das hilft dir auch bei Klimmzügen.":"You learn to tighten your back on purpose, which also helps with pull-ups.",
+"Die Bewegung ähnelt dem Armzug beim Kraulen.":"The movement is similar to the arm pull in front crawl.",
+"Der Pullover trainiert Rücken und Brust zusammen. Du führst das Gewicht im Bogen hinter den Kopf und zurück.":"The pullover trains your back and chest together. You move the weight in an arc behind your head and back.",
+"Über den Kopf greifen fällt dir leichter, weil die Schultern beweglich bleiben.":"Reaching overhead gets easier because your shoulders stay mobile.",
+"Du trainierst Rücken und Brust auf einem langen Weg, das können wenige Übungen.":"You train back and chest through a long range of motion, which few exercises do.",
+"Kraft über dem Kopf hilft dir beim Schwimmen und Werfen.":"Overhead strength helps you swim and throw.",
+"Diese Übung trainiert den oberen Rücken und die hinteren Schultern. Sie ziehen deine Schultern nach hinten.":"This exercise trains your upper back and rear shoulders. They pull your shoulders back.",
+"Aufrecht sitzen und stehen fällt dir leichter, zum Beispiel nach viel Zeit am Schreibtisch.":"Sitting and standing upright gets easier, for example after a long time at a desk.",
+"Sie gleicht Übungen wie Bankdrücken aus, bei denen du nach vorn drückst.":"It balances exercises like the bench press, where you push forward.",
+"Starke hintere Schultern helfen dir beim Werfen und Schwimmen.":"Strong rear shoulders help you throw and swim.",
+"Superman trainiert den unteren Rücken und den Po. Beide halten deinen Körper aufrecht.":"The superman trains your lower back and glutes. Both keep your body upright.",
+"Langes Stehen und aufrechtes Sitzen fällt dir leichter.":"Standing for long and sitting upright gets easier.",
+"Du brauchst kein Gewicht und bereitest den Rücken auf schwerere Übungen vor.":"You need no weights and prepare your back for harder exercises.",
+"Ein kräftiger Rücken hilft dir beim Schwimmen und Rudern.":"A strong back helps you swim and row.",
+"Das Ab-Wheel macht deinen Bauch sehr stark. Er verhindert, dass du ins Hohlkreuz fällst.":"The ab wheel makes your core very strong. It stops your lower back from sagging.",
+"Ein fester Bauch hilft dir, beim Heben und Tragen stabil zu bleiben.":"A firm core helps you stay stable when lifting and carrying.",
+"Der feste Bauch hilft dir direkt bei Kniebeugen und Kreuzheben.":"A firm core helps you directly with squats and deadlifts.",
+"Ein stabiler Rumpf überträgt Kraft zwischen Armen und Beinen, zum Beispiel beim Werfen.":"A stable core transfers power between your arms and legs, for example when throwing.",
+"Dead Bug trainiert die tiefen Bauchmuskeln. Du lernst, den Rücken ruhig zu halten, während sich Arme und Beine bewegen.":"The dead bug trains your deep core muscles. You learn to keep your back still while your arms and legs move.",
+"Beim Tragen und Drehen bleibt dein Rücken stabiler.":"Your back stays more stable when you carry and turn.",
+"Du trainierst den Bauch, ohne den Rücken stark zu belasten.":"You train your core without putting much load on your back.",
+"Arme und Beine arbeiten über Kreuz, wie beim Laufen.":"Your arms and legs work crosswise, like in running.",
+"Bird Dog trainiert Bauch, Rücken und Po zusammen und verbessert dein Gleichgewicht.":"The bird dog trains your core, back and glutes together and improves your balance.",
+"Dein Rücken bleibt stabiler, wenn du dich streckst oder bückst.":"Your back stays more stable when you reach or bend.",
+"Du trainierst den ganzen Rumpf sanft und ganz ohne Gerät.":"You train your whole trunk gently and without equipment.",
+"Heel Taps trainieren vor allem die Muskeln an der Seite des Bauchs.":"Heel taps mainly train the muscles on the sides of your abs.",
+"Zur Seite beugen und etwas auf einer Seite tragen fällt dir leichter.":"Bending sideways and carrying something on one side gets easier.",
+"Sie ergänzen Übungen, bei denen vor allem der vordere Bauch arbeitet.":"They complement exercises that mainly work the front of your abs.",
+"Ein starker seitlicher Bauch hilft dir bei Drehungen, zum Beispiel beim Tennis.":"Strong side abs help you with twists, for example in tennis.",
+"Das Warm-up macht deinen Körper bereit. Der Puls steigt langsam und die Muskeln werden warm.":"The warm-up gets your body ready. Your heart rate rises slowly and your muscles warm up.",
+"Die ersten Sätze fühlen sich leichter an und du bewegst dich lockerer.":"Your first sets feel easier and you move more freely.",
+"Der Cooldown bringt deinen Körper wieder zur Ruhe. Puls und Atem werden langsam ruhiger.":"The cooldown brings your body back to rest. Your heart rate and breathing slowly calm down.",
+"Du hörst nicht plötzlich auf. So wird dir nach harten Sätzen nicht so leicht schwindelig.":"You don’t stop suddenly, so you’re less likely to feel dizzy after hard sets.",
+"Ausdauer trainiert vor allem dein Herz und deine Lunge. Außerdem verbrauchst du dabei Kalorien.":"Cardio mainly trains your heart and lungs. You also burn calories.",
+"Treppen und längere Wege strengen dich weniger an.":"Stairs and longer walks feel less tiring.",
+"Du erholst dich schneller zwischen den Sätzen.":"You recover faster between sets.",
+"Beim Laufen, Radfahren oder Fußball hältst du länger durch.":"You last longer when running, cycling or playing football.",
+"Schwimmen trainiert deine Ausdauer und fast den ganzen Körper. Das Wasser trägt dich und schont die Gelenke.":"Swimming trains your endurance and almost your whole body. The water carries you and is easy on your joints.",
+"Gut für Tage zwischen dem Krafttraining, weil du dich ohne schwere Gewichte bewegst.":"Good for days between strength workouts because you move without heavy weights.",
+"Radfahren trainiert deine Ausdauer und deine Beine. Die Gelenke werden dabei wenig belastet.":"Cycling trains your endurance and your legs. It puts little stress on your joints.",
+"Du kannst genau einstellen, wie anstrengend es ist, von ganz locker bis hart.":"You can set exactly how hard it is, from very easy to tough.",
 "Trainiert: {0}":"Trains: {0}",
 "Beine":"Legs",
 "Brust":"Chest",
@@ -1103,6 +1242,117 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
 const RO={
+"Schließen":"Închide",
+"hilft mit":"ajută",
+"helfen mit":"ajută",
+"Wofür ist die Übung gut?":"La ce te ajută?",
+"Im Alltag":"În viața de zi cu zi",
+"Im Training":"La antrenament",
+"Beim Sport":"În sport",
+"Oberschenkel und Po":"Coapse și fesieri",
+"Po und Oberschenkel":"Fesieri și coapse",
+"Po und hintere Oberschenkel":"Fesieri și spatele coapselor",
+"Seite von Hüfte und Po":"Partea laterală a șoldului",
+"Ganze Brust":"Tot pieptul",
+"Vor allem vorn":"Mai ales partea din față",
+"Oberer Rücken und Seiten":"Partea de sus și laterală",
+"Vor allem die Seiten":"Mai ales părțile laterale",
+"Oberer Rücken":"Partea de sus",
+"Unterer Rücken":"Partea de jos",
+"Ganzer Bauch":"Tot abdomenul",
+"Vor allem tief innen":"Mai ales mușchii profunzi",
+"Seitlicher Bauch":"Abdomenul lateral",
+"Kniebeugen machen vor allem deine Beine und deinen Po stark. Bauch und Rücken halten dich dabei stabil.":"Genuflexiunile îți întăresc mai ales picioarele și fesierii. Abdomenul și spatele te țin stabil.",
+"Aufstehen, Treppen steigen und schwere Sachen heben fällt dir leichter.":"Te ridici, urci scările și ridici lucruri grele mai ușor.",
+"Viele große Muskeln arbeiten gleichzeitig. Du trainierst also viel mit nur einer Übung.":"Mulți mușchi mari lucrează în același timp, deci antrenezi mult cu un singur exercițiu.",
+"Kräftige Beine helfen dir auch beim Laufen und Radfahren.":"Picioarele puternice te ajută și la alergat, și la mersul pe bicicletă.",
+"Kreuzheben macht Po, Beine und Rücken stark. Du lernst, schwere Sachen mit geradem Rücken vom Boden zu heben.":"Îndreptările îți întăresc fesierii, picioarele și spatele. Înveți să ridici greutăți de pe jos cu spatele drept.",
+"Getränkekisten, Koffer oder Möbel hebst du leichter an.":"Ridici mai ușor lăzi, valize sau mobilă.",
+"Fast der ganze Körper arbeitet mit, auch deine Griffkraft wird besser.":"Lucrează aproape tot corpul și ți se întărește și priza.",
+"Eine starke Hüfte hilft dir beim Springen und Sprinten.":"Șoldurile puternice te ajută la sărituri și sprinturi.",
+"Diese Übung trainiert vor allem die Rückseite deiner Beine und den Po. Der Rücken hält dabei die Spannung.":"Acest exercițiu lucrează mai ales spatele picioarelor și fesierii. Spatele rămâne încordat.",
+"Du bückst dich sicherer und hebst Sachen aus der Hüfte statt aus dem Rücken.":"Te apleci mai controlat și ridici din șolduri, nu din spate.",
+"Sie ergänzt Kniebeugen gut, weil die Rückseite der Beine dort weniger arbeitet.":"Completează bine genuflexiunile, unde spatele picioarelor lucrează mai puțin.",
+"Eine kräftige Rückseite der Beine hilft dir beim Sprinten.":"Spatele puternic al coapselor te ajută la sprinturi.",
+"Swings trainieren Kraft und Ausdauer zusammen. Der Schwung kommt aus Po und Hüfte.":"Swingurile antrenează forța și rezistența împreună. Avântul vine din fesieri și șolduri.",
+"Du kommst nicht so schnell aus der Puste, zum Beispiel beim Treppensteigen.":"Nu mai obosești atât de repede, de exemplu pe scări.",
+"Dein Puls geht schnell hoch. So machst du in kurzer Zeit viel.":"Pulsul crește repede, așa că faci mult în timp scurt.",
+"Schnelle Kraft aus der Hüfte hilft dir beim Springen und Sprinten.":"Forța rapidă din șolduri te ajută la sărituri și sprinturi.",
+"Diese Übung trainiert gezielt deinen Po. Dein Bauch hält dabei die Hüfte stabil.":"Acest exercițiu lucrează direct fesierii. Abdomenul îți ține șoldurile stabile.",
+"Ein kräftiger Po hilft dir beim Aufstehen und Treppensteigen, auch wenn du sonst viel sitzt.":"Fesierii puternici te ajută să te ridici și să urci scările, chiar dacă stai mult pe scaun.",
+"Du trainierst den Po kräftig, ohne dass der Rücken viel tragen muss.":"Lucrezi intens fesierii fără să îți încarci mult spatele.",
+"Beim Laufen und Springen kommt viel Kraft aus dem Po.":"La alergat și sărituri, multă forță vine din fesieri.",
+"Ausfallschritte trainieren jedes Bein einzeln. Das macht Beine und Po stark und verbessert dein Gleichgewicht.":"Fandările lucrează fiecare picior pe rând. Îți întăresc picioarele și fesierii și îți îmbunătățesc echilibrul.",
+"Du stehst sicherer, zum Beispiel auf Treppen oder unebenem Boden.":"Stai mai sigur pe picioare, de exemplu pe scări sau pe teren denivelat.",
+"Du merkst, ob ein Bein schwächer ist, und kannst das ausgleichen.":"Observi dacă un picior e mai slab și poți echilibra.",
+"Beim Laufen landest du immer auf einem Bein. Genau das übst du hier.":"Când alergi, aterizezi mereu pe un picior. Exact asta exersezi aici.",
+"Diese Übung trainiert die Muskeln an der Seite der Hüfte. Sie halten dein Becken gerade.":"Acest exercițiu lucrează mușchii de pe partea laterală a șoldului. Ei îți țin bazinul drept.",
+"Du stehst und gehst stabiler, vor allem auf einem Bein.":"Stai și mergi mai stabil, mai ales într-un picior.",
+"Kniebeugen und Ausfallschritte fühlen sich sicherer an.":"Genuflexiunile și fandările se simt mai sigure.",
+"Eine stabile Hüfte hilft dir beim Laufen und bei schnellen Richtungswechseln.":"Șoldurile stabile te ajută la alergat și la schimbări rapide de direcție.",
+"Bankdrücken macht deine Brust stark. Die hinteren Oberarme und die Schultern drücken mit.":"Împinsul la bancă îți întărește pieptul. Tricepsul și umerii ajută la împins.",
+"Schwere Türen, Kisten oder ein Auto anschieben geht leichter.":"Împingi mai ușor uși grele, cutii sau o mașină.",
+"Du trainierst Brust, Schultern und Arme in einer Übung und siehst gut, wie das Gewicht steigt.":"Lucrezi pieptul, umerii și brațele într-un singur exercițiu și vezi ușor cum crește greutatea.",
+"Kraft beim Drücken hilft dir beim Werfen und in Ballsportarten.":"Forța de împingere te ajută la aruncări și la sporturile cu mingea.",
+"Liegestütze machen Brust und Arme stark. Dein Bauch hält den Körper dabei gerade.":"Flotările îți întăresc pieptul și brațele. Abdomenul îți ține corpul drept.",
+"Dich vom Boden hochdrücken oder etwas wegschieben geht leichter.":"Te ridici de jos sau împingi ceva mai ușor.",
+"Du brauchst kein Gerät und kannst überall trainieren.":"Nu ai nevoie de aparate și te poți antrena oriunde.",
+"Ein fester Bauch und starke Arme helfen dir beim Schwimmen und Klettern.":"Abdomenul ferm și brațele puternice te ajută la înot și cățărat.",
+"Diese Übung macht deine Schultern stark. Die Arme drücken mit und der Bauch hält dich gerade.":"Acest exercițiu îți întărește umerii. Brațele ajută la împins, iar abdomenul te ține drept.",
+"Sachen ins obere Regal stellen fällt dir leichter.":"Pui mai ușor lucruri pe raftul de sus.",
+"Sie ergänzt Bankdrücken und Liegestütze, weil du nach oben drückst statt nach vorn.":"Completează împinsul la bancă și flotările, pentru că împingi în sus, nu în față.",
+"Starke Schultern helfen dir beim Werfen, Schwimmen und Klettern.":"Umerii puternici te ajută la aruncări, înot și cățărat.",
+"Rudern macht deinen Rücken stark. Die vorderen Oberarme ziehen mit.":"Ramatul îți întărește spatele. Bicepsul ajută la tras.",
+"Einkäufe tragen und Sachen zu dir heranziehen geht leichter.":"Cari cumpărături și tragi lucruri spre tine mai ușor.",
+"Rudern ist das Gegenstück zum Bankdrücken. So trainierst du vorn und hinten gleich viel.":"Ramatul este perechea împinsului la bancă. Așa lucrezi la fel de mult fața și spatele.",
+"Ein starker Zug hilft dir beim Rudern, Klettern und Schwimmen.":"Un tras puternic te ajută la canotaj, cățărat și înot.",
+"Klimmzüge machen Rücken und Arme stark. Du ziehst dabei dein ganzes Körpergewicht hoch.":"Tracțiunile îți întăresc spatele și brațele. Îți ridici toată greutatea corpului.",
+"Festhalten, Hochziehen und Tragen geht leichter, auch weil dein Griff stärker wird.":"Te ții, te tragi în sus și cari mai ușor, și pentru că ți se întărește priza.",
+"Du brauchst nur eine Stange und merkst jeden Fortschritt an den Wiederholungen.":"Ai nevoie doar de o bară și vezi progresul la fiecare repetare în plus.",
+"Kraft beim Ziehen hilft dir beim Klettern und Schwimmen.":"Forța de tracțiune te ajută la cățărat și înot.",
+"Diese Übung trainiert den breiten Rückenmuskel an den Seiten. Die Arme bleiben fast gestreckt, darum arbeitet vor allem der Rücken.":"Acest exercițiu lucrează mușchiul lat al spatelui. Brațele rămân aproape întinse, deci lucrează mai ales spatele.",
+"Etwas von oben zu dir herunterziehen geht leichter, zum Beispiel ein Rolltor.":"Tragi mai ușor ceva de sus în jos, de exemplu o ușă rulantă.",
+"Du lernst, den Rücken bewusst anzuspannen. Das hilft dir auch bei Klimmzügen.":"Înveți să încordezi conștient spatele. Asta te ajută și la tracțiuni.",
+"Die Bewegung ähnelt dem Armzug beim Kraulen.":"Mișcarea seamănă cu trasul brațelor la înotul craul.",
+"Der Pullover trainiert Rücken und Brust zusammen. Du führst das Gewicht im Bogen hinter den Kopf und zurück.":"Pulloverul lucrează spatele și pieptul împreună. Duci greutatea în arc în spatele capului și înapoi.",
+"Über den Kopf greifen fällt dir leichter, weil die Schultern beweglich bleiben.":"Te întinzi mai ușor deasupra capului, pentru că umerii rămân mobili.",
+"Du trainierst Rücken und Brust auf einem langen Weg, das können wenige Übungen.":"Lucrezi spatele și pieptul pe o mișcare amplă, ceea ce puține exerciții oferă.",
+"Kraft über dem Kopf hilft dir beim Schwimmen und Werfen.":"Forța deasupra capului te ajută la înot și aruncări.",
+"Diese Übung trainiert den oberen Rücken und die hinteren Schultern. Sie ziehen deine Schultern nach hinten.":"Acest exercițiu lucrează partea de sus a spatelui și umerii din spate. Ei îți trag umerii înapoi.",
+"Aufrecht sitzen und stehen fällt dir leichter, zum Beispiel nach viel Zeit am Schreibtisch.":"Stai drept mai ușor, de exemplu după mult timp la birou.",
+"Sie gleicht Übungen wie Bankdrücken aus, bei denen du nach vorn drückst.":"Echilibrează exerciții precum împinsul la bancă, unde împingi în față.",
+"Starke hintere Schultern helfen dir beim Werfen und Schwimmen.":"Umerii din spate puternici te ajută la aruncări și înot.",
+"Superman trainiert den unteren Rücken und den Po. Beide halten deinen Körper aufrecht.":"Superman lucrează partea de jos a spatelui și fesierii. Ambele îți țin corpul drept.",
+"Langes Stehen und aufrechtes Sitzen fällt dir leichter.":"Stai mai ușor mult timp în picioare sau drept pe scaun.",
+"Du brauchst kein Gewicht und bereitest den Rücken auf schwerere Übungen vor.":"Nu ai nevoie de greutăți și îți pregătești spatele pentru exerciții mai grele.",
+"Ein kräftiger Rücken hilft dir beim Schwimmen und Rudern.":"Un spate puternic te ajută la înot și canotaj.",
+"Das Ab-Wheel macht deinen Bauch sehr stark. Er verhindert, dass du ins Hohlkreuz fällst.":"Roata îți întărește foarte mult abdomenul. El împiedică arcuirea spatelui.",
+"Ein fester Bauch hilft dir, beim Heben und Tragen stabil zu bleiben.":"Abdomenul ferm te ajută să rămâi stabil când ridici și cari.",
+"Der feste Bauch hilft dir direkt bei Kniebeugen und Kreuzheben.":"Abdomenul ferm te ajută direct la genuflexiuni și îndreptări.",
+"Ein stabiler Rumpf überträgt Kraft zwischen Armen und Beinen, zum Beispiel beim Werfen.":"Un trunchi stabil transmite forța între brațe și picioare, de exemplu la aruncări.",
+"Dead Bug trainiert die tiefen Bauchmuskeln. Du lernst, den Rücken ruhig zu halten, während sich Arme und Beine bewegen.":"Dead bug lucrează mușchii abdominali profunzi. Înveți să ții spatele nemișcat în timp ce miști brațele și picioarele.",
+"Beim Tragen und Drehen bleibt dein Rücken stabiler.":"Spatele îți rămâne mai stabil când cari și te răsucești.",
+"Du trainierst den Bauch, ohne den Rücken stark zu belasten.":"Lucrezi abdomenul fără să îți încarci mult spatele.",
+"Arme und Beine arbeiten über Kreuz, wie beim Laufen.":"Brațele și picioarele lucrează în diagonală, ca la alergat.",
+"Bird Dog trainiert Bauch, Rücken und Po zusammen und verbessert dein Gleichgewicht.":"Bird dog lucrează împreună abdomenul, spatele și fesierii și îți îmbunătățește echilibrul.",
+"Dein Rücken bleibt stabiler, wenn du dich streckst oder bückst.":"Spatele îți rămâne mai stabil când te întinzi sau te apleci.",
+"Du trainierst den ganzen Rumpf sanft und ganz ohne Gerät.":"Lucrezi tot trunchiul blând și fără aparate.",
+"Heel Taps trainieren vor allem die Muskeln an der Seite des Bauchs.":"Heel taps lucrează mai ales mușchii laterali ai abdomenului.",
+"Zur Seite beugen und etwas auf einer Seite tragen fällt dir leichter.":"Te apleci lateral și cari ceva pe o parte mai ușor.",
+"Sie ergänzen Übungen, bei denen vor allem der vordere Bauch arbeitet.":"Completează exercițiile care lucrează mai ales partea din față a abdomenului.",
+"Ein starker seitlicher Bauch hilft dir bei Drehungen, zum Beispiel beim Tennis.":"Abdomenul lateral puternic te ajută la rotiri, de exemplu la tenis.",
+"Das Warm-up macht deinen Körper bereit. Der Puls steigt langsam und die Muskeln werden warm.":"Încălzirea îți pregătește corpul. Pulsul crește încet și mușchii se încălzesc.",
+"Die ersten Sätze fühlen sich leichter an und du bewegst dich lockerer.":"Primele serii se simt mai ușoare și te miști mai liber.",
+"Der Cooldown bringt deinen Körper wieder zur Ruhe. Puls und Atem werden langsam ruhiger.":"Revenirea îți liniștește corpul. Pulsul și respirația se calmează treptat.",
+"Du hörst nicht plötzlich auf. So wird dir nach harten Sätzen nicht so leicht schwindelig.":"Nu te oprești brusc, așa că amețești mai greu după serii grele.",
+"Ausdauer trainiert vor allem dein Herz und deine Lunge. Außerdem verbrauchst du dabei Kalorien.":"Exercițiile cardio îți antrenează mai ales inima și plămânii. În plus, arzi calorii.",
+"Treppen und längere Wege strengen dich weniger an.":"Scările și drumurile mai lungi te obosesc mai puțin.",
+"Du erholst dich schneller zwischen den Sätzen.":"Te refaci mai repede între serii.",
+"Beim Laufen, Radfahren oder Fußball hältst du länger durch.":"Reziști mai mult la alergat, pe bicicletă sau la fotbal.",
+"Schwimmen trainiert deine Ausdauer und fast den ganzen Körper. Das Wasser trägt dich und schont die Gelenke.":"Înotul îți antrenează rezistența și aproape tot corpul. Apa te susține și îți protejează articulațiile.",
+"Gut für Tage zwischen dem Krafttraining, weil du dich ohne schwere Gewichte bewegst.":"Bun pentru zilele dintre antrenamentele de forță, pentru că te miști fără greutăți mari.",
+"Radfahren trainiert deine Ausdauer und deine Beine. Die Gelenke werden dabei wenig belastet.":"Mersul pe bicicletă îți antrenează rezistența și picioarele. Articulațiile sunt puțin solicitate.",
+"Du kannst genau einstellen, wie anstrengend es ist, von ganz locker bis hart.":"Poți regla exact cât de greu e, de la foarte ușor la intens.",
 "Trainiert: {0}":"Lucrează: {0}",
 "Beine":"Picioare",
 "Brust":"Piept",
@@ -1863,6 +2113,50 @@ cooldown:["Auf dem Bike: Der Sattel passt, wenn dein Bein mit der Ferse auf dem 
 // k = Übung, deren Video offen ist, t = Stelle in Sekunden
 let show={k:"",t:0,on:false};
 const demoBox=e=>show.k!==e.k?`<button type="button" class="yt own" data-demo="${e.k}">${tr("Ausführung ansehen")}</button>`:`<div class="demo"><div class="dv"><canvas role="img" aria-label="${esc(tr("Video: {0} richtig ausführen",tn(e.n)))}"></canvas><button type="button" class="dplay" data-dplay="1"></button><p aria-hidden="true"></p></div><h3>${tr("Darauf achten")}</h3><ol>${DEMOS[e.k].map(x=>`<li>${tr(x)}</li>`).join("")}</ol><p class="ai">${tr("Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.")}</p><button type="button" class="edbtn" data-demo="">${tr("Video schließen")}</button></div>`;
+/* Große Übungsansicht. Schlüssel: Übungen (k) mit gleichem Text. main = Hauptmuskel genauer, help = Muskeln, die mithelfen,
+   back = Bein von hinten betont (Po, hintere Oberschenkel), lead = wofür die Übung gut ist, use = Beispiele passend zu USE */
+const USE=["Im Alltag","Im Training","Beim Sport"];
+const ABOUT=Object.fromEntries(Object.entries({
+"squat gobletkb gobletdb airsquat":{main:"Oberschenkel und Po",help:["Bauch","Rücken"],lead:"Kniebeugen machen vor allem deine Beine und deinen Po stark. Bauch und Rücken halten dich dabei stabil.",use:["Aufstehen, Treppen steigen und schwere Sachen heben fällt dir leichter.","Viele große Muskeln arbeiten gleichzeitig. Du trainierst also viel mit nur einer Übung.","Kräftige Beine helfen dir auch beim Laufen und Radfahren."]},
+"deadlift":{main:"Po und Oberschenkel",help:["Rücken","Bauch"],back:1,lead:"Kreuzheben macht Po, Beine und Rücken stark. Du lernst, schwere Sachen mit geradem Rücken vom Boden zu heben.",use:["Getränkekisten, Koffer oder Möbel hebst du leichter an.","Fast der ganze Körper arbeitet mit, auch deine Griffkraft wird besser.","Eine starke Hüfte hilft dir beim Springen und Sprinten."]},
+"rdl rdldb":{main:"Po und hintere Oberschenkel",help:["Rücken","Bauch"],back:1,lead:"Diese Übung trainiert vor allem die Rückseite deiner Beine und den Po. Der Rücken hält dabei die Spannung.",use:["Du bückst dich sicherer und hebst Sachen aus der Hüfte statt aus dem Rücken.","Sie ergänzt Kniebeugen gut, weil die Rückseite der Beine dort weniger arbeitet.","Eine kräftige Rückseite der Beine hilft dir beim Sprinten."]},
+"swing":{main:"Po und hintere Oberschenkel",help:["Rücken","Bauch"],back:1,lead:"Swings trainieren Kraft und Ausdauer zusammen. Der Schwung kommt aus Po und Hüfte.",use:["Du kommst nicht so schnell aus der Puste, zum Beispiel beim Treppensteigen.","Dein Puls geht schnell hoch. So machst du in kurzer Zeit viel.","Schnelle Kraft aus der Hüfte hilft dir beim Springen und Sprinten."]},
+"wallbridge hipthrust glutebridge slbridge":{main:"Po und hintere Oberschenkel",help:["Bauch"],back:1,lead:"Diese Übung trainiert gezielt deinen Po. Dein Bauch hält dabei die Hüfte stabil.",use:["Ein kräftiger Po hilft dir beim Aufstehen und Treppensteigen, auch wenn du sonst viel sitzt.","Du trainierst den Po kräftig, ohne dass der Rücken viel tragen muss.","Beim Laufen und Springen kommt viel Kraft aus dem Po."]},
+"lungedb lunge":{main:"Oberschenkel und Po",help:["Bauch"],lead:"Ausfallschritte trainieren jedes Bein einzeln. Das macht Beine und Po stark und verbessert dein Gleichgewicht.",use:["Du stehst sicherer, zum Beispiel auf Treppen oder unebenem Boden.","Du merkst, ob ein Bein schwächer ist, und kannst das ausgleichen.","Beim Laufen landest du immer auf einem Bein. Genau das übst du hier."]},
+"legraise":{main:"Seite von Hüfte und Po",back:1,lead:"Diese Übung trainiert die Muskeln an der Seite der Hüfte. Sie halten dein Becken gerade.",use:["Du stehst und gehst stabiler, vor allem auf einem Bein.","Kniebeugen und Ausfallschritte fühlen sich sicherer an.","Eine stabile Hüfte hilft dir beim Laufen und bei schnellen Richtungswechseln."]},
+"bench benchdb":{main:"Ganze Brust",help:["Arme","Schultern"],lead:"Bankdrücken macht deine Brust stark. Die hinteren Oberarme und die Schultern drücken mit.",use:["Schwere Türen, Kisten oder ein Auto anschieben geht leichter.","Du trainierst Brust, Schultern und Arme in einer Übung und siehst gut, wie das Gewicht steigt.","Kraft beim Drücken hilft dir beim Werfen und in Ballsportarten."]},
+"pushup pushupknee pushupup":{main:"Ganze Brust",help:["Arme","Bauch"],lead:"Liegestütze machen Brust und Arme stark. Dein Bauch hält den Körper dabei gerade.",use:["Dich vom Boden hochdrücken oder etwas wegschieben geht leichter.","Du brauchst kein Gerät und kannst überall trainieren.","Ein fester Bauch und starke Arme helfen dir beim Schwimmen und Klettern."]},
+"ohp ohpdb ohpkb pike":{main:"Vor allem vorn",help:["Arme","Bauch"],lead:"Diese Übung macht deine Schultern stark. Die Arme drücken mit und der Bauch hält dich gerade.",use:["Sachen ins obere Regal stellen fällt dir leichter.","Sie ergänzt Bankdrücken und Liegestütze, weil du nach oben drückst statt nach vorn.","Starke Schultern helfen dir beim Werfen, Schwimmen und Klettern."]},
+"bbrow dbrow kbrow bandrow":{main:"Oberer Rücken und Seiten",help:["Arme"],lead:"Rudern macht deinen Rücken stark. Die vorderen Oberarme ziehen mit.",use:["Einkäufe tragen und Sachen zu dir heranziehen geht leichter.","Rudern ist das Gegenstück zum Bankdrücken. So trainierst du vorn und hinten gleich viel.","Ein starker Zug hilft dir beim Rudern, Klettern und Schwimmen."]},
+"pullup":{main:"Vor allem die Seiten",help:["Arme","Bauch"],lead:"Klimmzüge machen Rücken und Arme stark. Du ziehst dabei dein ganzes Körpergewicht hoch.",use:["Festhalten, Hochziehen und Tragen geht leichter, auch weil dein Griff stärker wird.","Du brauchst nur eine Stange und merkst jeden Fortschritt an den Wiederholungen.","Kraft beim Ziehen hilft dir beim Klettern und Schwimmen."]},
+"bandpull":{main:"Vor allem die Seiten",help:["Bauch"],lead:"Diese Übung trainiert den breiten Rückenmuskel an den Seiten. Die Arme bleiben fast gestreckt, darum arbeitet vor allem der Rücken.",use:["Etwas von oben zu dir herunterziehen geht leichter, zum Beispiel ein Rolltor.","Du lernst, den Rücken bewusst anzuspannen. Das hilft dir auch bei Klimmzügen.","Die Bewegung ähnelt dem Armzug beim Kraulen."]},
+"pullover":{main:"Vor allem die Seiten",help:["Brust"],lead:"Der Pullover trainiert Rücken und Brust zusammen. Du führst das Gewicht im Bogen hinter den Kopf und zurück.",use:["Über den Kopf greifen fällt dir leichter, weil die Schultern beweglich bleiben.","Du trainierst Rücken und Brust auf einem langen Weg, das können wenige Übungen.","Kraft über dem Kopf hilft dir beim Schwimmen und Werfen."]},
+"pullapart snowangel":{main:"Oberer Rücken",help:["Schultern"],lead:"Diese Übung trainiert den oberen Rücken und die hinteren Schultern. Sie ziehen deine Schultern nach hinten.",use:["Aufrecht sitzen und stehen fällt dir leichter, zum Beispiel nach viel Zeit am Schreibtisch.","Sie gleicht Übungen wie Bankdrücken aus, bei denen du nach vorn drückst.","Starke hintere Schultern helfen dir beim Werfen und Schwimmen."]},
+"superman":{main:"Unterer Rücken",help:["Beine"],lead:"Superman trainiert den unteren Rücken und den Po. Beide halten deinen Körper aufrecht.",use:["Langes Stehen und aufrechtes Sitzen fällt dir leichter.","Du brauchst kein Gewicht und bereitest den Rücken auf schwerere Übungen vor.","Ein kräftiger Rücken hilft dir beim Schwimmen und Rudern."]},
+"abwheel":{main:"Ganzer Bauch",help:["Rücken","Schultern"],lead:"Das Ab-Wheel macht deinen Bauch sehr stark. Er verhindert, dass du ins Hohlkreuz fällst.",use:["Ein fester Bauch hilft dir, beim Heben und Tragen stabil zu bleiben.","Der feste Bauch hilft dir direkt bei Kniebeugen und Kreuzheben.","Ein stabiler Rumpf überträgt Kraft zwischen Armen und Beinen, zum Beispiel beim Werfen."]},
+"deadbug":{main:"Vor allem tief innen",lead:"Dead Bug trainiert die tiefen Bauchmuskeln. Du lernst, den Rücken ruhig zu halten, während sich Arme und Beine bewegen.",use:["Beim Tragen und Drehen bleibt dein Rücken stabiler.","Du trainierst den Bauch, ohne den Rücken stark zu belasten.","Arme und Beine arbeiten über Kreuz, wie beim Laufen."]},
+"birddog":{main:"Vor allem tief innen",help:["Rücken","Beine"],lead:"Bird Dog trainiert Bauch, Rücken und Po zusammen und verbessert dein Gleichgewicht.",use:["Dein Rücken bleibt stabiler, wenn du dich streckst oder bückst.","Du trainierst den ganzen Rumpf sanft und ganz ohne Gerät.","Arme und Beine arbeiten über Kreuz, wie beim Laufen."]},
+"heeltap":{main:"Seitlicher Bauch",lead:"Heel Taps trainieren vor allem die Muskeln an der Seite des Bauchs.",use:["Zur Seite beugen und etwas auf einer Seite tragen fällt dir leichter.","Sie ergänzen Übungen, bei denen vor allem der vordere Bauch arbeitet.","Ein starker seitlicher Bauch hilft dir bei Drehungen, zum Beispiel beim Tennis."]},
+"warmup warmfree":{lead:"Das Warm-up macht deinen Körper bereit. Der Puls steigt langsam und die Muskeln werden warm.",use:["","Die ersten Sätze fühlen sich leichter an und du bewegst dich lockerer.",""]},
+"cooldown coolfree":{lead:"Der Cooldown bringt deinen Körper wieder zur Ruhe. Puls und Atem werden langsam ruhiger.",use:["","Du hörst nicht plötzlich auf. So wird dir nach harten Sätzen nicht so leicht schwindelig.",""]},
+"cardioerg cardiofree":{lead:"Ausdauer trainiert vor allem dein Herz und deine Lunge. Außerdem verbrauchst du dabei Kalorien.",use:["Treppen und längere Wege strengen dich weniger an.","Du erholst dich schneller zwischen den Sätzen.","Beim Laufen, Radfahren oder Fußball hältst du länger durch."]},
+"swim":{lead:"Schwimmen trainiert deine Ausdauer und fast den ganzen Körper. Das Wasser trägt dich und schont die Gelenke.",use:["Treppen und längere Wege strengen dich weniger an.","Gut für Tage zwischen dem Krafttraining, weil du dich ohne schwere Gewichte bewegst.",""]},
+"bike":{lead:"Radfahren trainiert deine Ausdauer und deine Beine. Die Gelenke werden dabei wenig belastet.",use:["Treppen und längere Wege strengen dich weniger an.","Du kannst genau einstellen, wie anstrengend es ist, von ganz locker bis hart.",""]}
+}).flatMap(([k,a])=>k.split(" ").map(k=>[k,a])));
+const LEG_BACK=MUSCLES.Beine.replace(/<path class="m".*$/,'<path class="m" d="M8 2h11q4 10-2 21h-1Q7 15 8 2z"/>');
+const bigIcon=(x,back)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${back&&x==="Beine"?LEG_BACK:MUSCLES[x]}</svg>`;
+const ytLink=(e,c="yt")=>`<a class="${c}" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`;
+function openBig(k){
+  const e=exOf(plan).find(e=>e.k===k),d=$("big");if(!e||!Object.hasOwn(ABOUT,k))return;
+  const a=ABOUT[k],n=tn(e.n),m=a.main?muscles(e)[0]:"";
+  d.innerHTML=`<div class="top" data-art="${artOf(e)}"><h2 id="bigT"${n.length>14?' class="long"':""}>${esc(n)}</h2>${e.t?`<span class="goal">${esc(tgt(e.t))}</span>`:""}<button type="button" class="x" data-x="1" aria-label="${tr("Schließen")}">✕</button></div><div class="in">${m?`<div class="mg"><div class="hero">${bigIcon(m,a.back)}<b>${tr(m)}</b><small>${tr(a.main)}</small></div>${(a.help||[]).map(x=>`<div class="help">${bigIcon(x,k==="superman"||k==="birddog")}<b>${tr(x)}</b><small>${tr(/^(Arme|Beine|Schultern)$/.test(x)?"helfen mit":"hilft mit")}</small></div>`).join("")}</div>`:""}<h3>${tr("Wofür ist die Übung gut?")}</h3><p class="lead">${tr(a.lead)}</p><dl>${a.use.map((x,i)=>x?`<div><dt>${tr(USE[i])}</dt><dd>${tr(x)}</dd></div>`:"").join("")}</dl>${Object.hasOwn(DEMOS,k)?`<button type="button" class="save" data-film="${k}">${tr("Ausführung ansehen")}</button>`:SPORT[plan]?"":ytLink(e,"save")}</div>`;
+  d.showModal();d.scrollTop=0;
+}
+$("big").addEventListener("click",ev=>{
+  const d=$("big"),f=ev.target.closest("[data-film]");
+  if(f){d.close();if(show.k!==f.dataset.film)$("list").querySelector(`[data-demo="${f.dataset.film}"]`)?.click();return}
+  if(ev.target===d||ev.target.closest("[data-x]"))d.close();
+});
 let demoRun=0;
 function playDemo(){
   const run=++demoRun,box=document.querySelector("#list .demo");if(!box)return;
@@ -1905,7 +2199,7 @@ function render(){
       const v=d[0]||{w:"",r:"",l:""},inp=(f,l,x)=>`<input data-k="${e.k}" data-j="0" data-f="${f}" inputmode="numeric" maxlength="4" placeholder="${l}" value="${esc(x||"")}" class="o${ok(x)?" v":""}" aria-label="${l}">`,T=e.wod.score==="t";
       return `<section class="ex" data-art="watch"><h2>Workout of the Week</h2><p class="wowt">${esc(tn(e.n))}</p>${wodList(e.wod)}<button class="edbtn dice" data-dice="1">${tr("Anderes Workout auslosen")}</button></section><section class="ex"><h2>${tr("Dein Ergebnis")}</h2><div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols ${T?"w2":"w1"}">${T?`<span>${tr("Minuten")}</span><span>${tr("Sekunden")}</span>`:`<span>${tr("Runden")}</span>`}</div><div class="row ${T?"w2":"w1"}">${T?inp("w",tr("Minuten"),v.w)+inp("r",tr("Sekunden"),v.r):inp("l",tr("Runden"),v.l)}</div></section>`;
     }
-    return `<section class="ex" data-art="${artOf(e)}"><h2>${esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}${musIcons(e)}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`}</section>`;
+    return `<section class="ex" data-art="${artOf(e)}"><h2>${Object.hasOwn(ABOUT,e.k)?`<button type="button" class="nm" data-big="${e.k}" aria-haspopup="dialog">${esc(tn(e.n))}<span class="arr"></span><svg class="nfo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.9"/><path d="M10 9.3v5.2M10 5.9v.01"/></svg></button>`:esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}${musIcons(e)}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":ytLink(e)}</section>`;
   }).join("");
   playDemo();snap();
 }
@@ -2532,6 +2826,7 @@ $("list").addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(ed){editClick(b);return}
   if(b.dataset.demo!==undefined){const k=b.dataset.demo,old=show.k;show={k,t:0,on:!!k&&!matchMedia("(prefers-reduced-motion:reduce)").matches};render();const n=$("list").querySelector(k?".dplay":`[data-demo="${old}"]`);n?.focus({preventScroll:true});if(k)n?.closest(".demo").scrollIntoView({block:"nearest"});return}
+  if(b.dataset.big){openBig(b.dataset.big);return}
   if(b.dataset.dplay){show.on=!show.on;playDemo();return}
   if(b.dataset.dice){rollWow(b);return}
   if(b.dataset.add){const k=b.dataset.add;extra[plan][k]=(extra[plan][k]||0)+1;render();return}
