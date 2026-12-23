@@ -221,6 +221,9 @@ header::before{content:"";position:absolute;inset:0;pointer-events:none;--pc:rgb
 .pats button[aria-pressed=true]{border-color:var(--ink)}
 .pats button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .save:disabled{opacity:.5}
+#uList li{flex-wrap:wrap}#uList small{display:block;color:var(--mut);font-weight:400}
+#uList form{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}#uList form label{flex-basis:100%;margin:0}#uList input{flex:1 1 100%}#uList form button{flex:1;margin:0;min-height:44px;font-size:14px}
+#uList .go{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}#users[hidden]{display:none}
 /* Login vor der App (Film: siehe FILM im Skript): solange niemand angemeldet ist, bleibt alles andere ausgeblendet */
 #login{display:none;min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;padding:min(180px,24vh) 16px max(20px,26vh - 110px,env(safe-area-inset-bottom));align-content:end;justify-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 72%,var(--deep)));--i1:color-mix(in srgb,var(--acc) 72%,#fff);--i2:color-mix(in srgb,var(--acc) 70%,var(--deep));--i3:var(--deep);--i4:#fff}
 body.out #login{display:grid}
@@ -386,6 +389,7 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <input type="file" id="bkFile" accept=".json,application/json" hidden>
 <div class="msg" id="bkMsg" role="status"></div>
 </section>
+<section id="users" class="ex ed" hidden><h2>Benutzer</h2><ul class="plist" id="uList"></ul><p class="hint" id="uNote"></p><div class="msg" id="uMsg" role="status"></div></section>
 <section id="acct" class="ex"><p id="acctT"></p><button class="edbtn" id="logout">Abmelden</button></section>
 <p class="note" id="note">Gespeichert wird in deinem Claude-Konto, sichtbar nur für dich.</p>
 <p class="note ver" id="ver"></p>
@@ -398,10 +402,11 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 // Ausgangsplan. Ein selbst angepasster Plan liegt in der Datenbank unter settings/plan.
 // k ist der Schlüssel zum Verlauf einer Übung und darf sich nie ändern.
 /* Benutzer für die Testphase. Das ist KEIN echter Schutz: Die Prüfung läuft im Browser und lässt sich umgehen.
-   main nutzt die bisherigen Speicherorte, alle anderen liegen unter users/<id>/. id nie ändern, daran hängen die Daten. premium schaltet den Premium-Bereich frei.
-   h = SHA-256 von "trainingsplan:<id>:<Passwort>" */
+   main ist der Admin: verwaltet die Passwörter (settings/logins) und nutzt die bisherigen Speicherorte, alle anderen liegen unter users/<id>/. id nie ändern, daran hängen die Daten. premium schaltet den Premium-Bereich frei.
+   h = SHA-256 von "trainingsplan:<id>:<Passwort ohne Leerzeichen>" */
 const USERS=[
 {id:"admin",label:"Admin",name:"Mein Plan",main:1,premium:1,h:"40fb3ed77b603d2ed9fd4633de61a204ac61f07364e0d692bca4d072170594c7"},
+{id:"massimo",label:"Massimo",name:"Massimo",premium:1,h:"fd645b826b55895d7e8842e64edd7992637ac5ea7c4fc1b19c5218d1c09c4e58"},
 {id:"philipp",label:"Philipp",name:"Philipp",h:"ef8a032d800b5be50110ec952ab52af895cec23faece4aa4cba313ce3b79b0fe"}
 ];
 let ME=null;
@@ -410,6 +415,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.1.1",d:"2026-12-23",x:[["Ein weiterer Benutzer für den Login","One more user for the login","Încă un utilizator pentru conectare"],["Benutzerliste für den Admin im Profil, Passwörter lassen sich ändern","User list for the admin in the profile, passwords can be changed","Listă de utilizatori pentru admin în profil, parolele pot fi schimbate"]]},
 {v:"0.1.0",d:"2026-12-23",x:[["Start des Alpha-Tests: Die App gibt es jetzt auch als Web-App fürs Handy","Start of the alpha test: the app is now also available as a web app for your phone","Începe testul alfa: aplicația este disponibilă acum și ca aplicație web pentru telefon"]]},
 {v:"0.0.9",d:"2026-12-23",x:[["Login-Film softer und mit neuer Szene am Latzug, Anmeldefeld sitzt höher","Softer login film with a new lat pulldown scene, login box sits higher","Film mai discret la conectare, cu o scenă nouă la aparat, iar câmpul de conectare este mai sus"]]},
 {v:"0.0.8",d:"2026-12-23",x:[["Sanfter Film im Login mit Gewichtheben, Radfahren in den Bergen, Schwimmen und Laufen","Soft film on the login screen with weightlifting, cycling in the mountains, swimming and running","Film discret pe ecranul de conectare: haltere, ciclism la munte, înot și alergare"]]},
@@ -456,7 +462,18 @@ B:[
 ]};
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
-const EN={"Benutzername":"Username",
+const EN={"Benutzer":"Users",
+"(du)":"(you)",
+"Mit Premium-Bereich":"With Premium area",
+"Ohne Premium-Bereich":"Without Premium area",
+"Neues Passwort für {0}":"New password for {0}",
+"Passwort ändern":"Change password",
+"Passwort von {0} ändern":"Change password for {0}",
+"Ein neues Passwort gilt nur auf diesem Gerät. Auf anderen Handys bleibt das alte gültig.":"A new password only works on this device. The old one stays valid on other phones.",
+"Ein neues Passwort gilt nur hier in Claude, nicht in der Online-App.":"A new password only works here in Claude, not in the online app.",
+"Bitte mindestens 4 Zeichen, Leerzeichen zählen nicht.":"Please use at least 4 characters, spaces don't count.",
+"Neues Passwort für {0} gespeichert.":"New password for {0} saved.",
+"Benutzername":"Username",
 "Passwort":"Password",
 "Einloggen":"Log in",
 "Abmelden":"Log out",
@@ -844,7 +861,18 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "21, 15 und 9 Wiederholungen auf Zeit":"21, 15 and 9 reps for time",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
-const RO={"Benutzername":"Nume de utilizator",
+const RO={"Benutzer":"Utilizatori",
+"(du)":"(tu)",
+"Mit Premium-Bereich":"Cu zona Premium",
+"Ohne Premium-Bereich":"Fără zona Premium",
+"Neues Passwort für {0}":"Parolă nouă pentru {0}",
+"Passwort ändern":"Schimbă parola",
+"Passwort von {0} ändern":"Schimbă parola pentru {0}",
+"Ein neues Passwort gilt nur auf diesem Gerät. Auf anderen Handys bleibt das alte gültig.":"Parola nouă este valabilă doar pe acest dispozitiv. Pe alte telefoane rămâne valabilă cea veche.",
+"Ein neues Passwort gilt nur hier in Claude, nicht in der Online-App.":"Parola nouă este valabilă doar aici, în Claude, nu și în aplicația online.",
+"Bitte mindestens 4 Zeichen, Leerzeichen zählen nicht.":"Folosește cel puțin 4 caractere, spațiile nu se iau în calcul.",
+"Neues Passwort für {0} gespeichert.":"Parola nouă pentru {0} a fost salvată.",
+"Benutzername":"Nume de utilizator",
 "Passwort":"Parolă",
 "Einloggen":"Conectare",
 "Abmelden":"Deconectare",
@@ -1808,6 +1836,7 @@ $("picDel").onclick=async()=>{
   catch(e){$("picMsg").textContent=tr("Entfernen fehlgeschlagen. Bitte nochmal versuchen.")}
 };
 function renderProf(){
+  renderUsers();
   $("acctT").textContent=tr("Angemeldet als {0}",ME.label);$("logout").textContent=tr("Abmelden");delete $("logout").dataset.on;
   $("ver").textContent=`Version ${LOG[0].v} · ${fmtD(LOG[0].d)}`;
   $("log").hidden=!SHOW_LOG;
@@ -2086,7 +2115,7 @@ function setLang(l){
   if(isNew())$("hDays").innerHTML=dayBtns(helloDays);
   if(prof)renderProf();
   renderTease();renderAuto(1);
-  for(const i of ["pMsg","picMsg"])$(i).textContent="";
+  for(const i of ["pMsg","picMsg","uMsg"])$(i).textContent="";
 }
 /* Film hinter dem Login: fünf gezeichnete Szenen auf einem Canvas, mit weichen Übergängen. Keine Videodatei nötig.
    Jede Szene zeichnet um den Nullpunkt (Boden, Bildmitte), y nach oben negativ. hw = halbe Breite, top/bot = sichtbarer Rand. */
@@ -2324,7 +2353,7 @@ function clearUser(){
   stopTimer();clearTimeout(hideT);
   const each=f=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,f()]));
   notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));
-  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;autoReady=goalReady=planReady=loadFailed=false;
+  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";autoReady=goalReady=planReady=loadFailed=false;
   PLANS=START;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
   COLOR=COLORS[0][0];PAT="";DAYS=[];setDays=[];helloDays=[];pick=restNote="";restLen=1;plan="A";view="home";
   $("hello").hidden=true;$("edit").disabled=true;$("kg").value="";$("hist").innerHTML="";paint(COLOR,PAT);
@@ -2348,32 +2377,64 @@ $("logout").onclick=()=>{
   if(open&&!b.dataset.on){b.dataset.on="1";b.textContent=tr("Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen");return}
   logout();
 };
+/* Passwörter: Ausgangswerte in USERS, Änderungen des Admins unter settings/logins. Online gilt das nur auf dem jeweiligen Gerät. */
+let logins={},loginsReady=null,editUser="";
+const isHash=h=>typeof h==="string"&&/^[0-9a-f]{64}$/.test(h);
+const pwOf=u=>Object.hasOwn(logins,u.id)?logins[u.id]:u.h;
+const cleanPw=v=>v.replace(/\s/g,"");
+async function hashPw(id,v){
+  try{return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`trainingsplan:${id}:${cleanPw(v)}`)))].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return""}
+}
+const loadLogins=()=>loginsReady||=getBase().then(b=>b&&new Promise(done=>b.doc("settings/logins").onSnapshot(x=>{
+  const m=x.exists?x.data().pw:null;logins=Object.fromEntries(Object.entries(m||{}).filter(([k,h])=>USERS.some(u=>u.id===k)&&isHash(h)));
+  if(!x.metadata?.fromCache)done();
+},done)));
+function renderUsers(){
+  $("users").hidden=!ME?.main;if(!ME?.main)return;
+  $("uList").innerHTML=USERS.map(u=>`<li><span>${u.label}${u===ME?" "+tr("(du)"):""}<small>${tr(u.premium?"Mit Premium-Bereich":"Ohne Premium-Bereich")}</small></span>${editUser===u.id?`<form data-pw="${u.id}"><label for="uPw">${tr("Neues Passwort für {0}",u.label)}</label><input id="uPw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"><button class="go">${tr("Passwort ändern")}</button><button type="button" data-u="">${tr("Abbrechen")}</button></form>`:`<button type="button" data-u="${u.id}" aria-label="${tr("Passwort von {0} ändern",u.label)}">${tr("Passwort ändern")}</button>`}</li>`).join("");
+  $("uNote").textContent=tr(WEB?"Ein neues Passwort gilt nur auf diesem Gerät. Auf anderen Handys bleibt das alte gültig.":"Ein neues Passwort gilt nur hier in Claude, nicht in der Online-App.");
+}
+$("uList").onclick=ev=>{const b=ev.target.closest("[data-u]");if(!b)return;const old=editUser;editUser=b.dataset.u;$("uMsg").textContent="";renderUsers();(editUser?$("uPw"):$("uList").querySelector(`[data-u="${old}"]`))?.focus()};
+$("uList").onsubmit=async ev=>{
+  ev.preventDefault();
+  const id=ev.target.dataset.pw,u=USERS.find(x=>x.id===id),v=$("uPw").value,say=t=>$("uMsg").textContent=t;
+  if(!ME?.main||!u)return;
+  if(cleanPw(v).length<4)return say(tr("Bitte mindestens 4 Zeichen, Leerzeichen zählen nicht."));
+  const h=await hashPw(id,v);
+  if(!h||!db)return say(tr("Speichern ist hier gerade nicht verfügbar."));
+  try{await loadLogins();const pw={...logins,[id]:h};await db.doc("settings/logins").set({pw,ts:Date.now()});logins=pw;editUser="";renderUsers();say(tr("Neues Passwort für {0} gespeichert.",u.label));$("uList").querySelector(`[data-u="${id}"]`)?.focus()}
+  catch(e){say(tr("Speichern fehlgeschlagen. Bitte nochmal versuchen."))}
+};
 let hot=null;
 $("login").onsubmit=async ev=>{
   ev.preventDefault();
-  const id=$("loU").value.trim().toLowerCase(),u=USERS.find(x=>x.id===id);let h="";
-  try{h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`trainingsplan:${id}:${$("loP").value}`)))].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}
-  if(!u||h!==u.h){$("loMsg").textContent=tr("Benutzername oder Passwort stimmt nicht.");$("loP").value="";$("loP").focus();return}
+  const id=$("loU").value.trim().toLowerCase(),u=USERS.find(x=>x.id===id),h=await hashPw(id,$("loP").value);
+  // Geänderte Passwörter abwarten, aber den Login nicht ewig aufhalten
+  await Promise.race([loadLogins(),new Promise(f=>setTimeout(f,6000))]);
+  if(!u||!h||h!==pwOf(u)){$("loMsg").textContent=tr("Benutzername oder Passwort stimmt nicht.");$("loP").value="";$("loP").focus();return}
   if(ME)return;
   document.activeElement?.blur();$("loP").value="";scrollTo(0,0);login(u,hot&&(hot.user===undefined||hot.user===u.id)?hot:null);hot=null;
 };
 function start(d){
   const l=remember("lang"),id=d&&d.user!==undefined?d.user:remember("user"),u=USERS.find(x=>x.id===id);
   setLang(Object.hasOwn(LANGS,l||"")?l:"de");hot=d;
+  loadLogins();
   if(u)login(u,d);else playFilm();
 }
 // Jeder Benutzer hat eigene Speicherorte. Nach dem Abmelden kommen keine alten Daten mehr an.
-let base=null;const subs=[];
+let basePromise=null;const subs=[];
+const getBase=()=>basePromise||=(async()=>{
+  if(WEB){const b=localDb();setupWeb();return b}
+  try{const b=await window.claude?.use?.("db");if(b)return b}catch(e){}
+  basePromise=loginsReady=null;return null;
+})();
 function scoped(b,me){
   const p=me.main?"":`users/${me.id}/`,g=f=>f&&(x=>{if(ME===me)f(x)}),sub=(r,f,e)=>{const u=r.onSnapshot(g(f),g(e)),off=()=>{if(typeof u==="function")u()};subs.push(off);return off};
   return{doc:k=>{const r=b.doc(p+k);return{set:v=>r.set(v),delete:()=>r.delete(),onSnapshot:(f,e)=>sub(r,f,e)}},collection:c=>({onSnapshot:(f,e)=>sub(b.collection(p+c),f,e)})};
 }
 async function connect(){
   const me=ME,timer=setTimeout(()=>{if(ME!==me)return;if(!sessions.length)$("hist").innerHTML=`<li class="empty">${tr("Verlauf lädt gerade nicht. Später nochmal öffnen.")}</li>`;if(!planReady){loadFailed=true;renderHome()}},10000);
-  if(!base){
-    if(WEB){base=localDb();setupWeb()}
-    else try{base=await window.claude?.use?.("db")}catch(e){base=null}
-  }
+  const base=await getBase();
   if(ME!==me){clearTimeout(timer);return}
   db=base&&scoped(base,me);
   if(!db){clearTimeout(timer);loadFailed=true;renderHome();$("hist").innerHTML=`<li class="empty">${tr("Speichern ist in dieser Ansicht nicht verfügbar. Öffne den Tracker angemeldet in Claude.")}</li>`;return}
