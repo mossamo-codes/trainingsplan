@@ -9,6 +9,9 @@
 <script>
 // WEB: eigene Web-App außerhalb von Claude. Schrift, Symbole und Trainings bleiben dann auf eigenem Server bzw. auf dem Gerät.
 const WEB=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+// SRV: Die Online-App hat echte Konten und speichert auf dem Server (Supabase, Frankfurt). Der Schlüssel ist öffentlich gedacht, geschützt wird durch die Zugriffsregeln der Datenbank.
+// Auf localhost bleibt alles im Browser, zum Ausprobieren ohne Server.
+const SRV=/(^|\.)github\.io$/.test(location.hostname)?{url:"https://clzjfhsvwfdtirgrtmqm.supabase.co",key:"sb_publishable_612oxUDFz4nHRPl4bfGTSg_cpE0gev_"}:null;
 {
   const add=(rel,href)=>{const l=document.createElement("link");l.rel=rel;l.href=href;document.head.append(l)};
   if(WEB){
@@ -225,9 +228,9 @@ header::before{content:"";position:absolute;inset:0;pointer-events:none;--pc:rgb
 #uList form{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}#uList form label{flex-basis:100%;margin:0}#uList input{flex:1 1 100%}#uList form button{flex:1;margin:0;min-height:44px;font-size:14px}
 #uList .go{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}#users[hidden]{display:none}
 #uList li>span:first-child{flex-basis:100%}#uList li>button{flex:1;min-height:44px}#uList li{padding:10px 0}
-#uList .sw2[aria-checked=true]{background:linear-gradient(#f8dc86,#e6b53c);border-color:#c98f17;color:#2b1c02}
-#uList .sw2::after{content:"";display:inline-block;width:34px;height:20px;border-radius:10px;margin-left:8px;vertical-align:-5px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.5px),light-dark(#9aa8b4,#55616c)}
-#uList .sw2[aria-checked=true]::after{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 7.5px),#8a5e08}
+#uList .sw2[aria-checked=true],#accts .sw2[aria-checked=true]{background:linear-gradient(#f8dc86,#e6b53c);border-color:#c98f17;color:#2b1c02}
+.sw2::after{content:"";display:inline-block;width:34px;height:20px;border-radius:10px;margin-left:8px;vertical-align:-5px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.5px),light-dark(#9aa8b4,#55616c)}
+.sw2[aria-checked=true]::after{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 7.5px),#8a5e08}
 /* Login vor der App (Film: siehe FILM im Skript): solange niemand angemeldet ist, bleibt alles andere ausgeblendet */
 #login{display:none;min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;padding:min(180px,24vh) 16px max(20px,26vh - 110px,env(safe-area-inset-bottom));align-content:end;justify-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 72%,var(--deep)));--i1:color-mix(in srgb,var(--acc) 72%,#fff);--i2:color-mix(in srgb,var(--acc) 70%,var(--deep));--i3:var(--deep);--i4:#fff}
 body.out #login{display:grid}
@@ -240,7 +243,14 @@ body.out>:is(header,main,nav,.bar){display:none!important}
 .lbox input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:0 14px}
 .lbox input:focus{outline:2px solid var(--accLine);outline-offset:1px}
 .lbox .save{margin-top:18px}
-#acct p{margin:0 0 10px}#acct .edbtn{margin:0}
+#acct p{margin:0 0 10px}#acct .edbtn{margin:0}#acct .edbtn:not([hidden])~.edbtn,#acct form .edbtn{margin-top:10px}#acct form p.hint{margin:6px 0 0}
+#accts[hidden],#acct form[hidden]{display:none}#accts ul{list-style:none;margin:0 0 4px;padding:0}#accts li{border-top:1px solid var(--line);padding:12px 0}
+#accts li>b{display:block;font-size:16px;overflow-wrap:anywhere}#accts li>small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+#accts .two2{display:flex;gap:8px;margin-top:8px}#accts .two2 button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0 8px}
+#accts button:focus-visible{outline:2px solid var(--accLine);outline-offset:1px}#accts .bad{color:var(--bad)}#accts .edbtn{margin:10px 0 0}#accts form{padding-top:4px}
+#accts .pwr{display:flex;gap:8px;align-items:stretch;margin-top:4px}#accts .pwr input{margin:0;flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace}#accts .pwr button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;padding:0 12px;cursor:pointer}
+@media(max-width:359px){#accts .pwr{flex-wrap:wrap}#accts .pwr input{flex-basis:100%}#accts .pwr button{flex:1;min-height:44px}}
+#accts .fresh{border:2px solid var(--accLine);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--bg)}#accts .fresh p{overflow-wrap:anywhere}#accts .fresh code{font-family:ui-monospace,Menlo,monospace;font-weight:700;user-select:all}
 /* Premium in Gold, unabhängig von der gewählten Farbe. Glanz läuft selten über Kopf und Knöpfe, Funkeln im Kopf */
 :root{--gold:linear-gradient(115deg,#c98f17,#f3cf62 28%,#fff1b8 46%,#eec04a 62%,#c88c14)}
 body[data-view=prem]{--acc:#efc34f;--accLine:light-dark(#a87409,#f0c95c);--accInk:#2b1c02;--deep:#2b1c02;--card:light-dark(#fbf3dc,#29241a);--line:light-dark(#e2d2a4,#4d432c)}
@@ -387,14 +397,17 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <div class="msg" id="pMsg" role="status"></div>
 <section id="backup" hidden>
 <h3>Backup</h3>
-<p>Dein Training liegt nur auf diesem Gerät. Mit einem Backup kannst du es sichern oder auf ein neues Handy mitnehmen.</p>
+<p id="bkInfo">Dein Training liegt nur auf diesem Gerät. Mit einem Backup kannst du es sichern oder auf ein neues Handy mitnehmen.</p>
 <button class="edbtn" id="bkSave">Backup speichern</button>
 <button class="edbtn" id="bkLoad">Backup laden</button>
 <input type="file" id="bkFile" accept=".json,application/json" hidden>
 <div class="msg" id="bkMsg" role="status"></div>
 </section>
 <section id="users" class="ex ed" hidden><h2>Benutzer</h2><ul class="plist" id="uList"></ul><p class="hint" id="uNote"></p><div class="msg" id="uMsg" role="status"></div></section>
-<section id="acct" class="ex"><p id="acctT"></p><button class="edbtn" id="logout">Abmelden</button></section>
+<section id="accts" class="ex ed" hidden></section>
+<section id="acct" class="ex ed"><p id="acctT"></p><button class="edbtn" id="myPw" hidden>Passwort ändern</button>
+<form id="myForm" hidden><label for="mpOld">Aktuelles Passwort</label><input id="mpOld" type="password" autocomplete="current-password" maxlength="72"><label for="mpNew">Neues Passwort</label><input id="mpNew" type="password" autocomplete="new-password" maxlength="72"><p class="hint">Mindestens 8 Zeichen, ohne Leerzeichen.</p><button class="save">Passwort ändern</button><button type="button" class="edbtn" id="mpNo">Abbrechen</button></form>
+<div class="msg" id="mpMsg" role="status"></div><button class="edbtn" id="logout">Abmelden</button></section>
 <p class="note" id="note">Gespeichert wird in deinem Claude-Konto, sichtbar nur für dich.</p>
 <p class="note ver" id="ver"></p>
 <details class="log" id="log"><summary>Änderungsprotokoll</summary><div id="logList"></div></details>
@@ -405,7 +418,8 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 {
 // Ausgangsplan. Ein selbst angepasster Plan liegt in der Datenbank unter settings/plan.
 // k ist der Schlüssel zum Verlauf einer Übung und darf sich nie ändern.
-/* Benutzer für die Testphase. Das ist KEIN echter Schutz: Die Prüfung läuft im Browser und lässt sich umgehen.
+/* Benutzer für die Version in Claude und zum Ausprobieren auf localhost. Online gelten echte Konten auf dem Server (siehe srv).
+   Das hier ist KEIN echter Schutz: Die Prüfung läuft im Browser und lässt sich umgehen.
    main ist der Admin: verwaltet die Passwörter (settings/logins) und nutzt die bisherigen Speicherorte, alle anderen liegen unter users/<id>/. id nie ändern, daran hängen die Daten. premium schaltet den Premium-Bereich frei.
    h = SHA-256 von "trainingsplan:<id>:<Passwort ohne Leerzeichen>" */
 const USERS=[
@@ -419,6 +433,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.2.0",d:"2026-12-23",x:[["Echte Konten auf einem Server: Dein Training ist auf jedem Gerät da, auf dem du dich anmeldest","Real accounts on a server: your workouts are there on every device you log in on","Conturi reale pe un server: antrenamentele tale sunt disponibile pe orice dispozitiv pe care te conectezi"],["Eigenes Passwort im Profil ändern","Change your own password in the profile","Îți poți schimba parola în profil"],["Admin-Bereich: Benutzer anlegen, Passwörter erzeugen, Premium und E-Mail-Adressen verwalten, gilt sofort überall","Admin area: create users, generate passwords, manage Premium and email addresses, applies everywhere right away","Zona de admin: creezi utilizatori, generezi parole, gestionezi Premium și adresele de e-mail, valabil imediat peste tot"]]},
 {v:"0.1.2",d:"2026-12-23",x:[["Der Admin schaltet Premium für jeden Benutzer ein oder aus","The admin turns Premium on or off for each user","Adminul activează sau dezactivează Premium pentru fiecare utilizator"],["Schloss am Stern nur noch ohne Premium","Lock on the star only without Premium","Lacătul de pe stea apare doar fără Premium"]]},
 {v:"0.1.1",d:"2026-12-23",x:[["Ein weiterer Benutzer für den Login","One more user for the login","Încă un utilizator pentru conectare"],["Benutzerliste für den Admin im Profil, Passwörter lassen sich ändern","User list for the admin in the profile, passwords can be changed","Listă de utilizatori pentru admin în profil, parolele pot fi schimbate"]]},
 {v:"0.1.0",d:"2026-12-23",x:[["Start des Alpha-Tests: Die App gibt es jetzt auch als Web-App fürs Handy","Start of the alpha test: the app is now also available as a web app for your phone","Începe testul alfa: aplicația este disponibilă acum și ca aplicație web pentru telefon"]]},
@@ -467,7 +482,49 @@ B:[
 ]};
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
-const EN={"Immer mit Premium":"Always has Premium",
+const EN={"Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.":"Saved in your account on a server in Frankfurt. Other users cannot see your workouts.",
+"Dein Training liegt sicher in deinem Konto und ist auf jedem Gerät da, auf dem du dich anmeldest. Ein Backup ist eine zusätzliche Kopie für dich.":"Your workouts are safe in your account and available on every device you log in on. A backup is an extra copy for you.",
+"Leg die Seite auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“). Dann startet sie wie eine normale App.":"Add this page to your home screen (Share, then “Add to Home Screen”). Then it opens like a normal app.",
+"Bitte melde dich neu an.":"Please log in again.",
+"Zu viele Versuche. Bitte warte ein paar Minuten.":"Too many attempts. Please wait a few minutes.",
+"Keine Verbindung zum Server. Bitte nochmal versuchen.":"No connection to the server. Please try again.",
+"Aktuelles Passwort":"Current password",
+"Neues Passwort":"New password",
+"Mindestens 8 Zeichen, ohne Leerzeichen.":"At least 8 characters, no spaces.",
+"Das neue Passwort braucht mindestens 8 Zeichen.":"The new password needs at least 8 characters.",
+"Dein Passwort ist geändert. Andere Geräte sind abgemeldet.":"Your password has been changed. Other devices are logged out.",
+"Das aktuelle Passwort stimmt nicht.":"The current password is wrong.",
+"Das ist schon dein Passwort.":"That is already your password.",
+"Dieses Passwort ist zu einfach.":"This password is too simple.",
+"Der Benutzername braucht 2 bis 30 Zeichen: a bis z, Zahlen, Punkt oder Strich.":"The username needs 2 to 30 characters: a to z, numbers, dot or dash.",
+"Diesen Benutzernamen gibt es schon.":"This username already exists.",
+"Diese E-Mail-Adresse stimmt nicht.":"This email address is not valid.",
+"Das Passwort braucht mindestens 8 Zeichen.":"The password needs at least 8 characters.",
+"Diesen Benutzer gibt es nicht mehr.":"This user no longer exists.",
+"bleibt unverändert":"stays unchanged",
+"Generieren":"Generate",
+"E-Mail-Adresse (freiwillig)":"Email address (optional)",
+"Dein Zugang zum Trainingsplan":"Your access to the training plan",
+"{0} ist angelegt.":"{0} has been created.",
+"Das Passwort siehst du nur jetzt. Gib es am besten gleich weiter.":"You only see the password now. Best pass it on right away.",
+"Teilen":"Share",
+"Fertig":"Done",
+"Mit Premium":"With Premium",
+"Benutzer anlegen":"Create user",
+"Die Liste lädt gerade nicht. Später nochmal öffnen.":"The list is not loading right now. Open it again later.",
+"Lade Benutzer …":"Loading users …",
+"Zuletzt angemeldet: {0}":"Last login: {0}",
+"Noch nie angemeldet":"Never logged in",
+"Speichern":"Save",
+"Benutzer löschen":"Delete user",
+"{0} bearbeiten":"Edit {0}",
+"Bearbeiten":"Edit",
+"+ Neuer Benutzer":"+ New user",
+"Kopiert.":"Copied.",
+"Kopieren geht hier nicht. Tippe lange auf das Passwort.":"Copying does not work here. Press and hold the password.",
+"Löscht auch alle Trainings. Nochmal tippen":"Also deletes all workouts. Tap again",
+"{0} ist gelöscht.":"{0} has been deleted.",
+"Immer mit Premium":"Always has Premium",
 "Premium für {0}":"Premium for {0}",
 "{0} hat jetzt Premium.":"{0} now has Premium.",
 "{0} hat jetzt kein Premium mehr.":"{0} no longer has Premium.",
@@ -868,7 +925,49 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "21, 15 und 9 Wiederholungen auf Zeit":"21, 15 and 9 reps for time",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
-const RO={"Immer mit Premium":"Are mereu Premium",
+const RO={"Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.":"Se salvează în contul tău, pe un server din Frankfurt. Alți utilizatori nu îți văd antrenamentele.",
+"Dein Training liegt sicher in deinem Konto und ist auf jedem Gerät da, auf dem du dich anmeldest. Ein Backup ist eine zusätzliche Kopie für dich.":"Antrenamentele tale sunt în siguranță în contul tău și apar pe orice dispozitiv pe care te conectezi. Un backup este o copie suplimentară pentru tine.",
+"Leg die Seite auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“). Dann startet sie wie eine normale App.":"Adaugă pagina pe ecranul principal (Partajare, apoi „Adaugă la ecranul principal”). Apoi pornește ca o aplicație obișnuită.",
+"Bitte melde dich neu an.":"Te rugăm să te conectezi din nou.",
+"Zu viele Versuche. Bitte warte ein paar Minuten.":"Prea multe încercări. Așteaptă câteva minute.",
+"Keine Verbindung zum Server. Bitte nochmal versuchen.":"Nu există conexiune la server. Încearcă din nou.",
+"Aktuelles Passwort":"Parola actuală",
+"Neues Passwort":"Parola nouă",
+"Mindestens 8 Zeichen, ohne Leerzeichen.":"Cel puțin 8 caractere, fără spații.",
+"Das neue Passwort braucht mindestens 8 Zeichen.":"Parola nouă trebuie să aibă cel puțin 8 caractere.",
+"Dein Passwort ist geändert. Andere Geräte sind abgemeldet.":"Parola ta a fost schimbată. Celelalte dispozitive sunt deconectate.",
+"Das aktuelle Passwort stimmt nicht.":"Parola actuală nu este corectă.",
+"Das ist schon dein Passwort.":"Aceasta este deja parola ta.",
+"Dieses Passwort ist zu einfach.":"Această parolă este prea simplă.",
+"Der Benutzername braucht 2 bis 30 Zeichen: a bis z, Zahlen, Punkt oder Strich.":"Numele de utilizator trebuie să aibă 2-30 de caractere: a-z, cifre, punct sau liniuță.",
+"Diesen Benutzernamen gibt es schon.":"Acest nume de utilizator există deja.",
+"Diese E-Mail-Adresse stimmt nicht.":"Această adresă de e-mail nu este validă.",
+"Das Passwort braucht mindestens 8 Zeichen.":"Parola trebuie să aibă cel puțin 8 caractere.",
+"Diesen Benutzer gibt es nicht mehr.":"Acest utilizator nu mai există.",
+"bleibt unverändert":"rămâne neschimbată",
+"Generieren":"Generează",
+"E-Mail-Adresse (freiwillig)":"Adresă de e-mail (opțional)",
+"Dein Zugang zum Trainingsplan":"Accesul tău la planul de antrenament",
+"{0} ist angelegt.":"{0} a fost creat.",
+"Das Passwort siehst du nur jetzt. Gib es am besten gleich weiter.":"Vezi parola doar acum. Cel mai bine o trimiți imediat.",
+"Teilen":"Trimite",
+"Fertig":"Gata",
+"Mit Premium":"Cu Premium",
+"Benutzer anlegen":"Creează utilizatorul",
+"Die Liste lädt gerade nicht. Später nochmal öffnen.":"Lista nu se încarcă momentan. Deschide din nou mai târziu.",
+"Lade Benutzer …":"Se încarcă utilizatorii …",
+"Zuletzt angemeldet: {0}":"Ultima conectare: {0}",
+"Noch nie angemeldet":"Nu s-a conectat niciodată",
+"Speichern":"Salvează",
+"Benutzer löschen":"Șterge utilizatorul",
+"{0} bearbeiten":"Editează {0}",
+"Bearbeiten":"Editează",
+"+ Neuer Benutzer":"+ Utilizator nou",
+"Kopiert.":"Copiat.",
+"Kopieren geht hier nicht. Tippe lange auf das Passwort.":"Copierea nu funcționează aici. Ține apăsat pe parolă.",
+"Löscht auch alle Trainings. Nochmal tippen":"Șterge și toate antrenamentele. Atinge din nou",
+"{0} ist gelöscht.":"{0} a fost șters.",
+"Immer mit Premium":"Are mereu Premium",
 "Premium für {0}":"Premium pentru {0}",
 "{0} hat jetzt Premium.":"{0} are acum Premium.",
 "{0} hat jetzt kein Premium mehr.":"{0} nu mai are Premium.",
@@ -1845,7 +1944,7 @@ $("picDel").onclick=async()=>{
   catch(e){$("picMsg").textContent=tr("Entfernen fehlgeschlagen. Bitte nochmal versuchen.")}
 };
 function renderProf(){
-  renderUsers();
+  renderUsers();renderAccts();if(SRV&&ME.main)loadAccts();$("myPw").hidden=!SRV||!$("myForm").hidden;
   $("acctT").textContent=tr("Angemeldet als {0}",ME.label);$("logout").textContent=tr("Abmelden");delete $("logout").dataset.on;
   $("ver").textContent=`Version ${LOG[0].v} · ${fmtD(LOG[0].d)}`;
   $("log").hidden=!SHOW_LOG;
@@ -2054,7 +2153,7 @@ function localDb(){
   };
 }
 function setupWeb(){
-  $("note").textContent=tr("Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.");
+  if(!SRV)$("note").textContent=tr("Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.");
   $("backup").hidden=false;
   navigator.storage?.persist?.().catch(()=>{});
   setupBackup();
@@ -2070,7 +2169,7 @@ function setupHello(){
     if(!helloDays.length){$("hMsg").textContent=tr("Bitte mindestens einen Trainingstag wählen.");return}
     const n=$("hName").value.trim();
     try{await db.doc("settings/plan").set({name:n||ME.name,color:hc,pat:PAT,days:helloDays,plans:PLANS,lib:LIB,lang:LANG,ts:Date.now()});scrollTo(0,0)}
-    catch(e){$("hMsg").textContent=tr("Speichern geht hier nicht. Ist der private Modus an?")}
+    catch(e){$("hMsg").textContent=tr(SRV?"Speichern fehlgeschlagen. Bitte nochmal versuchen.":"Speichern geht hier nicht. Ist der private Modus an?")}
   };
 }
 function setupBackup(){
@@ -2108,6 +2207,11 @@ const okSession=s=>s&&/^[a-z0-9]+$/i.test(s.id)&&Object.hasOwn(KINDS,s.plan)&&/^
 
 // Feste Texte aus dem HTML merken, damit sie sich in beide Richtungen umschalten lassen
 const FIX=[];
+if(SRV){
+  $("note").textContent="Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.";
+  $("bkInfo").textContent="Dein Training liegt sicher in deinem Konto und ist auf jedem Gerät da, auf dem du dich anmeldest. Ein Backup ist eine zusätzliche Kopie für dich.";
+  $("hTip").lastChild.data=" Leg die Seite auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“). Dann startet sie wie eine normale App.";
+}
 {
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(Object.hasOwn(EN,k)&&!n.parentElement.closest("script,h1"))FIX.push([n,k,n.data])}
@@ -2118,7 +2222,7 @@ function setLang(l){
   if(!ME){for(const [n,k,x] of FIX)if(n.nodeType===3)n.data=x.replace(k,()=>tr(k));else n.setAttribute(x,tr(k));return}
   document.querySelector("h1").innerHTML=LANGS[l].title;
   for(const [n,k,x] of FIX)if(n.nodeType===3)n.data=x.replace(k,()=>tr(k));else n.setAttribute(x,tr(k));
-  if(WEB)$("note").textContent=tr("Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.");
+  if(WEB&&!SRV)$("note").textContent=tr("Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.");
   $("who").textContent=tr(NAME);
   disarm();showDay();showPhoto();render();renderHist();renderHome();
   if(isNew())$("hDays").innerHTML=dayBtns(helloDays);
@@ -2362,7 +2466,7 @@ function clearUser(){
   stopTimer();clearTimeout(hideT);
   const each=f=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,f()]));
   notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));
-  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";autoReady=goalReady=planReady=loadFailed=false;
+  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";acc={list:null,open:"",fresh:null,at:0};$("accts").innerHTML="";closePw();autoReady=goalReady=planReady=loadFailed=false;
   PLANS=START;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
   COLOR=COLORS[0][0];PAT="";DAYS=[];setDays=[];helloDays=[];pick=restNote="";restLen=1;plan="A";view="home";
   $("hello").hidden=true;$("edit").disabled=true;$("kg").value="";$("hist").innerHTML="";paint(COLOR,PAT);
@@ -2378,6 +2482,7 @@ function login(u,d){
   connect();
 }
 function logout(){
+  srv?.out();
   subs.splice(0).forEach(f=>f());ME=null;PREMIUM=false;clearUser();remember("user",null);
   document.body.classList.add("out");document.body.dataset.view="home";$("loU").value=$("loP").value=$("loMsg").textContent="";snap();scrollTo(0,0);playFilm();
 }
@@ -2386,7 +2491,220 @@ $("logout").onclick=()=>{
   if(open&&!b.dataset.on){b.dataset.on="1";b.textContent=tr("Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen");return}
   logout();
 };
-/* Passwörter (pw) und Premium (prem): Ausgangswerte in USERS, Änderungen des Admins unter settings/logins. Online gilt das nur auf dem jeweiligen Gerät. */
+/* Server für die Online-App. Angemeldet wird mit dem Benutzernamen, daraus wird die interne Adresse für Supabase.
+   Jede Zeile in docs gehört genau einem Konto, die Datenbank gibt nur die eigenen heraus. */
+const srv=SRV&&(()=>{
+  const read=()=>{try{return JSON.parse(remember("session"))||null}catch(e){return null}};
+  const keep=x=>{ses=x;remember("session",x&&JSON.stringify(x))};
+  let ses=read(),live=null;
+  const err=(status,code)=>Object.assign(new Error(code||"HTTP "+status),{status,code});
+  const wire=async(path,{method="GET",body,token,headers}={})=>{
+    const r=await fetch(SRV.url+path,{method,cache:"no-store",signal:AbortSignal.timeout?.(20000),headers:{apikey:SRV.key,...token&&{Authorization:"Bearer "+token},...body&&{"Content-Type":"application/json"},...headers},body:body&&JSON.stringify(body)});
+    let d=null;try{d=JSON.parse(await r.text())}catch(e){}
+    if(!r.ok)throw err(r.status,d?.error_code||d?.error||d?.code);
+    return d;
+  };
+  const grant=(type,body)=>wire("/auth/v1/token?grant_type="+type,{method:"POST",body});
+  const pack=(d,p)=>({access:d.access_token,refresh:d.refresh_token,exp:Date.now()+d.expires_in*1000,p});
+  const mail=u=>u.trim().toLowerCase()+"@trainingsplan.invalid";
+  const lock=f=>navigator.locks?navigator.locks.request("trainingsplan-session",f):f();
+  // Gültigen Zugang holen. Mehrere Fenster teilen sich eine Anmeldung, darum immer nur eins erneuern lassen.
+  const access=old=>{
+    ses=read()||ses;if(!ses)return Promise.reject(err(401));
+    if(ses.access!==old&&ses.exp-60000>Date.now())return ses.access;
+    return lock(async()=>{
+      const s=read()||ses;if(!s)throw err(401);
+      if(s.access!==old&&s.exp-60000>Date.now()){ses=s;return s.access}
+      try{keep(pack(await grant("refresh_token",{refresh_token:s.refresh}),s.p));return ses.access}
+      catch(e){if(e.status>=400&&e.status<500&&e.status!==429)gone();throw e}
+    });
+  };
+  const api=async(path,o)=>{
+    const t=await access();
+    try{return await wire(path,{...o,token:t})}catch(e){if(e.status!==401)throw e}
+    return wire(path,{...o,token:await access(t)});
+  };
+  // Konto gelöscht, Passwort vom Admin geändert oder Anmeldung abgelaufen
+  const gone=()=>{keep(null);if(ME){logout();$("loMsg").textContent=tr("Bitte melde dich neu an.")}};
+  const profile=async token=>(await(token?wire(PROFILE,{token}):api(PROFILE)))?.[0];
+  const PROFILE="/rest/v1/profiles?select=id,username,label,premium,admin";
+  const user=()=>{const p=ses?.p;return p?{id:p.username,uid:p.id,label:p.label,name:p.label,main:p.admin,premium:p.premium}:null};
+  const LOCAL=/^(settings\/(plan|photo|wow|goal|auto)|(sessions|weights|rests)\/[A-Za-z0-9-]{1,40})$/;
+  const write=(path,data)=>api("/rest/v1/docs?on_conflict=user_id,path",{method:"POST",body:{path,data},headers:{Prefer:"resolution=merge-duplicates,return=minimal"}});
+  return{
+    user,api,
+    async login(name,pw){
+      const d=await grant("password",{email:mail(name),password:pw}),p=await profile(d.access_token);
+      if(!p)throw err(400,"invalid_credentials");
+      keep(pack(d,p));return user();
+    },
+    out(){
+      live=null;const s=read()||ses;keep(null);
+      if(s)wire("/auth/v1/logout?scope=local",{method:"POST",token:s.access}).catch(()=>{});
+    },
+    // Erst mit dem alten Passwort neu anmelden, damit ein offen liegendes Handy nicht reicht
+    async password(old,neu){
+      const d=await grant("password",{email:mail(ME.id),password:old});
+      await wire("/auth/v1/user",{method:"PUT",body:{password:neu},token:d.access_token});
+      const before=ses;keep(pack(d,before.p));wire("/auth/v1/logout?scope=others",{method:"POST",token:d.access_token}).catch(()=>{});
+    },
+    admin:(action,x)=>api("/functions/v1/admin",{method:"POST",body:{action,...x}}),
+    refresh:()=>live?.refresh(),
+    // Gleiche Schnittstelle wie die Claude-Datenbank: alles einmal laden, danach aus dem Speicher
+    store(me){
+      let cache=new Map(),ready=false,edits=0,busy=null,at=0;const subs=new Set();
+      const self={},fire=()=>[...subs].forEach(s=>{if(subs.has(s))s.f()});
+      const pull=async()=>{
+        for(;;){
+          const n=edits,m=new Map();
+          for(let i=0;;i+=1000){const r=await api(`/rest/v1/docs?select=path,data&order=path&limit=1000&offset=${i}`);for(const x of r)m.set(x.path,x.data);if(r.length<1000)break}
+          if(n===edits)return m;
+        }
+      };
+      // Was vor der Umstellung auf diesem Gerät gespeichert wurde, einmal ins Konto übernehmen. Der Server geht vor.
+      const move=async m=>{
+        const pre="trainingsplan:"+(me.main?"":`users/${me.id}/`);let keys=[];
+        try{keys=Object.keys(localStorage).filter(k=>k.startsWith(pre)&&LOCAL.test(k.slice(pre.length))&&!m.has(k.slice(pre.length)))}catch(e){}
+        for(const k of keys)try{const d=JSON.parse(localStorage.getItem(k)),p=k.slice(pre.length);await write(p,d);m.set(p,d);localStorage.removeItem(k)}catch(e){}
+      };
+      const load=()=>busy||=(async()=>{
+        try{
+          const [m,p]=await Promise.all([pull(),profile()]);if(ME!==me||live!==self)return;
+          if(!p){gone();return}
+          if(!ready)await move(m);if(ME!==me)return;
+          keep({...read()||ses,p});at=Date.now();
+          const same=ready&&JSON.stringify([...m])===JSON.stringify([...cache].sort((a,b)=>a[0]<b[0]?-1:1));
+          cache=m;ready=true;if(!same)fire();
+          if(me.premium!==p.premium){me.premium=p.premium;applyPremium()}
+        }catch(e){if(!ready)[...subs].forEach(s=>s.e?.(e))}
+        finally{busy=null}
+      })();
+      self.refresh=()=>{if(!ready||Date.now()-at>15000)load()};live=self;load();
+      const on=(f,e)=>{const s={f,e};subs.add(s);if(ready)f();return()=>subs.delete(s)};
+      const put=async(k,job,done)=>{edits++;await job();edits++;done();fire()};
+      return{
+        doc:k=>({
+          set:d=>put(k,()=>write(k,d),()=>cache.set(k,JSON.parse(JSON.stringify(d)))),
+          delete:()=>put(k,()=>api("/rest/v1/docs?path=eq."+encodeURIComponent(k),{method:"DELETE"}),()=>cache.delete(k)),
+          onSnapshot:(f,e)=>on(()=>{const d=cache.get(k);f({exists:!!d,data:()=>d,metadata:{fromCache:false}})},e)
+        }),
+        collection:c=>({onSnapshot:(f,e)=>on(()=>f({docs:[...cache].filter(([k])=>k.startsWith(c+"/")).map(([,d])=>({data:()=>d}))}),e)})
+      };
+    }
+  };
+})();
+if(SRV){
+  // Beim Zurückkommen in die App den neuesten Stand holen, z. B. nach einem Training am anderen Gerät
+  const again=()=>{if(ME&&!document.hidden)srv.refresh()};
+  addEventListener("visibilitychange",again);addEventListener("online",again);
+}
+async function srvLogin(){
+  const u=$("loU").value,p=cleanPw($("loP").value),say=t=>$("loMsg").textContent=t;
+  if($("loGo").disabled)return;
+  if(!u.trim()||!p)return say(tr("Benutzername oder Passwort stimmt nicht."));
+  $("loGo").disabled=true;say("");
+  try{const me=await srv.login(u,p);if(!ME){document.activeElement?.blur();$("loP").value="";scrollTo(0,0);login(me,null)}}
+  catch(e){
+    say(tr(e.status===429?"Zu viele Versuche. Bitte warte ein paar Minuten.":e.status>=400&&e.status<500?"Benutzername oder Passwort stimmt nicht.":"Keine Verbindung zum Server. Bitte nochmal versuchen."));
+    if(e.status===400){$("loP").value="";$("loP").focus()}
+  }
+  $("loGo").disabled=false;
+}
+/* Eigenes Passwort */
+function closePw(){$("myForm").hidden=true;$("myPw").hidden=!SRV;$("mpOld").value=$("mpNew").value=$("mpMsg").textContent=""}
+$("myPw").onclick=()=>{closePw();$("myForm").hidden=false;$("myPw").hidden=true;$("mpOld").focus()};
+$("mpNo").onclick=()=>{closePw();$("myPw").focus()};
+$("myForm").onsubmit=async ev=>{
+  ev.preventDefault();
+  const me=ME,neu=cleanPw($("mpNew").value),say=t=>$("mpMsg").textContent=t,b=ev.target.querySelector(".save");
+  if(!okPw(neu))return say(tr("Das neue Passwort braucht mindestens 8 Zeichen."));
+  b.disabled=true;
+  try{await srv.password(cleanPw($("mpOld").value),neu);if(ME===me){closePw();say(tr("Dein Passwort ist geändert. Andere Geräte sind abgemeldet."))}}
+  catch(e){say(tr(e.code==="invalid_credentials"?"Das aktuelle Passwort stimmt nicht.":e.code==="same_password"?"Das ist schon dein Passwort.":e.code==="weak_password"?"Dieses Passwort ist zu einfach.":ERR(e)))}
+  b.disabled=false;
+};
+const okPw=v=>v.length>=8&&new TextEncoder().encode(v).length<=72;
+const ERR=e=>({username:"Der Benutzername braucht 2 bis 30 Zeichen: a bis z, Zahlen, Punkt oder Strich.",taken:"Diesen Benutzernamen gibt es schon.",email:"Diese E-Mail-Adresse stimmt nicht.",password:"Das Passwort braucht mindestens 8 Zeichen.",weak:"Dieses Passwort ist zu einfach.",user:"Diesen Benutzer gibt es nicht mehr."})[e.code]||(e.status===429?"Zu viele Versuche. Bitte warte ein paar Minuten.":"Speichern fehlgeschlagen. Bitte nochmal versuchen.");
+/* Admin-Bereich. Die Rechte prüft der Server, hier ist nur die Oberfläche. */
+let acc={list:null,open:"",fresh:null,at:0};
+// Gut lesbar, ohne verwechselbare Zeichen wie 0 und o: z. B. kfm7-xq3p-9wtd
+const newPw=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789",o=[];while(o.length<12)for(const x of crypto.getRandomValues(new Uint8Array(16)))if(x<248&&o.length<12)o.push(a[x%31]);return o.join("").replace(/(.{4})(?=.)/g,"$1-")};
+const userOf=n=>n.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"").slice(0,30);
+async function loadAccts(force){
+  const a=acc,me=ME;if(!SRV||!me?.main||!force&&a.list&&Date.now()-a.at<15000)return;
+  a.at=Date.now();
+  try{const d=await srv.admin("list");if(acc!==a)return;a.list=d.users;a.bad=false}catch(e){if(acc!==a)return;a.bad=!a.list}
+  if(!acc.open)renderAccts();
+}
+const pwField=v=>`<label for="aPw">${tr("Passwort")}</label><div class="pwr"><input id="aPw" name="password" value="${v}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="72"${v?"":` placeholder="${tr("bleibt unverändert")}"`}><button type="button" data-gen>${tr("Generieren")}</button></div>`;
+const mailField=v=>`<label for="aMail">${tr("E-Mail-Adresse (freiwillig)")}</label><input id="aMail" name="email" type="email" inputmode="email" value="${esc(v||"")}" autocomplete="off" autocapitalize="none" maxlength="200">`;
+const invite=f=>`${tr("Dein Zugang zum Trainingsplan")}\n${location.origin+location.pathname}\n${tr("Benutzername")}: ${f.username}\n${tr("Passwort")}: ${f.password}`;
+function renderAccts(say){
+  const box=$("accts");box.hidden=!SRV||!ME?.main;if(box.hidden)return;
+  const L=acc.list,f=acc.fresh;
+  box.innerHTML=`<h2>${tr("Benutzer")}</h2>`+
+    (f?`<div class="fresh"><p><b>${tr(f.neu?"{0} ist angelegt.":"Neues Passwort für {0} gespeichert.",esc(f.label))}</b></p><p>${tr("Benutzername")}: <code>${esc(f.username)}</code><br>${tr("Passwort")}: <code>${esc(f.password)}</code></p><p class="hint">${tr("Das Passwort siehst du nur jetzt. Gib es am besten gleich weiter.")}</p><div class="two2"><button type="button" data-share>${tr("Teilen")}</button><button type="button" data-done>${tr("Fertig")}</button></div></div>`:"")+
+    (acc.open==="+"?`<form data-new><label for="aLab">${tr("Name")}</label><input id="aLab" name="label" maxlength="40" autocomplete="off"><label for="aUsr">${tr("Benutzername")}</label><input id="aUsr" name="username" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">${mailField("")}${pwField(newPw())}<label class="keep"><input type="checkbox" name="premium"> ${tr("Mit Premium")}</label><button class="save">${tr("Benutzer anlegen")}</button><button type="button" class="edbtn" data-open="">${tr("Abbrechen")}</button></form>`:"")+
+    `<div class="msg" id="aMsg" role="status"></div>`+
+    (!L?`<p class="hint">${tr(acc.bad?"Die Liste lädt gerade nicht. Später nochmal öffnen.":"Lade Benutzer …")}</p>`:`<ul>${L.map(u=>{
+      const self=u.id===ME.uid;
+      return`<li><b>${esc(u.label)}${self?" "+tr("(du)"):""}</b><small>${esc(u.username)}${u.email?" · "+esc(u.email):""}</small><small>${u.last?tr("Zuletzt angemeldet: {0}",fmtD(iso(new Date(u.last)))):tr("Noch nie angemeldet")}</small>`+
+        (acc.open===u.id?`<form data-edit="${u.id}">${mailField(u.email)}${self?"":pwField("")}<button class="save">${tr("Speichern")}</button><button type="button" class="edbtn" data-open="">${tr("Abbrechen")}</button>${u.admin?"":`<button type="button" class="edbtn bad" data-kill="${u.id}">${tr("Benutzer löschen")}</button>`}</form>`:
+        `<div class="two2">${u.admin?"":`<button type="button" class="sw2" role="switch" aria-checked="${u.premium}" data-aprem="${u.id}" aria-label="${tr("Premium für {0}",esc(u.label))}">★ Premium</button>`}<button type="button" data-open="${u.id}" aria-label="${tr("{0} bearbeiten",esc(u.label))}">${tr("Bearbeiten")}</button></div>`)+`</li>`}).join("")}</ul>`)+
+    (acc.open==="+"?"":`<button type="button" class="edbtn" data-open="+">${tr("+ Neuer Benutzer")}</button>`);
+  if(say)$("aMsg").textContent=say;
+}
+const aSay=t=>{const m=$("aMsg");if(m)m.textContent=t};
+$("accts").oninput=ev=>{
+  const f=ev.target.form;if(ev.target.id==="aUsr")ev.target.dataset.own="1";
+  if(ev.target.id==="aLab"&&!f.username.dataset.own)f.username.value=userOf(ev.target.value);
+};
+$("accts").onclick=async ev=>{
+  const b=ev.target.closest("button"),d=b?.dataset,a=acc;if(!d||!ME?.main)return;
+  if(d.open!==undefined){a.open=d.open;if(d.open)a.fresh=null;renderAccts();$("accts").querySelector(d.open==="+"?"#aLab":d.open?"#aMail":`[data-open="+"]`)?.focus();return}
+  if(d.gen!==undefined){$("aPw").value=newPw();return}
+  if(d.done!==undefined){a.fresh=null;renderAccts();return}
+  if(d.share!==undefined){
+    const text=invite(a.fresh);
+    if(navigator.share&&matchMedia("(pointer:coarse)").matches)try{await navigator.share({text});return}catch(e){if(e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(text);aSay(tr("Kopiert."))}catch(e){aSay(tr("Kopieren geht hier nicht. Tippe lange auf das Passwort."))}
+    return;
+  }
+  if(d.aprem){
+    const u=a.list.find(x=>x.id===d.aprem);b.disabled=true;
+    try{await srv.admin("premium",{id:u.id,on:!u.premium});if(acc!==a)return;u.premium=!u.premium;renderAccts(tr(u.premium?"{0} hat jetzt Premium.":"{0} hat jetzt kein Premium mehr.",u.label));$("accts").querySelector(`[data-aprem="${u.id}"]`)?.focus()}
+    catch(e){b.disabled=false;aSay(tr(ERR(e)))}
+    return;
+  }
+  if(d.kill){
+    if(!d.ok){d.ok="1";b.textContent=tr("Löscht auch alle Trainings. Nochmal tippen");return}
+    const u=a.list.find(x=>x.id===d.kill);b.disabled=true;
+    try{await srv.admin("delete",{id:u.id});if(acc!==a)return;a.list=a.list.filter(x=>x!==u);a.open="";renderAccts(tr("{0} ist gelöscht.",u.label))}
+    catch(e){b.disabled=false;aSay(tr(ERR(e)))}
+  }
+};
+$("accts").onsubmit=async ev=>{
+  ev.preventDefault();
+  const f=ev.target,a=acc,b=f.querySelector(".save"),pw=f.password?cleanPw(f.password.value):"",email=f.email.value.trim(),bad=t=>aSay(tr(t));
+  if(!ME?.main)return;
+  const neu=f.dataset.new!==undefined;
+  if((neu||pw)&&!okPw(pw))return bad("Das Passwort braucht mindestens 8 Zeichen.");
+  b.disabled=true;
+  try{
+    if(neu){
+      const username=f.username.value.trim().toLowerCase(),label=f.label.value.trim()||username;
+      await srv.admin("create",{username,label,email,password:pw,premium:f.premium.checked});if(acc!==a)return;
+      a.fresh={neu:1,label,username,password:pw};
+    }else{
+      const u=a.list.find(x=>x.id===f.dataset.edit);
+      if(email!==(u.email||"")){await srv.admin("email",{id:u.id,email});u.email=email}
+      if(pw)await srv.admin("password",{id:u.id,password:pw});if(acc!==a)return;
+      a.fresh=pw?{label:u.label,username:u.username,password:pw}:null;
+    }
+    a.open="";renderAccts(a.fresh?"":tr("Gespeichert."));$("accts").scrollIntoView({block:"start"});loadAccts(1);
+  }catch(e){b.disabled=false;bad(ERR(e))}
+};
+/* Passwörter (pw) und Premium (prem): Ausgangswerte in USERS, Änderungen des Admins unter settings/logins. Gilt nur in Claude, online verwaltet der Server die Konten (siehe srv). */
 let logins={},prems={},loginsReady=null,editUser="";
 const isHash=h=>typeof h==="string"&&/^[0-9a-f]{64}$/.test(h);
 const pwOf=u=>Object.hasOwn(logins,u.id)?logins[u.id]:u.h;
@@ -2396,14 +2714,14 @@ const saveLogins=async(pw,prem)=>{await db.doc("settings/logins").set({pw,prem,t
 async function hashPw(id,v){
   try{return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`trainingsplan:${id}:${cleanPw(v)}`)))].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return""}
 }
-const loadLogins=()=>loginsReady||=getBase().then(b=>b&&new Promise(done=>b.doc("settings/logins").onSnapshot(x=>{
+const loadLogins=()=>SRV?null:loginsReady||=getBase().then(b=>b&&new Promise(done=>b.doc("settings/logins").onSnapshot(x=>{
   const d=x.exists?x.data():{},own=(m,ok)=>Object.fromEntries(Object.entries(m||{}).filter(([k,v])=>USERS.some(u=>u.id===k)&&ok(v)));
   logins=own(d.pw,isHash);prems=own(d.prem,v=>typeof v==="boolean");
   applyPremium();if(ME?.main&&view==="prof"&&!editUser)renderUsers();
   if(!x.metadata?.fromCache)done();
 },done)));
 function renderUsers(){
-  $("users").hidden=!ME?.main;if(!ME?.main)return;
+  $("users").hidden=!!SRV||!ME?.main;if($("users").hidden)return;
   $("uList").innerHTML=USERS.map(u=>`<li><span>${u.label}${u===ME?" "+tr("(du)"):""}${u.main?`<small>${tr("Immer mit Premium")}</small>`:""}</span>${u.main?"":`<button type="button" class="sw2" role="switch" aria-checked="${isPrem(u)}" data-prem="${u.id}" aria-label="${tr("Premium für {0}",u.label)}">★ Premium</button>`}${editUser===u.id?`<form data-pw="${u.id}"><label for="uPw">${tr("Neues Passwort für {0}",u.label)}</label><input id="uPw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"><button class="go">${tr("Passwort ändern")}</button><button type="button" data-u="">${tr("Abbrechen")}</button></form>`:`<button type="button" data-u="${u.id}" aria-label="${tr("Passwort von {0} ändern",u.label)}">${tr("Passwort ändern")}</button>`}</li>`).join("");
   $("uNote").textContent=tr(WEB?"Änderungen gelten nur auf diesem Gerät. Auf anderen Handys bleibt alles wie vorher.":"Änderungen gelten nur hier in Claude, nicht in der Online-App.");
 }
@@ -2432,6 +2750,7 @@ $("uList").onsubmit=async ev=>{
 let hot=null;
 $("login").onsubmit=async ev=>{
   ev.preventDefault();
+  if(SRV)return srvLogin();
   const id=$("loU").value.trim().toLowerCase(),u=USERS.find(x=>x.id===id),h=await hashPw(id,$("loP").value);
   // Geänderte Passwörter abwarten, aber den Login nicht ewig aufhalten
   await Promise.race([loadLogins(),new Promise(f=>setTimeout(f,6000))]);
@@ -2440,20 +2759,20 @@ $("login").onsubmit=async ev=>{
   document.activeElement?.blur();$("loP").value="";scrollTo(0,0);login(u,hot&&(hot.user===undefined||hot.user===u.id)?hot:null);hot=null;
 };
 function start(d){
-  const l=remember("lang"),id=d&&d.user!==undefined?d.user:remember("user"),u=USERS.find(x=>x.id===id);
+  const l=remember("lang"),id=d&&d.user!==undefined?d.user:remember("user"),u=SRV?srv.user():USERS.find(x=>x.id===id);
   setLang(Object.hasOwn(LANGS,l||"")?l:"de");hot=d;
   loadLogins();
   if(u)login(u,d);else playFilm();
 }
 // Jeder Benutzer hat eigene Speicherorte. Nach dem Abmelden kommen keine alten Daten mehr an.
-let basePromise=null;const subs=[];
-const getBase=()=>basePromise||=(async()=>{
+let basePromise=null,srvSetup=0;const subs=[];
+const getBase=()=>SRV?(srvSetup||=(setupWeb(),1),Promise.resolve(srv.store(ME))):basePromise||=(async()=>{
   if(WEB){const b=localDb();setupWeb();return b}
   try{const b=await window.claude?.use?.("db");if(b)return b}catch(e){}
   basePromise=loginsReady=null;return null;
 })();
 function scoped(b,me){
-  const p=me.main?"":`users/${me.id}/`,g=f=>f&&(x=>{if(ME===me)f(x)}),sub=(r,f,e)=>{const u=r.onSnapshot(g(f),g(e)),off=()=>{if(typeof u==="function")u()};subs.push(off);return off};
+  const p=me.main||SRV?"":`users/${me.id}/`,g=f=>f&&(x=>{if(ME===me)f(x)}),sub=(r,f,e)=>{const u=r.onSnapshot(g(f),g(e)),off=()=>{if(typeof u==="function")u()};subs.push(off);return off};
   return{doc:k=>{const r=b.doc(p+k);return{set:v=>r.set(v),delete:()=>r.delete(),onSnapshot:(f,e)=>sub(r,f,e)}},collection:c=>({onSnapshot:(f,e)=>sub(b.collection(p+c),f,e)})};
 }
 const premSubs=[];
