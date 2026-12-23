@@ -481,6 +481,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.6.0",d:"2026-12-23",x:[["Eigenes Video zum Bankdrücken mit Hinweisen zur Ausführung, statt YouTube","Our own bench press video with technique tips, instead of YouTube","Videoclip propriu pentru împins la bancă, cu indicații de execuție, în loc de YouTube"]]},
 {v:"0.5.1",d:"2026-12-23",x:[["Kleine Icons neben jeder Übung zeigen, welche Muskeln sie trainiert","Small icons next to each exercise show which muscles it trains","Pictograme mici lângă fiecare exercițiu arată ce mușchi lucrează"]]},
 {v:"0.5.0",d:"2026-12-23",x:[["Eigenes Video zu den Kniebeugen mit Hinweisen zur Ausführung, statt YouTube","Our own squat video with technique tips, instead of YouTube","Videoclip propriu pentru genuflexiuni, cu indicații de execuție, în loc de YouTube"],["Bis zu 7 Trainingspläne pro Person, neue kommen über „Plan hinzufügen“ dazu","Up to 7 training plans per person, add new ones with “Add plan”","Până la 7 planuri de antrenament de persoană, adaugi altele cu „Adaugă plan”"]]},
 {v:"0.4.0",d:"2026-12-23",x:[["Der Admin stellt deine Trainingspläne zusammen, 1 bis 3 pro Person. Selbst ändern geht online nicht mehr","The admin puts your training plans together, 1 to 3 per person. You can no longer change them yourself online","Adminul îți alcătuiește planurile de antrenament, 1 până la 3 de persoană. Online nu le mai poți modifica singur"],["Schwimmen, Radfahren und Workout of the Week schaltet der Admin für jede Person ein oder aus","The admin turns swimming, cycling and the Workout of the Week on or off for each person","Adminul activează sau dezactivează înotul, ciclismul și Workout of the Week pentru fiecare persoană"],["Eigener Bereich „Benutzer“ unten in der Leiste, nur für den Admin","Separate “Users” area in the bottom bar, only for the admin","Zonă separată „Utilizatori” în bara de jos, doar pentru admin"]]},
@@ -559,6 +560,11 @@ const EN={
 "Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.":"Push your hips back and down. Only go as deep as you can keep your back straight.",
 "Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.":"Your knees point in the same direction as your toes and don’t cave in.",
 "Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus.":"Keep your heels on the floor. Push up through your whole foot and breathe out.",
+"Leg dich so hin, dass deine Augen unter der Stange sind. Beide Füße stehen fest am Boden.":"Lie down with your eyes under the bar. Keep both feet flat on the floor.",
+"Zieh die Schulterblätter nach hinten und unten zusammen. Schultern und Po bleiben auf der Bank.":"Pull your shoulder blades back and down. Your shoulders and glutes stay on the bench.",
+"Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.":"Grip slightly wider than your shoulders, thumbs around the bar. Keep your wrists straight.",
+"Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.":"Breathe in, lower the bar slowly to mid-chest. Elbows at an angle, not straight out.",
+"Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage.":"Press up over your shoulders and breathe out. Go heavy only with a spotter or safety bars.",
 
 "Plan C":"Plan C",
 "Trainingspläne von {0}":"Training plans for {0}",
@@ -1065,6 +1071,11 @@ const RO={
 "Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.":"Împinge șoldurile în spate și în jos. Coboară doar atât cât spatele rămâne drept.",
 "Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.":"Genunchii sunt orientați în aceeași direcție cu vârfurile picioarelor și nu cad spre interior.",
 "Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus.":"Călcâiele rămân pe podea. Împinge în sus cu toată talpa și expiră.",
+"Leg dich so hin, dass deine Augen unter der Stange sind. Beide Füße stehen fest am Boden.":"Întinde-te cu ochii sub bară. Ambele picioare stau ferm pe podea.",
+"Zieh die Schulterblätter nach hinten und unten zusammen. Schultern und Po bleiben auf der Bank.":"Trage omoplații în spate și în jos. Umerii și fesele rămân pe bancă.",
+"Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.":"Apucă bara puțin mai larg decât umerii, cu policele în jurul ei. Încheieturile rămân drepte.",
+"Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.":"Inspiră și coboară bara încet spre mijlocul pieptului. Coatele stau oblic, nu drept în lateral.",
+"Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage.":"Împinge bara deasupra umerilor și expiră. Greu doar cu ajutor sau bare de siguranță.",
 
 "Plan C":"Plan C",
 "Trainingspläne von {0}":"Planurile de antrenament pentru {0}",
@@ -1725,7 +1736,8 @@ const musIcons=e=>{const m=muscles(e);return m.length?`<span class="mus" role="i
   document.head.append(st);
 }
 /* Eigene Übungsvideos statt YouTube: Zeichnung aus FILM, dazu die Hinweise in der Sprache der App */
-const DEMOS={squat:["Stell die Füße etwa schulterbreit auf, die Zehen zeigen leicht nach außen.","Leg die Stange auf den oberen Rücken, nicht auf den Nacken. Atme ein und spann den Bauch fest an.","Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.","Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.","Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus."]};
+const DEMOS={squat:["Stell die Füße etwa schulterbreit auf, die Zehen zeigen leicht nach außen.","Leg die Stange auf den oberen Rücken, nicht auf den Nacken. Atme ein und spann den Bauch fest an.","Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.","Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.","Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus."],
+bench:["Leg dich so hin, dass deine Augen unter der Stange sind. Beide Füße stehen fest am Boden.","Zieh die Schulterblätter nach hinten und unten zusammen. Schultern und Po bleiben auf der Bank.","Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.","Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.","Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage."]};
 // k = Übung, deren Video offen ist, t = Stelle in Sekunden
 let show={k:"",t:0,on:false};
 const demoBox=e=>show.k!==e.k?`<button type="button" class="yt own" data-demo="${e.k}">${tr("Ausführung ansehen")}</button>`:`<div class="demo"><div class="dv"><canvas role="img" aria-label="${esc(tr("Video: {0} richtig ausführen",tn(e.n)))}"></canvas><button type="button" class="dplay" data-dplay="1"></button><p aria-hidden="true"></p></div><h3>${tr("Darauf achten")}</h3><ol>${DEMOS[e.k].map(x=>`<li>${tr(x)}</li>`).join("")}</ol><p class="ai">${tr("Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.")}</p><button type="button" class="edbtn" data-demo="">${tr("Video schließen")}</button></div>`;
@@ -2779,6 +2791,10 @@ const FILM=(()=>{
     if(show==="back"){const q=(x,y)=>[H[0]+x*cos(la)-y*sin(la),H[1]+x*sin(la)+y*cos(la)];dots([q(-21,6),q(-21,-62)],9);if(u>.15)arrow(H[0]-24,H[1]-14,H[0]-38,H[1]+6)}
     if(show==="heel"){line([[-10,8],[24,8]],4.500,HI);if(u<.95&&u>.05&&rising)arrow(-52,H[1]+26,-52,H[1]-10);circ(-6,8,5,HI)}
   }
+  function face(sh){
+    const hy=sh-27;limb(0,sh-8,8,0,hy+8,7.500,skD);circ(-12.500,hy+1,3,sk);circ(12.500,hy+1,3,sk);c.beginPath();c.ellipse(0,hy,12,14.500,0,0,TAU);fill(sk);
+    c.beginPath();c.ellipse(0,hy-3,12.500,13,0,PI,TAU);c.quadraticCurveTo(6,hy-7,-12.500,hy-3);fill("#3a2417");c.beginPath();c.ellipse(0,hy+6,9,8.500,0,0,PI);fill("rgb(58 36 23/.75)");circ(-4.500,hy-.5,1.400,"#23140c");circ(4.500,hy-.5,1.400,"#23140c");
+  }
   // Von vorn
   function front(u,show){
     const hip=mix(-97,-46,u),sh=mix(-157,-101,u),B=sh+1;
@@ -2787,8 +2803,7 @@ const FILM=(()=>{
     line([[-104,B],[104,B]],4.500,"#dfe7ec");
     c.beginPath();c.moveTo(-31,sh+2);c.quadraticCurveTo(-29,sh+32,-20,hip+4);c.lineTo(20,hip+4);c.quadraticCurveTo(29,sh+32,31,sh+2);c.quadraticCurveTo(20,sh-10,0,sh-12);c.quadraticCurveTo(-20,sh-10,-31,sh+2);c.closePath();fill("#e4574c");
     c.beginPath();c.moveTo(-11,sh-11);c.quadraticCurveTo(0,sh+12,11,sh-11);c.closePath();fill(sk);box(-20,hip-10,40,12,3,"#2b2f36");
-    const hy=sh-27;limb(0,sh-8,8,0,hy+8,7.500,skD);circ(-12.500,hy+1,3,sk);circ(12.500,hy+1,3,sk);c.beginPath();c.ellipse(0,hy,12,14.500,0,0,TAU);fill(sk);
-    c.beginPath();c.ellipse(0,hy-3,12.500,13,0,PI,TAU);c.quadraticCurveTo(6,hy-7,-12.500,hy-3);fill("#3a2417");c.beginPath();c.ellipse(0,hy+6,9,8.500,0,0,PI);fill("rgb(58 36 23/.75)");circ(-4.500,hy-.5,1.400,"#23140c");circ(4.500,hy-.5,1.400,"#23140c");
+    face(sh);
     for(const s of[-1,1]){
       const fx=s*33;limb(s*kx,ky,9.800,fx,-10,6,sk);limb(s*12,hip+2,14.500,s*kx,ky,11,"#1c2f45");limb(s*kx,ky,10.500,mix(s*kx,fx,.3),mix(ky,-10,.3),9,"#1c2f45");
       limb(fx,-6,6,fx+s*8,-1,5.500,"#f4f7fa");c.save();c.translate(fx+s*5,3);c.rotate(s*.16);box(-10,-1.500,20,4,2,"#e4574c");c.restore();
@@ -2798,12 +2813,76 @@ const FILM=(()=>{
     if(show==="feet"){arrow(-8,17,-31,17);arrow(8,17,31,17);for(const s of[-1,1])arrow(s*42,6,s*57,15)}
     if(show==="knee")for(const s of[-1,1]){dots([[s*(kx+1),ky],[s*42,2]],5);if(u>.12)arrow(s*(kx+14),ky,s*(kx+32),ky)}
   }
+  // Bankdrücken. Arm in Schulterhöhe y: [Ellbogen x zur Seite, Ellbogen Richtung Füße, Ellbogen y, Stange y]. Unten steht der Unterarm senkrecht.
+  const press=(u,y)=>{const a=u*1.760,e=y-33*cos(a);return[mix(41,53,sin(a)),14*sin(a),e,e-30]};
+  const GRIP=52,SHIRT="#e4574c",NAVY="#1c2f45",STEEL="#5f7d8a",PAD="#22323a";
+  // Von der Seite, Kopf links
+  function lying(u,show){
+    const S=[-32,-54],H=[30,-52],A=[66,-10],K=joint(H[0],H[1],A[0],A[1],44,43,-1),racked=show==="setup",[,ex,ey,by]=press(u,S[1]);
+    const E=racked?[-37,-87]:[S[0]+1+ex,ey],B=racked?[-59,-109]:[S[0]+1+ex,by];
+    c.beginPath();c.ellipse(-4,4,104,8,0,0,TAU);fill("rgb(30 20 10/.28)");
+    // Rack mit Ablage und Sicherheitsablage auf der hinteren Seite
+    box(-84,-150,8,152,2,"#142c40");box(-94,-2,34,6,2,"#142c40");line([[-80,-62],[16,-62]],5,"#f2b33d");line([[-78,-103],[-55,-103],[-55,-109]],4.500,STEEL);
+    // Bank
+    for(const x of[-58,22])box(x,-32,6,32,1,STEEL);box(-66,-2,22,5,2,STEEL);box(14,-2,22,5,2,STEEL);box(-76,-39,116,9,4,PAD);
+    const leg=(d,f,g)=>{limb(K[0]+d,K[1],9.500,A[0]+d,A[1],6,f);limb(H[0],H[1],13.500,K[0]+d,K[1],10,g);limb(K[0]+d,K[1],9.800,mix(K[0],A[0],.3)+d,mix(K[1],A[1],.3),9,g);limb(A[0]-3+d,-5,6,A[0]+17+d,-3,4.500,d?"#c9d3db":"#f4f7fa");box(A[0]-10+d,-1,34,4,2,d?"#a83e37":SHIRT)};
+    const arm=(d,f)=>{limb(S[0]+d,S[1],8.500,E[0]+d,E[1],6.500,f);limb(E[0]+d,E[1],6.500,B[0]+d,B[1]+2,4.800,f)};
+    leg(7,skD,"#14233a");arm(5,skD);
+    limb(-38,-54,8,-50,-52,7.500,skD);head(-60,-52,-PI/2);
+    // Rumpf: Schultern und Po liegen auf, der untere Rücken bleibt leicht hohl
+    circ(H[0],H[1],13.500,NAVY);
+    c.beginPath();c.moveTo(-43,-46);c.quadraticCurveTo(-43,-63,-32,-67);c.bezierCurveTo(-22,-75,-8,-75,4,-69);c.quadraticCurveTo(16,-65,29,-65.500);c.lineTo(29,-39);c.quadraticCurveTo(8,-45,-12,-39);c.lineTo(-37,-39);c.quadraticCurveTo(-43,-40,-43,-46);c.closePath();fill(SHIRT);
+    poly([[24,-65.500],[31,-65.500],[31,-39],[24,-39.500]],"#2b2f36");
+    leg(0,sk,NAVY);
+    // Die vordere Scheibe ist durchsichtig, damit man die Haltung sieht
+    circ(B[0],B[1],27,"rgb(228 87 76/.2)");c.beginPath();c.arc(B[0],B[1],26,0,TAU);c.lineWidth=4;c.strokeStyle="rgb(228 87 76/.75)";c.stroke();
+    arm(0,sk);limb(S[0],S[1],10.500,mix(S[0],E[0],.45),mix(S[1],E[1],.45),9.300,"#d94f45");
+    circ(B[0],B[1],7,"#dfe7ec");circ(B[0],B[1],3.200,"#8fa9ba");circ(B[0],B[1]+6,5.500,sk);
+    if(show==="setup"){dots([[-60,-64],[-60,-94]],4);line([[56,8],[90,8]],4.500,HI)}
+    if(show==="blades"){const g=.7+.3*sin(now*3);c.globalAlpha=g;line([[-42,-35],[-14,-35]],4.500,HI);line([[20,-35],[38,-35]],4.500,HI);c.globalAlpha=1;arrow(-32,-72,-32,-50);arrow(30,-72,30,-52)}
+    if(show==="push"){const P=[];for(let i=0;i<=8;i++){const q=press(i/8,S[1]);P.push([S[0]+1+q[1]+36,q[3]])}dots(P,8);if(rising&&u>.05)arrow(48,-84,48,-114)}
+  }
+  const discs=B=>{for(const s of[-1,1])plates(0,B,[[s*70,27,SHIRT],[s*81,27,"#2f6fb0"],[s*92,20,"#f2b33d"]])};
+  // Vom Kopfende aus gesehen
+  function headEnd(u,show){
+    const y=-54,[ex,,ey,B]=press(u,y);
+    c.beginPath();c.ellipse(0,4,92,8,0,0,TAU);fill("rgb(30 20 10/.28)");
+    for(const s of[-1,1]){limb(s*17,-50,12,s*36,-52,10,NAVY);limb(s*36,-50,9.500,s*38,-10,6,skD);limb(s*36,-50,9.800,s*36.600,-37,9,NAVY);limb(s*38,-6,6,s*41,-1,5.500,"#c9d3db");box(s*40-10,2,20,4,2,"#a83e37")}
+    line([[-104,B],[104,B]],4.500,"#dfe7ec");discs(B);
+    c.beginPath();c.moveTo(-37,-50);c.bezierCurveTo(-36,-66,-22,-76,0,-75);c.bezierCurveTo(22,-76,36,-66,37,-50);c.quadraticCurveTo(28,-39,0,-39);c.quadraticCurveTo(-28,-39,-37,-50);c.closePath();fill(SHIRT);
+    box(-4,-32,8,34,1,STEEL);box(-22,-1,44,6,2,STEEL);box(-17,-39,34,10,4,PAD);
+    for(const s of[-1,1]){limb(s*29,y,11.500,s*ex,ey,7.500,sk);limb(s*29,y,12,mix(s*29,s*ex,.45),mix(y,ey,.45),10,"#d94f45");limb(s*ex,ey,7.500,s*GRIP,B+2,5,sk);circ(s*GRIP,B,6.500,sk);line([[s*GRIP-s*5,B+3],[s*GRIP-s*7,B-3]],3.500,skD)}
+    // Kopf von oben: Haare, Stirn und Nase zeigen zur Decke
+    limb(0,-63,2.500,0,-66,1.600,sk);circ(-12.500,-52,3,sk);circ(12.500,-52,3,sk);c.beginPath();c.ellipse(0,-52,12.500,13,0,0,TAU);fill(sk);c.beginPath();c.ellipse(0,-50.500,12.800,11.800,0,0,TAU);fill("#3a2417");
+    if(show==="wrist")for(const s of[-1,1]){dots([[s*ex,ey],[s*GRIP,B]],4);arrow(s*30,B-16,s*GRIP,B-16)}
+  }
+  // Boden für den Blick von oben
+  function floorTop(t,hw,top,bot){
+    c.fillStyle=grad(top,bot,"#38586f","#22394c");c.fillRect(-hw,top,2*hw,bot-top);
+    box(-98,-196,196,214,4,"#c78f5d");box(-46,-196,92,214,0,"#dba873");for(let x=-74;x<98;x+=24)line([[x,-195],[x,17]],1,"rgb(141 95 57/.4)");
+  }
+  // Von oben, Kopf oben. Hier sieht man den Winkel der Ellbogen.
+  function above(u,show){
+    const y=-138,[ex,f]=press(u,0),z=mix(1.070,1,u),B=y+mix(1,17,u),e=[mix(41,56,u),y+f*1.150],hx=GRIP*z,sh=mix(22,8,u);
+    // Schatten der Stange wird schärfer und rückt näher, je tiefer sie ist
+    c.globalAlpha=.22;for(const s of[-1,1])box(s*81-16+sh*.6,B-26+sh,32,52,5,"#1e140a");line([[-104+sh*.6,B+sh],[104+sh*.6,B+sh]],4.500,"#1e140a");box(-18,-184,46,122,6,"#1e140a");c.globalAlpha=1;
+    for(const s of[-1,1]){box(s*62-3,-184,6,92,2,"#f2b33d");box(s*62-6,-190,12,12,2,"#142c40")}
+    box(-6,-192,12,8,2,STEEL);box(-17,-186,34,124,6,PAD);
+    for(const s of[-1,1]){limb(s*31,-37,6,s*34,-21,5.500,"#f4f7fa");limb(s*11,-78,14,s*29,-42,10.500,NAVY)}
+    c.beginPath();c.moveTo(-31,y+2);c.quadraticCurveTo(-29,y+32,-20,-74);c.lineTo(20,-74);c.quadraticCurveTo(29,y+32,31,y+2);c.quadraticCurveTo(20,y-10,0,y-12);c.quadraticCurveTo(-20,y-10,-31,y+2);c.closePath();fill(SHIRT);
+    c.beginPath();c.moveTo(-11,y-11);c.quadraticCurveTo(0,y+12,11,y-11);c.closePath();fill(sk);box(-20,-84,40,12,3,"#2b2f36");
+    face(y);
+    for(const s of[-1,1]){limb(s*29,y+3,11.500,s*e[0],e[1]+3,7.500,sk);limb(s*28,y+2,12,mix(s*29,s*e[0],.45),mix(y+3,e[1]+3,.45),10,"#d94f45");limb(s*e[0],e[1]+3,7.500,s*hx,B,5.500,sk)}
+    c.save();c.translate(0,B);c.scale(z,z);line([[-104,0],[104,0]],4.500,"#dfe7ec");discs(0);for(const s of[-1,1])limb(s*GRIP-3,0,5.500,s*GRIP+3,0,5.500,sk);c.restore();
+    if(show==="elbow"&&u>.35){c.globalAlpha=min(1,(u-.35)*4);for(const s of[-1,1]){const w=atan2(e[1]-y,e[0]-29);dots([[s*29,y+3],[s*29,y+46]],4);dots([[s*29,y+3],[s*e[0],e[1]+3]],3);c.beginPath();if(s>0)c.arc(29,y+3,23,w,PI/2);else c.arc(-29,y+3,23,PI/2,PI-w);c.lineWidth=3.500;c.strokeStyle=HI;c.stroke()}c.globalAlpha=1}
+  }
   let now=0,rising=false;
-  const DEMO={squat:[[5,front,"feet",0],[5,side,"brace",0],[6,side,"back",1],[6,front,"knee",1],[6,side,"heel",1]]};
+  const DEMO={squat:[[5,front,"feet",0],[5,side,"brace",0],[6,side,"back",1],[6,front,"knee",1],[6,side,"heel",1]],
+    bench:[[5,lying,"setup",0],[5,lying,"blades",0],[6,headEnd,"wrist",1],[6,above,"elbow",1],[6,lying,"push",1]]};
   // Zeichnet ein Übungsvideo und gibt zurück, welcher Hinweis gerade dran ist
   function demo(ctx,W,H,name,time){
     const L=DEMO[name],sum=L.reduce((a,x)=>a+x[0],0);let t=time%sum,i=0;while(t>=L[i][0])t-=L[i++][0];
-    const one=(j,q)=>{const[,f,show,go]=L[j],S=min(H/232,W/236),y=H*.885;now=q;rising=go&&q>3.200;c.save();c.translate(W/2-(f===side?4*S:0),y);c.scale(S,S);room(q*.4+j*3,W/2/S+4,-y/S-4,(H-y)/S+4);f(go?rep(q):0,show);c.restore()};
+    const one=(j,q)=>{const[,f,show,go]=L[j],S=min(H/232,W/236),y=H*.885;now=q;rising=go&&q>3.200;c.save();c.translate(W/2-(f===side?4*S:0),y);c.scale(S,S);(f===above?floorTop:room)(q*.4+j*3,W/2/S+4,-y/S-4,(H-y)/S+4);f(go?rep(q):0,show);c.restore()};
     c=ctx;one(i,t);
     const k=t-L[i][0]+.5;if(k>0){
       const w=ctx.canvas.width,h=ctx.canvas.height;if(buf.width!==w||buf.height!==h){buf.width=w;buf.height=h}
