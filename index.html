@@ -73,6 +73,14 @@ main{padding:16px}
 .ex{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
 .ex h2{font-size:19px;margin:0;line-height:1.2;font-weight:800}
 .tgt{display:inline-block;background:var(--acc);color:var(--accInk);font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
+/* Kleine Muskel-Icons neben dem Namen der Übung (siehe MUSCLES): .b Körperteil, .m Muskel in der gewählten Farbe */
+.mus{display:inline-flex;gap:4px;margin-left:7px;vertical-align:-5px}
+.mus svg{width:26px;height:26px}
+.mus svg+svg{width:19px;height:19px;align-self:flex-end}
+.mus .b{fill:color-mix(in srgb,var(--mut) 38%,var(--card))}
+.mus .m{fill:color-mix(in srgb,var(--accLine) 78%,var(--ink))}
+.mus svg+svg .b{fill:color-mix(in srgb,var(--mut) 28%,var(--card))}
+.mus svg+svg .m{fill:color-mix(in srgb,var(--accLine) 80%,var(--mut))}
 .hint{color:var(--mut);font-size:13px;margin:4px 0 0}
 /* Eine sanfte Zeichnung rechts oben in jeder Karte, Motiv über data-art (siehe ART) */
 .ex[data-art]{position:relative;isolation:isolate;overflow:hidden}
@@ -473,6 +481,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.5.1",d:"2026-12-23",x:[["Kleine Icons neben jeder Übung zeigen, welche Muskeln sie trainiert","Small icons next to each exercise show which muscles it trains","Pictograme mici lângă fiecare exercițiu arată ce mușchi lucrează"]]},
 {v:"0.5.0",d:"2026-12-23",x:[["Eigenes Video zu den Kniebeugen mit Hinweisen zur Ausführung, statt YouTube","Our own squat video with technique tips, instead of YouTube","Videoclip propriu pentru genuflexiuni, cu indicații de execuție, în loc de YouTube"],["Bis zu 7 Trainingspläne pro Person, neue kommen über „Plan hinzufügen“ dazu","Up to 7 training plans per person, add new ones with “Add plan”","Până la 7 planuri de antrenament de persoană, adaugi altele cu „Adaugă plan”"]]},
 {v:"0.4.0",d:"2026-12-23",x:[["Der Admin stellt deine Trainingspläne zusammen, 1 bis 3 pro Person. Selbst ändern geht online nicht mehr","The admin puts your training plans together, 1 to 3 per person. You can no longer change them yourself online","Adminul îți alcătuiește planurile de antrenament, 1 până la 3 de persoană. Online nu le mai poți modifica singur"],["Schwimmen, Radfahren und Workout of the Week schaltet der Admin für jede Person ein oder aus","The admin turns swimming, cycling and the Workout of the Week on or off for each person","Adminul activează sau dezactivează înotul, ciclismul și Workout of the Week pentru fiecare persoană"],["Eigener Bereich „Benutzer“ unten in der Leiste, nur für den Admin","Separate “Users” area in the bottom bar, only for the admin","Zonă separată „Utilizatori” în bara de jos, doar pentru admin"]]},
 {v:"0.3.0",d:"2026-12-23",x:[["Registrieren direkt im Login, der Admin gibt neue Konten frei","Register right on the login screen, the admin approves new accounts","Înregistrare direct din ecranul de conectare, adminul aprobă conturile noi"]]},
@@ -526,6 +535,12 @@ B:[
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
 const EN={
+"Trainiert: {0}":"Trains: {0}",
+"Beine":"Legs",
+"Brust":"Chest",
+"Schultern":"Shoulders",
+"Bauch":"Abs",
+"Arme":"Arms",
 "Plan D":"Plan D",
 "Plan E":"Plan E",
 "Plan F":"Plan F",
@@ -1026,6 +1041,12 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
 const RO={
+"Trainiert: {0}":"Lucrează: {0}",
+"Beine":"Picioare",
+"Brust":"Piept",
+"Schultern":"Umeri",
+"Bauch":"Abdomen",
+"Arme":"Brațe",
 "Plan D":"Plan D",
 "Plan E":"Plan E",
 "Plan F":"Plan F",
@@ -1659,6 +1680,45 @@ body:[96,84,'<circle cx="82" cy="28" r="10"/><path d="M70 40L18 62" fill="none" 
 };
 const PLAN_ART={A:"bar",B:"bar",C:"kb",D:"bar",E:"bar",F:"kb",G:"bar",PA:"bar",PB:"bar",swim:"swim",bike:"bike",wow:"watch"};
 const artOf=e=>e.k==="swim"?"swim":e.c?"bike":e.b?"body":/kettlebell|swing|kurzhantel|goblet/i.test(e.n)?"kb":"bar";
+// Selbst gezeichnete Muskel-Icons, 48 x 48. Name -> Zeichnung, der Name wird übersetzt
+const TORSO='<path class="b" d="M19 3h10v5q1 3 6 4 9 1 10 10l1 13h-7l-3-9-1 8 1 12H12l1-12-1-8-3 9H2l1-13q1-9 10-10 5-1 6-4z"/>';
+const both=d=>`<path class="m" d="${d}"/><path class="m" transform="matrix(-1 0 0 1 48 0)" d="${d}"/>`;
+const MUSCLES={
+Beine:'<path class="b" d="M8 2h25q4 11-1 20-2 3-1 6 2 5-1 11l9 3q4 1 4 4H17q-1-3 1-6 1-6-1-10-2-4-1-7Q7 15 8 2z"/><path class="m" d="M17 2h16q4 11-1 19-3 3-8 1-8-8-7-20z"/>',
+Brust:TORSO+both("M23 15v13q-11 4-12-5 0-8 6-8z"),
+"Rücken":TORSO+both("M23 13v31q-3-1-5-7-6-5-7-16 7 0 9-8z"),
+Schultern:TORSO+both("M14 11q-11 1-12 14 7 1 10-4 3-4 2-10z"),
+Bauch:TORSO+both("M18.500 24h4.500v5.500h-4.500q-2 0-2-2v-1.500q0-2 2-2zM18.500 31h4.500v5.500h-4.500q-2 0-2-2v-1.500q0-2 2-2zM18.500 38h4.500v5.500h-4.500q-2 0-2-2v-1.500q0-2 2-2z"),
+Arme:'<path class="b" d="M17 3h8q5 1 4 6-1 5-7 5l-2 12q10-6 17 1l9 2v15H12q-8-1-7-10l6-24q1-6 6-7z"/><path class="m" d="M18 30q9-10 19-2 2 6-4 8-9 2-15-6z"/>'
+};
+// Welche Muskeln eine Übung trainiert: höchstens zwei, der wichtigste zuerst. Ausdauer bekommt kein Icon
+const TRAINS=Object.fromEntries(Object.entries({
+"Beine":"squat gobletkb gobletdb airsquat wallbridge hipthrust glutebridge slbridge lungedb lunge legraise",
+"Beine,Rücken":"deadlift rdl rdldb swing",
+"Brust,Arme":"bench benchdb pushupknee pushupup pushup",
+"Schultern,Arme":"ohp ohpdb ohpkb pike",
+"Rücken,Arme":"bbrow dbrow kbrow bandrow pullup",
+"Rücken,Schultern":"pullapart snowangel",
+"Rücken,Brust":"pullover",
+"Rücken":"bandpull superman",
+"Bauch":"abwheel deadbug birddog heeltap"
+}).flatMap(([m,k])=>k.split(" ").map(k=>[k,m.split(",")])));
+// Selbst angelegte Übungen am Namen erkennen (Deutsch, Englisch, Rumänisch), der erste Treffer zählt. Ohne Treffer kein Icon
+const GUESS=[
+[/bauch|crunch|sit-?up|plank|ab.?wheel|beinheben|knieheben|leg raise|abdomen/i,["Bauch"]],
+[/kreuzheben|deadlift|swing|good morning|îndreptări/i,["Beine","Rücken"]],
+[/schulterbrück|knieb|squat|bein|\bleg\b|ausfallschritt|lunge|hip thrust|glute|wade|calf|step-?up|genuflex|fandări/i,["Beine"]],
+[/reverse fl|face.?pull/i,["Schultern","Rücken"]],
+[/seitheben|frontheben|(lateral|front) raise/i,["Schultern"]],
+[/schulter|shoulder|overhead|military|pike|umeri/i,["Schultern","Arme"]],
+[/trizeps|triceps|bizeps|biceps|curl/i,["Arme"]],
+[/butterfly|fliegende|\bfl(ys?|ies|yes)\b/i,["Brust"]],
+[/bankdr|bench|liegest|push-?up|brust|chest|\bdips?\b|flotări|piept/i,["Brust","Arme"]],
+[/klimmz|pull-?up|chin-?up|latzug|lat pull|rudern|\brows?\b|tracțiuni|ramat/i,["Rücken","Arme"]],
+[/pull-?down|pull-?over|rücken|\bback\b|spate/i,["Rücken"]]
+];
+const muscles=e=>e.c?[]:Object.hasOwn(TRAINS,e.k)?TRAINS[e.k]:GUESS.find(([r])=>r.test(e.n))?.[1]||[];
+const musIcons=e=>{const m=muscles(e);return m.length?`<span class="mus" role="img" aria-label="${tr("Trainiert: {0}",m.map(x=>tr(x)).join(", "))}">${m.map(x=>`<svg viewBox="0 0 48 48" aria-hidden="true">${MUSCLES[x]}</svg>`).join("")}</span>`:""};
 {
   const st=document.createElement("style");
   st.textContent=Object.entries(ART).map(([k,[w,h,b]])=>`[data-art=${k}]{--art:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${b}</svg>`)}")}`).join("");
@@ -1711,7 +1771,7 @@ function render(){
       const v=d[0]||{w:"",r:"",l:""},inp=(f,l,x)=>`<input data-k="${e.k}" data-j="0" data-f="${f}" inputmode="numeric" maxlength="4" placeholder="${l}" value="${esc(x||"")}" class="o${ok(x)?" v":""}" aria-label="${l}">`,T=e.wod.score==="t";
       return `<section class="ex" data-art="watch"><h2>Workout of the Week</h2><p class="wowt">${esc(tn(e.n))}</p>${wodList(e.wod)}<button class="edbtn dice" data-dice="1">${tr("Anderes Workout auslosen")}</button></section><section class="ex"><h2>${tr("Dein Ergebnis")}</h2><div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols ${T?"w2":"w1"}">${T?`<span>${tr("Minuten")}</span><span>${tr("Sekunden")}</span>`:`<span>${tr("Runden")}</span>`}</div><div class="row ${T?"w2":"w1"}">${T?inp("w",tr("Minuten"),v.w)+inp("r",tr("Sekunden"),v.r):inp("l",tr("Runden"),v.l)}</div></section>`;
     }
-    return `<section class="ex" data-art="${artOf(e)}"><h2>${esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`}</section>`;
+    return `<section class="ex" data-art="${artOf(e)}"><h2>${esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}${musIcons(e)}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`}</section>`;
   }).join("");
   playDemo();snap();
 }
