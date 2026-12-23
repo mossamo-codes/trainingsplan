@@ -242,7 +242,11 @@ body.out>:is(header,main,nav,.bar){display:none!important}
 .lbox label{display:block;margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--mut)}
 .lbox input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:0 14px}
 .lbox input:focus{outline:2px solid var(--accLine);outline-offset:1px}
-.lbox .save{margin-top:18px}
+.lbox .save{margin-top:18px}.lbox .edbtn{margin:0 0 10px}#reg .msg{margin:12px 0}
+#reg{position:relative;padding:24px 16px max(24px,env(safe-area-inset-bottom));justify-items:center;align-content:center;min-height:100vh;min-height:100dvh;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 60%,var(--deep)))}
+#reg:not([hidden]){display:grid}#reg[hidden]{display:none}#reg h2{margin:0 0 4px;font-size:24px}#reg .trap{position:absolute;left:-9999px;width:1px;height:1px;min-height:0;padding:0;border:0}
+#reg .keep{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600;margin-top:16px}#reg .keep input{width:22px;height:22px;min-height:0;flex:none;padding:0;margin:0;accent-color:var(--acc)}
+#reg details{margin-top:10px;font-size:14px}#reg summary{cursor:pointer;padding:8px 0;font-weight:700}
 #acct p{margin:0 0 10px}#acct .edbtn{margin:0}#acct .edbtn:not([hidden])~.edbtn,#acct form .edbtn{margin-top:10px}#acct form p.hint{margin:6px 0 0}
 #accts[hidden],#acct form[hidden]{display:none}#accts ul{list-style:none;margin:0 0 4px;padding:0}#accts li{border-top:1px solid var(--line);padding:12px 0}
 #accts li>b{display:block;font-size:16px;overflow-wrap:anywhere}#accts li>small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
@@ -250,6 +254,8 @@ body.out>:is(header,main,nav,.bar){display:none!important}
 #accts button:focus-visible{outline:2px solid var(--accLine);outline-offset:1px}#accts .bad{color:var(--bad)}#accts .edbtn{margin:10px 0 0}#accts form{padding-top:4px}
 #accts .pwr{display:flex;gap:8px;align-items:stretch;margin-top:4px}#accts .pwr input{margin:0;flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace}#accts .pwr button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;padding:0 12px;cursor:pointer}
 @media(max-width:359px){#accts .pwr{flex-wrap:wrap}#accts .pwr input{flex-basis:100%}#accts .pwr button{flex:1;min-height:44px}}
+#accts h3{margin:0 0 4px;font-size:16px}#accts .wait{border:2px solid #d99a1c;border-radius:12px;padding:12px 12px 4px;margin:0 0 12px;background:var(--bg)}#accts .wait li:first-child{border-top:0;padding-top:4px}#accts .wait .yes{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}
+nav button[data-new]{position:relative}nav button[data-new]::before{content:attr(data-new);position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font-size:12px;line-height:18px;text-align:center}
 #accts .fresh{border:2px solid var(--accLine);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--bg)}#accts .fresh p{overflow-wrap:anywhere}#accts .fresh code{font-family:ui-monospace,Menlo,monospace;font-weight:700;user-select:all}
 /* Premium in Gold, unabhängig von der gewählten Farbe. Glanz läuft selten über Kopf und Knöpfe, Funkeln im Kopf */
 :root{--gold:linear-gradient(115deg,#c98f17,#f3cf62 28%,#fff1b8 46%,#eec04a 62%,#c88c14)}
@@ -306,6 +312,25 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 <label for="loP">Passwort</label><input id="loP" type="password" autocomplete="current-password" maxlength="60">
 <button class="save" id="loGo">Einloggen</button>
 <div class="msg" id="loMsg" role="alert"></div>
+<button type="button" class="edbtn" id="loNew" hidden>Registrieren</button>
+</div>
+</form>
+<form id="reg" hidden novalidate>
+<div class="lbox">
+<h2 id="rgT">Registrieren</h2>
+<div id="rgIn">
+<label for="rgLab">Name</label><input id="rgLab" name="label" maxlength="40" autocomplete="name">
+<label for="rgUsr">Benutzername</label><input id="rgUsr" name="username" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+<label for="rgMail">E-Mail-Adresse</label><input id="rgMail" name="email" type="email" inputmode="email" maxlength="200" autocomplete="email" autocapitalize="none">
+<label for="rgPw">Passwort</label><input id="rgPw" name="password" type="password" maxlength="72" autocomplete="new-password">
+<p class="hint">Mindestens 8 Zeichen, ohne Leerzeichen.</p>
+<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="keep"><input type="checkbox" name="consent"><span>Ich bin einverstanden, dass meine Angaben, Trainings und mein Körpergewicht in meinem Konto gespeichert werden.</span></label>
+<details><summary>Was passiert mit deinen Daten?</summary><p class="hint">Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto, andere Benutzer sehen nichts von dir. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.</p></details>
+</div>
+<div class="msg" id="rgMsg" role="alert"></div>
+<button class="save" id="rgGo">Registrieren</button>
+<button type="button" class="edbtn" id="rgNo">Zurück zum Login</button>
 </div>
 </form>
 <header><div class="wrap">
@@ -433,6 +458,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.3.0",d:"2026-12-23",x:[["Registrieren direkt im Login, der Admin gibt neue Konten frei","Register right on the login screen, the admin approves new accounts","Înregistrare direct din ecranul de conectare, adminul aprobă conturile noi"]]},
 {v:"0.2.0",d:"2026-12-23",x:[["Echte Konten auf einem Server: Dein Training ist auf jedem Gerät da, auf dem du dich anmeldest","Real accounts on a server: your workouts are there on every device you log in on","Conturi reale pe un server: antrenamentele tale sunt disponibile pe orice dispozitiv pe care te conectezi"],["Eigenes Passwort im Profil ändern","Change your own password in the profile","Îți poți schimba parola în profil"],["Admin-Bereich: Benutzer anlegen, Passwörter erzeugen, Premium und E-Mail-Adressen verwalten, gilt sofort überall","Admin area: create users, generate passwords, manage Premium and email addresses, applies everywhere right away","Zona de admin: creezi utilizatori, generezi parole, gestionezi Premium și adresele de e-mail, valabil imediat peste tot"]]},
 {v:"0.1.2",d:"2026-12-23",x:[["Der Admin schaltet Premium für jeden Benutzer ein oder aus","The admin turns Premium on or off for each user","Adminul activează sau dezactivează Premium pentru fiecare utilizator"],["Schloss am Stern nur noch ohne Premium","Lock on the star only without Premium","Lacătul de pe stea apare doar fără Premium"]]},
 {v:"0.1.1",d:"2026-12-23",x:[["Ein weiterer Benutzer für den Login","One more user for the login","Încă un utilizator pentru conectare"],["Benutzerliste für den Admin im Profil, Passwörter lassen sich ändern","User list for the admin in the profile, passwords can be changed","Listă de utilizatori pentru admin în profil, parolele pot fi schimbate"]]},
@@ -482,7 +508,31 @@ B:[
 ]};
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
-const EN={"Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.":"Saved in your account on a server in Frankfurt. Other users cannot see your workouts.",
+const EN={"Registrieren":"Register",
+"E-Mail-Adresse":"Email address",
+"Ich bin einverstanden, dass meine Angaben, Trainings und mein Körpergewicht in meinem Konto gespeichert werden.":"I agree that my details, workouts and body weight are stored in my account.",
+"Was passiert mit deinen Daten?":"What happens to your data?",
+"Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto, andere Benutzer sehen nichts von dir. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.":"We store your name, username, email address and everything you enter in the app. The data is on a server in Frankfurt. The admin sees your account, other users see nothing about you. We only use your email address for your account. If you want your account deleted, tell the admin.",
+"Zurück zum Login":"Back to login",
+"Bitte gib deine E-Mail-Adresse ein.":"Please enter your email address.",
+"Bitte setz den Haken bei der Einwilligung.":"Please tick the consent box.",
+"Danke, {0}!":"Thank you, {0}!",
+"Deine Registrierung ist da. Sobald der Admin dich freigibt, kannst du dich einloggen.":"We received your registration. You can log in as soon as the admin approves you.",
+"Dein Konto wartet noch auf die Freigabe durch den Admin.":"Your account is still waiting for the admin's approval.",
+"Gerade gibt es zu viele Anmeldungen. Bitte versuch es später nochmal.":"There are too many registrations right now. Please try again later.",
+"Profil, {0} warten auf Freigabe":"Profile, {0} waiting for approval",
+"Wartet auf Freigabe":"Waiting for approval",
+"Registriert am {0}":"Registered on {0}",
+"{0} freigeben":"Approve {0}",
+"Freigeben":"Approve",
+"{0} ablehnen":"Reject {0}",
+"Ablehnen":"Reject",
+"{0} ist freigegeben.":"{0} has been approved.",
+"Sag am besten gleich Bescheid, dass es losgehen kann.":"Best let them know right away that they can start.",
+"Dein Zugang zum Trainingsplan ist freigeschaltet.":"Your access to the training plan is active.",
+"Wirklich ablehnen? Nochmal tippen":"Really reject? Tap again",
+"{0} ist abgelehnt.":"{0} has been rejected.",
+"Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.":"Saved in your account on a server in Frankfurt. Other users cannot see your workouts.",
 "Dein Training liegt sicher in deinem Konto und ist auf jedem Gerät da, auf dem du dich anmeldest. Ein Backup ist eine zusätzliche Kopie für dich.":"Your workouts are safe in your account and available on every device you log in on. A backup is an extra copy for you.",
 "Leg die Seite auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“). Dann startet sie wie eine normale App.":"Add this page to your home screen (Share, then “Add to Home Screen”). Then it opens like a normal app.",
 "Bitte melde dich neu an.":"Please log in again.",
@@ -925,7 +975,31 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "21, 15 und 9 Wiederholungen auf Zeit":"21, 15 and 9 reps for time",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
-const RO={"Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.":"Se salvează în contul tău, pe un server din Frankfurt. Alți utilizatori nu îți văd antrenamentele.",
+const RO={"Registrieren":"Înregistrare",
+"E-Mail-Adresse":"Adresă de e-mail",
+"Ich bin einverstanden, dass meine Angaben, Trainings und mein Körpergewicht in meinem Konto gespeichert werden.":"Sunt de acord ca datele mele, antrenamentele și greutatea mea să fie salvate în contul meu.",
+"Was passiert mit deinen Daten?":"Ce se întâmplă cu datele tale?",
+"Gespeichert werden Name, Benutzername, E-Mail-Adresse und alles, was du in der App einträgst. Die Daten liegen auf einem Server in Frankfurt. Der Admin sieht dein Konto, andere Benutzer sehen nichts von dir. Deine E-Mail-Adresse nutzen wir nur für dein Konto. Wenn du dein Konto löschen willst, sag dem Admin Bescheid.":"Salvăm numele, numele de utilizator, adresa de e-mail și tot ce introduci în aplicație. Datele se află pe un server din Frankfurt. Adminul îți vede contul, alți utilizatori nu văd nimic despre tine. Folosim adresa de e-mail doar pentru contul tău. Dacă vrei să-ți ștergi contul, anunță adminul.",
+"Zurück zum Login":"Înapoi la conectare",
+"Bitte gib deine E-Mail-Adresse ein.":"Te rugăm să introduci adresa ta de e-mail.",
+"Bitte setz den Haken bei der Einwilligung.":"Te rugăm să bifezi acordul.",
+"Danke, {0}!":"Mulțumim, {0}!",
+"Deine Registrierung ist da. Sobald der Admin dich freigibt, kannst du dich einloggen.":"Am primit înregistrarea ta. Te poți conecta imediat ce adminul te aprobă.",
+"Dein Konto wartet noch auf die Freigabe durch den Admin.":"Contul tău așteaptă încă aprobarea adminului.",
+"Gerade gibt es zu viele Anmeldungen. Bitte versuch es später nochmal.":"Sunt prea multe înregistrări acum. Încearcă din nou mai târziu.",
+"Profil, {0} warten auf Freigabe":"Profil, {0} în așteptarea aprobării",
+"Wartet auf Freigabe":"Așteaptă aprobarea",
+"Registriert am {0}":"Înregistrat pe {0}",
+"{0} freigeben":"Aprobă {0}",
+"Freigeben":"Aprobă",
+"{0} ablehnen":"Respinge {0}",
+"Ablehnen":"Respinge",
+"{0} ist freigegeben.":"{0} a fost aprobat.",
+"Sag am besten gleich Bescheid, dass es losgehen kann.":"Cel mai bine anunță imediat că se poate începe.",
+"Dein Zugang zum Trainingsplan ist freigeschaltet.":"Accesul tău la planul de antrenament este activ.",
+"Wirklich ablehnen? Nochmal tippen":"Sigur respingi? Atinge din nou",
+"{0} ist abgelehnt.":"{0} a fost respins.",
+"Gespeichert wird in deinem Konto auf einem Server in Frankfurt. Andere Benutzer sehen dein Training nicht.":"Se salvează în contul tău, pe un server din Frankfurt. Alți utilizatori nu îți văd antrenamentele.",
 "Dein Training liegt sicher in deinem Konto und ist auf jedem Gerät da, auf dem du dich anmeldest. Ein Backup ist eine zusätzliche Kopie für dich.":"Antrenamentele tale sunt în siguranță în contul tău și apar pe orice dispozitiv pe care te conectezi. Un backup este o copie suplimentară pentru tine.",
 "Leg die Seite auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“). Dann startet sie wie eine normale App.":"Adaugă pagina pe ecranul principal (Partajare, apoi „Adaugă la ecranul principal”). Apoi pornește ca o aplicație obișnuită.",
 "Bitte melde dich neu an.":"Te rugăm să te conectezi din nou.",
@@ -2466,7 +2540,7 @@ function clearUser(){
   stopTimer();clearTimeout(hideT);
   const each=f=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,f()]));
   notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));
-  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";acc={list:null,open:"",fresh:null,at:0};$("accts").innerHTML="";closePw();autoReady=goalReady=planReady=loadFailed=false;
+  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";acc={list:null,open:"",fresh:null,at:0};$("accts").innerHTML="";badge();closePw();autoReady=goalReady=planReady=loadFailed=false;
   PLANS=START;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
   COLOR=COLORS[0][0];PAT="";DAYS=[];setDays=[];helloDays=[];pick=restNote="";restLen=1;plan="A";view="home";
   $("hello").hidden=true;$("edit").disabled=true;$("kg").value="";$("hist").innerHTML="";paint(COLOR,PAT);
@@ -2477,7 +2551,7 @@ function login(u,d){
   document.body.classList.remove("out");
   if(d&&d.draft){plan=KINDS[d.plan]?d.plan:"A";Object.assign(draft,d.draft);Object.assign(notes,d.notes);Object.assign(extra,d.extra);Object.assign(done,d.done);ed=d.ed||null}
   $("dt").value=d&&d.dt||today();
-  setupHello();setLang(LANG);
+  setupHello();setLang(LANG);if(SRV&&u.main)loadAccts();
   go(ed?"train":["home","train","hist","prem","prof"].includes(d&&d.view)?d.view:"home");
   connect();
 }
@@ -2548,6 +2622,7 @@ const srv=SRV&&(()=>{
       await wire("/auth/v1/user",{method:"PUT",body:{password:neu},token:d.access_token});
       const before=ses;keep(pack(d,before.p));wire("/auth/v1/logout?scope=others",{method:"POST",token:d.access_token}).catch(()=>{});
     },
+    register:x=>wire("/functions/v1/register",{method:"POST",body:x}),
     admin:(action,x)=>api("/functions/v1/admin",{method:"POST",body:{action,...x}}),
     refresh:()=>live?.refresh(),
     // Gleiche Schnittstelle wie die Claude-Datenbank: alles einmal laden, danach aus dem Speicher
@@ -2605,10 +2680,35 @@ async function srvLogin(){
   $("loGo").disabled=true;say("");
   try{const me=await srv.login(u,p);if(!ME){document.activeElement?.blur();$("loP").value="";scrollTo(0,0);login(me,null)}}
   catch(e){
-    say(tr(e.status===429?"Zu viele Versuche. Bitte warte ein paar Minuten.":e.status>=400&&e.status<500?"Benutzername oder Passwort stimmt nicht.":"Keine Verbindung zum Server. Bitte nochmal versuchen."));
+    say(tr(e.code==="user_banned"?"Dein Konto wartet noch auf die Freigabe durch den Admin.":e.status===429?"Zu viele Versuche. Bitte warte ein paar Minuten.":e.status>=400&&e.status<500?"Benutzername oder Passwort stimmt nicht.":"Keine Verbindung zum Server. Bitte nochmal versuchen."));
     if(e.status===400){$("loP").value="";$("loP").focus()}
   }
   $("loGo").disabled=false;
+}
+/* Registrierung: legt ein gesperrtes Konto an, der Admin gibt es frei */
+if(SRV){
+  const f=$("reg"),show=on=>{f.hidden=!on;$("login").style.display=on?"none":"";$("rgIn").hidden=$("rgGo").hidden=false;$("rgMsg").textContent="";$("rgT").textContent=tr("Registrieren");scrollTo(0,0)};
+  $("loNew").hidden=false;
+  $("loNew").onclick=()=>{show(true);$("rgLab").focus()};
+  $("rgNo").onclick=()=>{show(false);f.password.value="";$("loU").focus()};
+  f.oninput=ev=>{if(ev.target===f.username)f.username.dataset.own="1";if(ev.target===f.label&&!f.username.dataset.own)f.username.value=userOf(f.label.value)};
+  f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const say=t=>$("rgMsg").textContent=tr(t),pw=cleanPw(f.password.value),username=f.username.value.trim().toLowerCase(),email=f.email.value.trim(),label=f.label.value.trim()||username;
+    if($("rgGo").disabled)return;
+    if(!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(username))return say(ERR({code:"username"}));
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return say("Bitte gib deine E-Mail-Adresse ein.");
+    if(!okPw(pw))return say("Das Passwort braucht mindestens 8 Zeichen.");
+    if(!f.consent.checked)return say("Bitte setz den Haken bei der Einwilligung.");
+    $("rgGo").disabled=true;$("rgMsg").textContent="";
+    try{
+      await srv.register({username,email,label,password:pw,consent:true,website:f.website.value});
+      f.reset();delete f.username.dataset.own;$("loU").value=username;
+      $("rgIn").hidden=$("rgGo").hidden=true;$("rgT").textContent=tr("Danke, {0}!",label);
+      say("Deine Registrierung ist da. Sobald der Admin dich freigibt, kannst du dich einloggen.");scrollTo(0,0);
+    }catch(e){say(e.status?ERR(e):"Keine Verbindung zum Server. Bitte nochmal versuchen.")}
+    $("rgGo").disabled=false;
+  };
 }
 /* Eigenes Passwort */
 function closePw(){$("myForm").hidden=true;$("myPw").hidden=!SRV;$("mpOld").value=$("mpNew").value=$("mpMsg").textContent=""}
@@ -2624,26 +2724,29 @@ $("myForm").onsubmit=async ev=>{
   b.disabled=false;
 };
 const okPw=v=>v.length>=8&&new TextEncoder().encode(v).length<=72;
-const ERR=e=>({username:"Der Benutzername braucht 2 bis 30 Zeichen: a bis z, Zahlen, Punkt oder Strich.",taken:"Diesen Benutzernamen gibt es schon.",email:"Diese E-Mail-Adresse stimmt nicht.",password:"Das Passwort braucht mindestens 8 Zeichen.",weak:"Dieses Passwort ist zu einfach.",user:"Diesen Benutzer gibt es nicht mehr."})[e.code]||(e.status===429?"Zu viele Versuche. Bitte warte ein paar Minuten.":"Speichern fehlgeschlagen. Bitte nochmal versuchen.");
+const ERR=e=>({username:"Der Benutzername braucht 2 bis 30 Zeichen: a bis z, Zahlen, Punkt oder Strich.",taken:"Diesen Benutzernamen gibt es schon.",email:"Diese E-Mail-Adresse stimmt nicht.",password:"Das Passwort braucht mindestens 8 Zeichen.",weak:"Dieses Passwort ist zu einfach.",user:"Diesen Benutzer gibt es nicht mehr.",limit:"Gerade gibt es zu viele Anmeldungen. Bitte versuch es später nochmal."})[e.code]||(e.status===429?"Zu viele Versuche. Bitte warte ein paar Minuten.":"Speichern fehlgeschlagen. Bitte nochmal versuchen.");
 /* Admin-Bereich. Die Rechte prüft der Server, hier ist nur die Oberfläche. */
 let acc={list:null,open:"",fresh:null,at:0};
 // Gut lesbar, ohne verwechselbare Zeichen wie 0 und o: z. B. kfm7-xq3p-9wtd
 const newPw=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789",o=[];while(o.length<12)for(const x of crypto.getRandomValues(new Uint8Array(16)))if(x<248&&o.length<12)o.push(a[x%31]);return o.join("").replace(/(.{4})(?=.)/g,"$1-")};
 const userOf=n=>n.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"").slice(0,30);
+// Zahl am Profil-Symbol: So viele warten auf Freigabe
+function badge(){const n=ME?.main&&acc.list?acc.list.filter(u=>u.pending).length:0,b=document.querySelector("nav [data-go=prof]");if(n){b.dataset.new=n;b.setAttribute("aria-label",tr("Profil, {0} warten auf Freigabe",n))}else{delete b.dataset.new;b.removeAttribute("aria-label")}}
 async function loadAccts(force){
   const a=acc,me=ME;if(!SRV||!me?.main||!force&&a.list&&Date.now()-a.at<15000)return;
   a.at=Date.now();
-  try{const d=await srv.admin("list");if(acc!==a)return;a.list=d.users;a.bad=false}catch(e){if(acc!==a)return;a.bad=!a.list}
+  try{const d=await srv.admin("list");if(acc!==a)return;a.list=d.users;a.bad=false;badge()}catch(e){if(acc!==a)return;a.bad=!a.list}
   if(!acc.open)renderAccts();
 }
 const pwField=v=>`<label for="aPw">${tr("Passwort")}</label><div class="pwr"><input id="aPw" name="password" value="${v}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="72"${v?"":` placeholder="${tr("bleibt unverändert")}"`}><button type="button" data-gen>${tr("Generieren")}</button></div>`;
 const mailField=v=>`<label for="aMail">${tr("E-Mail-Adresse (freiwillig)")}</label><input id="aMail" name="email" type="email" inputmode="email" value="${esc(v||"")}" autocomplete="off" autocapitalize="none" maxlength="200">`;
-const invite=f=>`${tr("Dein Zugang zum Trainingsplan")}\n${location.origin+location.pathname}\n${tr("Benutzername")}: ${f.username}\n${tr("Passwort")}: ${f.password}`;
+const invite=f=>f.yes?`${tr("Dein Zugang zum Trainingsplan ist freigeschaltet.")}\n${location.origin+location.pathname}\n${tr("Benutzername")}: ${f.username}`:`${tr("Dein Zugang zum Trainingsplan")}\n${location.origin+location.pathname}\n${tr("Benutzername")}: ${f.username}\n${tr("Passwort")}: ${f.password}`;
 function renderAccts(say){
   const box=$("accts");box.hidden=!SRV||!ME?.main;if(box.hidden)return;
-  const L=acc.list,f=acc.fresh;
+  const L=acc.list&&acc.list.filter(u=>!u.pending),W=(acc.list||[]).filter(u=>u.pending),f=acc.fresh;badge();
   box.innerHTML=`<h2>${tr("Benutzer")}</h2>`+
-    (f?`<div class="fresh"><p><b>${tr(f.neu?"{0} ist angelegt.":"Neues Passwort für {0} gespeichert.",esc(f.label))}</b></p><p>${tr("Benutzername")}: <code>${esc(f.username)}</code><br>${tr("Passwort")}: <code>${esc(f.password)}</code></p><p class="hint">${tr("Das Passwort siehst du nur jetzt. Gib es am besten gleich weiter.")}</p><div class="two2"><button type="button" data-share>${tr("Teilen")}</button><button type="button" data-done>${tr("Fertig")}</button></div></div>`:"")+
+    (f?`<div class="fresh"><p><b>${tr(f.yes?"{0} ist freigegeben.":f.neu?"{0} ist angelegt.":"Neues Passwort für {0} gespeichert.",esc(f.label))}</b></p><p>${tr("Benutzername")}: <code>${esc(f.username)}</code>${f.yes?"":`<br>${tr("Passwort")}: <code>${esc(f.password)}</code>`}</p><p class="hint">${tr(f.yes?"Sag am besten gleich Bescheid, dass es losgehen kann.":"Das Passwort siehst du nur jetzt. Gib es am besten gleich weiter.")}</p><div class="two2"><button type="button" data-share>${tr("Teilen")}</button><button type="button" data-done>${tr("Fertig")}</button></div></div>`:"")+
+    (W.length?`<div class="wait"><h3>${tr("Wartet auf Freigabe")}</h3><ul>${W.map(u=>`<li><b>${esc(u.label)}</b><small>${esc(u.username)} · ${esc(u.email||"")}</small><small>${tr("Registriert am {0}",fmtD(iso(new Date(u.created_at))))}</small><div class="two2"><button type="button" class="yes" data-yes="${u.id}" aria-label="${tr("{0} freigeben",esc(u.label))}">${tr("Freigeben")}</button><button type="button" data-no="${u.id}" aria-label="${tr("{0} ablehnen",esc(u.label))}">${tr("Ablehnen")}</button></div></li>`).join("")}</ul></div>`:"")+
     (acc.open==="+"?`<form data-new><label for="aLab">${tr("Name")}</label><input id="aLab" name="label" maxlength="40" autocomplete="off"><label for="aUsr">${tr("Benutzername")}</label><input id="aUsr" name="username" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">${mailField("")}${pwField(newPw())}<label class="keep"><input type="checkbox" name="premium"> ${tr("Mit Premium")}</label><button class="save">${tr("Benutzer anlegen")}</button><button type="button" class="edbtn" data-open="">${tr("Abbrechen")}</button></form>`:"")+
     `<div class="msg" id="aMsg" role="status"></div>`+
     (!L?`<p class="hint">${tr(acc.bad?"Die Liste lädt gerade nicht. Später nochmal öffnen.":"Lade Benutzer …")}</p>`:`<ul>${L.map(u=>{
@@ -2674,6 +2777,16 @@ $("accts").onclick=async ev=>{
     const u=a.list.find(x=>x.id===d.aprem);b.disabled=true;
     try{await srv.admin("premium",{id:u.id,on:!u.premium});if(acc!==a)return;u.premium=!u.premium;renderAccts(tr(u.premium?"{0} hat jetzt Premium.":"{0} hat jetzt kein Premium mehr.",u.label));$("accts").querySelector(`[data-aprem="${u.id}"]`)?.focus()}
     catch(e){b.disabled=false;aSay(tr(ERR(e)))}
+    return;
+  }
+  if(d.yes||d.no){
+    if(d.no&&!d.ok){d.ok="1";b.textContent=tr("Wirklich ablehnen? Nochmal tippen");return}
+    const u=a.list.find(x=>x.id===(d.yes||d.no));b.disabled=true;
+    try{
+      await srv.admin(d.yes?"approve":"delete",{id:u.id});if(acc!==a)return;
+      if(d.yes){u.pending=false;a.fresh={yes:1,label:u.label,username:u.username}}else a.list=a.list.filter(x=>x!==u);
+      a.open="";renderAccts(d.yes?"":tr("{0} ist abgelehnt.",u.label));
+    }catch(e){b.disabled=false;aSay(tr(ERR(e)))}
     return;
   }
   if(d.kill){
