@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trainingstracker</title>
+<meta name="claude:search" content="Ein Trainingstracker für zwei Ganzkörperpläne A und B. Man wählt den Plan, trägt pro Übung und Satz Gewicht und Wiederholungen ein, sieht die Werte vom letzten Training, einen Mini-Verlauf des Gewichts, Warm-up und Cooldown als eigene Einträge und einen YouTube-Link zur Ausführung. Mit eingebautem Pausentimer und Piepton nach jedem Satz. Himmelblau-graues, handyfreundliches Layout wie ein Workout-Log oder Gym-Notizbuch.">
+<script>
+// WEB: eigene Web-App außerhalb von Claude. Schrift, Symbole und Trainings bleiben dann auf eigenem Server bzw. auf dem Gerät.
+const WEB=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+{
+  const add=(rel,href)=>{const l=document.createElement("link");l.rel=rel;l.href=href;document.head.append(l)};
+  if(WEB){
+    add("manifest","manifest.webmanifest");add("apple-touch-icon","icons/icon-180.png");add("icon","icons/icon-192.png");
+    const st=document.createElement("style");
+    st.textContent='@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}@font-face{font-family:Archivo;src:url(fonts/archivo-ext.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}';
+    document.head.append(st);
+  }else add("stylesheet","https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap");
+}
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fb,#14181c);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5b6670,#9aa6b1);--card:light-dark(#e9edf1,#20262c);--line:light-dark(#cfd6dd,#343c44);--acc:#4db8f0;--accLine:#4db8f0;--accInk:#0b2233;--deep:#0b2233;--bad:#d93025}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+/* Kopf in der gewählten Farbe. --title: "plan" im Titel, bei hellen Farben dunkel statt weiß */
+header{--title:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 82%,var(--deep)));color:var(--deep);padding:20px 16px 0;overflow:hidden;z-index:1;box-shadow:0 3px 10px rgb(0 0 0/.22)}
+[data-pale] header{--title:color-mix(in srgb,var(--acc) 38%,var(--deep))}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:min(34px,9.2vw);line-height:1.05;margin:0 0 4px;font-weight:800;font-stretch:115%}
+h1 b{color:var(--title)}
+.sub{color:#12364e;font-size:20px;font-weight:700;margin:0 0 16px}
+.seg{display:grid;grid-template-columns:auto auto auto auto auto;gap:0;margin:0 -16px;padding:0 6px;background:var(--deep);box-shadow:0 0 0 100vmax var(--deep);clip-path:inset(0 -100vmax)}
+body.edit .seg{grid-template-columns:1fr 1fr}
+body.edit .sport{display:none}
+.wod{list-style:none;margin:10px 0 0;padding:0}
+.wod li{padding:8px 0;border-top:1px solid var(--line);font-weight:700}
+.row.w2,.cols.w2{grid-template-columns:1fr 1fr}
+.row.w1,.cols.w1{grid-template-columns:1fr}
+.wowt{font-size:26px;font-weight:800;font-stretch:115%;line-height:1.15;margin:4px 0}
+/* Hebt sich ab: hell ein kräftigeres Grau, dunkel ein helles Grau mit dunkler Schrift */
+#wow{--ink:#14181c;--mut:#46515b;--line:light-dark(#aeb9c3,#b4bec8);background:light-dark(#d0d8e0,#dde3e8);color:var(--ink)}
+#wow .save{margin:14px 0 0}
+#wow .edbtn,.ex .edbtn.dice{margin:10px 0 0}
+.edbtn[hidden]{display:none}
+#goal .edbtn{margin:12px 0 0}
+#goal .duo{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#goal dl{margin:12px 0 0;font-size:15px}
+#goal dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#goal dd{margin:0;font-weight:800;text-align:right}
+#goal .way{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
+#goal .way i{display:block;height:100%;background:var(--acc)}
+#goal .hint{margin-top:10px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:14px 2px;font-weight:800;font-size:13px;font-stretch:105%;white-space:nowrap;color:#c9d2da;border-bottom:4px solid transparent}
+.seg button[aria-pressed=true]{color:#fff;border-color:var(--acc)}
+.seg button:focus-visible{outline:2px solid var(--acc)}
+main{padding:16px}
+.date{display:grid;grid-template-columns:48px 1fr 48px auto;gap:8px;margin-bottom:12px}
+.date button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:700;cursor:pointer}
+.date #dToday{font-size:15px;padding:0 12px}
+.date button:disabled{opacity:.35}
+.date button:focus-visible,.date input:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.date.past input{border:2px solid var(--accLine)}
+.date input{-webkit-appearance:none;appearance:none;width:100%;min-height:48px;text-align:center;font:inherit;font-size:16px;font-weight:700;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.ex{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.ex h2{font-size:19px;margin:0;line-height:1.2;font-weight:800}
+.tgt{display:inline-block;background:var(--acc);color:var(--accInk);font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.hint{color:var(--mut);font-size:13px;margin:4px 0 0}
+/* Eine sanfte Zeichnung rechts oben in jeder Karte, Motiv über data-art (siehe ART) */
+.ex[data-art]{position:relative;isolation:isolate;overflow:hidden}
+.ex[data-art]::after{content:"";position:absolute;z-index:-1;right:-6px;top:22px;width:150px;height:88px;transform:rotate(-6deg);pointer-events:none;background:var(--accLine);opacity:.1;-webkit-mask:var(--art) right center/contain no-repeat;mask:var(--art) right center/contain no-repeat}
+#list .ex[data-art]::after{top:9px;width:112px;height:58px}
+.dayhint{margin:0 0 8px;font-size:14px}
+.ex.sport{margin-top:32px}
+.last{font-size:14px;margin:8px 0 10px;padding:8px 10px;border-left:3px solid var(--accLine);background:var(--bg);border-radius:0 8px 8px 0}
+.last span{color:var(--mut)}
+.trend{margin:4px 0 10px}
+.trend svg{display:block;width:100%;height:56px}
+.trend .tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.trend .tl b{color:var(--ink)}
+.yt{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:8px;min-height:36px}
+.yt::before{content:"";width:0;height:0;border-left:9px solid #e00;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.yt:focus-visible{outline:2px solid var(--acc)}
+.ok{width:48px;height:48px;border-radius:10px;border:2px solid #d93025;background:var(--bg);color:#d93025;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+.ok.on{background:#1e9e4a;border-color:#1e9e4a;color:#fff}
+.ok:focus-visible,.bar button:focus-visible,.go:focus-visible{outline:2px solid var(--ink)}
+.go{display:block;width:100%;margin-top:10px;min-height:48px;border:0;border-radius:10px;background:light-dark(#0b2233,#2b4560);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:calc(69px + env(safe-area-inset-bottom));background:var(--deep);color:#fff;padding:12px 16px;display:none;z-index:5;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.bar.show{display:block}
+.bar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
+.bar .lb{font-size:14px;color:#c9d2da}
+.bar .tm{font-size:44px;font-weight:800;font-stretch:115%;line-height:1;font-variant-numeric:tabular-nums}
+.bar .tm.end{color:var(--acc)}
+.bar .bt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+.bar button{min-height:46px;border-radius:10px;border:0;font:inherit;font-weight:800;font-size:16px;cursor:pointer;background:#2b4560;color:#fff}
+.bar button.sk{background:var(--acc);color:var(--accInk)}
+body.tim main{padding-bottom:170px}
+.row{display:grid;grid-template-columns:3.2em 1fr 1fr 48px;gap:8px;align-items:center;margin-top:8px}
+.row label{font-size:13px;color:var(--mut);font-weight:700}
+.row input{width:100%;font:inherit;font-size:18px;font-weight:700;text-align:center;padding:10px 4px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row input{border:2px solid #d93025}
+.cols.l,.row.l{grid-template-columns:1fr 1fr 1fr}
+.row.l label,.row.l>span,.cols.l>span:first-child,.cols.l>span:last-child{display:none}
+.row input.n,.row input.o{border:1px solid var(--line);background:var(--bg)}
+.row input.v,.row input.o.v{border-color:#1e9e4a;background:light-dark(#eefaf2,#132a1c)}
+.row input:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.cols{display:grid;grid-template-columns:3.2em 1fr 1fr 48px;gap:8px;font-size:12px;color:var(--mut);margin-top:6px;text-align:center}
+.cols.b,.row.b{grid-template-columns:3.2em 1fr 48px}
+.addset{all:unset;cursor:pointer;margin-top:10px;font-size:14px;font-weight:700;color:var(--mut);padding:8px 0;min-height:28px}
+.addset:focus-visible{outline:2px solid var(--acc)}
+.edbtn{display:block;width:100%;min-height:48px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.edbtn:disabled{opacity:.5}
+.edbtn:focus-visible,.mv button:focus-visible{outline:2px solid var(--acc)}
+.ed label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-top:10px}
+.ed input:not([type=checkbox]),.ed select{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);padding:10px;min-height:46px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ed input:focus,.ed select:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.ed .two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.ed .keep{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:14px}
+.ed .keep[hidden]{display:none}
+.ed .keep input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.mv{display:flex;gap:8px;margin-top:12px}
+.mv button{min-height:44px;min-width:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.mv button:disabled{opacity:.35}
+.mv .rm{margin-left:auto;padding:0 14px;color:var(--bad)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
+.sw button{height:46px;border:3px solid transparent;border-radius:10px;cursor:pointer;font-size:20px;font-weight:800;color:#0b2233}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.sw button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ed p{margin:6px 0 0;font-size:15px}
+.ed .save{margin-top:16px}
+#backup[hidden],#hello[hidden]{display:none}
+#backup p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+header .wrap{display:flow-root;position:relative;z-index:1}
+/* Motiv zum Training, sitzt zwischen Name und Reitern und nimmt die gewählte Farbe an */
+#scene{height:104px;margin:-44px -16px 0;position:relative;z-index:-1;--i1:color-mix(in srgb,var(--acc) 72%,#fff);--i2:color-mix(in srgb,var(--acc) 70%,var(--deep));--i3:var(--deep);--i4:#fff}
+#scene svg{display:block;width:100%;height:100%;overflow:visible}
+body[data-view=train] header::before{display:none}
+.ava{position:absolute;right:0;top:0;width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.ava:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.edit .ava{pointer-events:none}
+.pic{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:10px}
+.pic .ava{position:static;width:84px;height:84px;cursor:default}
+.pic .ava svg{width:42px;height:42px}
+.pic .edbtn{margin:0 0 8px}
+.view{display:none}
+body[data-view=home] .v-home,body[data-view=train] .v-train,body[data-view=hist] .v-hist,body[data-view=prem] .v-prem,body[data-view=prof] .v-prof{display:block}
+body[data-view=home] .date.v-home,body[data-view=train] .date.v-train{display:grid}
+#dateBar[hidden]{display:none}
+body[data-view=train] .seg.v-train{display:grid}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+/* Leiste unten: erhabene Tasten mit Trennstrichen, die aktive wirkt eingedrückt */
+nav{--n1:light-dark(#fff,#2f3942);--n2:light-dark(#dfe7ee,#1d242b);--g1:light-dark(#aebac5,#0a0d10);--g2:light-dark(#fff,#46525d);position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--n2);border-top:1px solid var(--g1);box-shadow:0 -6px 16px rgb(0 0 0/.28);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{all:unset;box-sizing:border-box;cursor:pointer;height:68px;display:grid;place-content:center;justify-items:center;gap:3px;color:light-dark(#3f4d59,#c9d2da);font-size:min(12px,3vw);font-weight:700;background:linear-gradient(var(--n1),var(--n2));box-shadow:inset 0 2px 0 var(--g2),inset 0 -3px 0 rgb(0 0 0/.12);border-left:1px solid var(--g2);border-right:1px solid var(--g1)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Premium: für alle ausgegraut, mit kleinem Schloss am Stern */
+nav .locked{position:relative}
+nav .locked:not([aria-current]) span{opacity:.45}
+nav .locked:not([aria-current]) svg{fill:#f3cf62;stroke:light-dark(#b07d12,#d9a935)}
+nav .locked[aria-current]{background:var(--gold)}
+nav .locked::after{content:"";position:absolute;left:calc(50% + 7px);top:9px;width:13px;height:14px;background:currentColor;opacity:.75;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat;--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 14'%3E%3Cpath d='M3.500 7V4.500a3 3 0 0 1 6 0V7' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='1' y='6' width='11' height='8' rx='2'/%3E%3C/svg%3E")}
+.prem p{margin:6px 0 0;font-size:15px}.prem ul{margin:8px 0 0;padding-left:20px;font-weight:700}
+#auto h4{margin:16px 0 4px;font-size:17px}
+#auto .edbtn{margin:12px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}
+.chips button:focus-visible{outline:2px solid var(--ink)}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+.plist li>span:first-child{flex:1}.plist .tgt{margin:0;white-space:nowrap}
+.plist button{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.which{grid-template-columns:1fr 1fr!important;margin-top:12px!important}
+nav button[aria-current=page]{color:var(--accInk);background:var(--acc);box-shadow:inset 0 4px 8px rgb(0 0 0/.35)}
+nav button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+body.edit nav{display:none}
+.next .day{font-size:15px;font-weight:700;color:var(--mut);margin:0}
+.next .pn{font-size:38px;font-weight:800;font-stretch:115%;line-height:1.1;margin:2px 0 4px}
+.next[hidden]{display:none}
+.next .info{margin:6px 0 10px;padding:10px 12px;border-left:3px solid var(--accLine);background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
+.next .edbtn{margin:12px 0 0}
+textarea{display:block;width:100%;min-height:76px;margin-top:4px;padding:10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.noteq{margin:8px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.noteq b{color:var(--mut);font-size:13px}
+.notebox label{font-size:13px;font-weight:700;color:var(--mut)}
+.next .save{margin:14px 0 0}
+.next label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-top:12px}
+.next select{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px;font:inherit;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.next select:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.kg{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.kg input{font:inherit;font-size:18px;font-weight:700;padding:10px 12px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.kg input:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.kg button{border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font:inherit;font-weight:800;padding:0 18px;cursor:pointer}
+.kg button:focus-visible{outline:2px solid var(--ink)}
+.big{font-size:38px;font-weight:800;font-stretch:115%;line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}
+.days button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.days button[aria-pressed=true]{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}
+.lang{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.lang button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0 2px;font-size:min(15px,4.2vw)}
+.lang button[aria-pressed=true]{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}
+.lang button:focus-visible,.days button:focus-visible{outline:2px solid var(--ink)}
+body.edit .normal{display:none}
+body:not(.edit) .editonly{display:none}
+.save{display:block;width:100%;border:0;border-radius:12px;background:var(--acc);color:var(--accInk);font:inherit;font-size:19px;font-weight:800;padding:16px;cursor:pointer;margin:8px 0 6px}
+.save,.pats button{--pc:rgb(255 255 255/.38)}
+header{position:relative}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;--pc:rgb(255 255 255/.4);-webkit-mask:linear-gradient(250deg,#000,transparent 75%);mask:linear-gradient(250deg,#000,transparent 75%)}
+.p-fade,[data-pat=fade] .save,[data-pat=fade] header::before{background-image:linear-gradient(110deg,transparent 15%,var(--pc) 60%,var(--pc))}
+.p-dots,[data-pat=dots] .save,[data-pat=dots] header::before{background-image:radial-gradient(var(--pc) 3px,transparent 3.5px);background-size:16px 16px}
+.p-lines,[data-pat=lines] .save,[data-pat=lines] header::before{background-image:repeating-linear-gradient(135deg,var(--pc) 0 6px,transparent 6px 16px)}
+.p-check,[data-pat=check] .save,[data-pat=check] header::before{background-image:linear-gradient(90deg,var(--pc) 50%,transparent 50%),linear-gradient(var(--pc) 50%,transparent 50%);background-size:20px 20px}
+.p-zig,[data-pat=zig] .save,[data-pat=zig] header::before{background-image:linear-gradient(135deg,var(--pc) 25%,transparent 25%),linear-gradient(225deg,var(--pc) 25%,transparent 25%);background-size:16px 16px}
+.pats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.pats button{min-height:46px;border:3px solid transparent;border-radius:10px;background-color:var(--acc);background-origin:border-box;color:#0b2233;font:inherit;font-size:14px;font-weight:800;padding:0 4px;cursor:pointer}
+.pats button[aria-pressed=true]{border-color:var(--ink)}
+.pats button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.save:disabled{opacity:.5}
+/* Login vor der App (Film: siehe FILM im Skript): solange niemand angemeldet ist, bleibt alles andere ausgeblendet */
+#login{display:none;min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;padding:min(180px,24vh) 16px max(20px,26vh - 110px,env(safe-area-inset-bottom));align-content:end;justify-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 72%,var(--deep)));--i1:color-mix(in srgb,var(--acc) 72%,#fff);--i2:color-mix(in srgb,var(--acc) 70%,var(--deep));--i3:var(--deep);--i4:#fff}
+body.out #login{display:grid}
+body.out>:is(header,main,nav,.bar){display:none!important}
+#film{position:absolute;inset:0;width:100%;height:100%;opacity:.78;filter:saturate(.84)}
+#login::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(light-dark(rgb(255 255 255/.16),rgb(10 16 22/.4)),light-dark(rgb(255 255 255/.16),rgb(10 16 22/.4)) 45%,light-dark(rgb(255 255 255/.45),rgb(10 16 22/.7)))}
+.lbox{width:100%;max-width:390px;background:var(--bg);border-radius:18px;padding:22px 18px 10px;box-shadow:0 10px 30px rgb(0 0 0/.28);position:relative;z-index:2}
+.lt{font-size:min(32px,8.6vw);line-height:1.1;font-weight:800;font-stretch:115%;margin:0 0 10px}.lt b{color:var(--accLine)}
+.lbox label{display:block;margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--mut)}
+.lbox input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:0 14px}
+.lbox input:focus{outline:2px solid var(--accLine);outline-offset:1px}
+.lbox .save{margin-top:18px}
+#acct p{margin:0 0 10px}#acct .edbtn{margin:0}
+/* Premium in Gold, unabhängig von der gewählten Farbe. Glanz läuft selten über Kopf und Knöpfe, Funkeln im Kopf */
+:root{--gold:linear-gradient(115deg,#c98f17,#f3cf62 28%,#fff1b8 46%,#eec04a 62%,#c88c14)}
+body[data-view=prem]{--acc:#efc34f;--accLine:light-dark(#a87409,#f0c95c);--accInk:#2b1c02;--deep:#2b1c02;--card:light-dark(#fbf3dc,#29241a);--line:light-dark(#e2d2a4,#4d432c)}
+body[data-view=prem] header{--title:#6d4600;background:var(--gold)}
+body[data-view=prem] .sub{color:#4a3104}
+body[data-view=prem] :is(header::before,.v-prem .save){--shine:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.75) 50%,transparent 60%)}
+body[data-view=prem] header::before{-webkit-mask:none;mask:none;background:var(--shine) 130% 0/300% 100% no-repeat;animation:shine 7s ease-in-out infinite}
+body[data-view=prem] .v-prem .save{background:var(--shine) 130% 0/300% 100% no-repeat,var(--gold);box-shadow:0 2px 8px rgb(168 116 9/.35);animation:shine 7s ease-in-out 1s infinite}
+@keyframes shine{0%,70%{background-position:130% 0,0 0}100%{background-position:-30% 0,0 0}}
+.v-prem .ex{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--gold) border-box}
+.v-prem .ex[data-art]::after{opacity:.13}
+.v-prem :is(.chips,.days,.lang) button[aria-pressed=true]{background:linear-gradient(#f8dc86,#e6b53c)}
+.tier{display:none;margin:-2px 0 2px;font-size:min(30px,8.2vw);line-height:1.1;font-weight:800;font-stretch:115%;color:#6d4600}
+body[data-view=prem] .tier{display:block}
+#glit{position:absolute;right:62px;top:-6px;width:150px;height:78px;pointer-events:none;fill:#fff;display:none}
+body[data-view=prem] #glit{display:block}
+#glit path{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
+#glit path:nth-child(2n){animation-delay:-1.1s}#glit path:nth-child(3n){animation-delay:-2.1s}
+@keyframes twinkle{50%{transform:scale(.35);opacity:.35}}
+@media (prefers-reduced-motion:reduce){body[data-view=prem] :is(header::before,.save),#glit path{animation:none!important}}
+.save:focus-visible{outline:3px solid var(--ink)}
+.msg{text-align:center;font-size:14px;min-height:22px;color:var(--mut)}
+h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line);padding:12px 0}
+.hist summary{cursor:pointer;display:flex;gap:10px;align-items:center;min-height:32px}
+.hist .pl{background:var(--deep);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:13px}
+:root[data-theme=dark] .hist .pl{background:var(--acc);color:#0b2233}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hist .pl{background:var(--acc);color:#0b2233}}
+.hist .d{font-weight:700}
+.det{font-size:14px;margin:8px 0 0;display:grid;gap:4px}
+.det div{display:grid;grid-template-columns:1fr auto;gap:8px}
+.det span{color:var(--mut)}
+.del{margin-top:10px;font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--bad);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+.empty{color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:12px;margin:24px 0 8px;text-align:center}
+.note.ver{margin:0 0 4px;font-weight:700}
+.log{font-size:14px;margin-bottom:16px}
+.log summary{width:max-content;margin:0 auto;padding:10px 12px;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.log summary:focus-visible{outline:2px solid var(--accLine)}
+#logList{background:var(--card);border-radius:14px;padding:4px 14px 12px;margin-top:4px}
+.log h4{font-size:16px;margin:12px 0 0}
+.log h4 span{color:var(--mut);font-size:13px;margin-left:4px}
+.log ul{margin:4px 0 0;padding-left:20px}
+</style>
+</head>
+<body data-view="home" class="out">
+<form id="login" novalidate>
+<canvas id="film" aria-hidden="true"></canvas>
+<div class="lbox">
+<h2 class="lt" id="loT"></h2>
+<label for="loU">Benutzername</label><input id="loU" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+<label for="loP">Passwort</label><input id="loP" type="password" autocomplete="current-password" maxlength="60">
+<button class="save" id="loGo">Einloggen</button>
+<div class="msg" id="loMsg" role="alert"></div>
+</div>
+</form>
+<header><div class="wrap">
+<button id="ava" class="ava" aria-label="Profilbild"></button>
+<h1>Trainings<b>plan</b></h1>
+<p class="tier">Premium</p>
+<p class="sub" id="who"></p>
+<svg id="glit" viewBox="0 0 150 78" aria-hidden="true"><path d="M136 11Q136 20 145 20Q136 20 136 29Q136 20 127 20Q136 20 136 11z"/><path d="M112 44Q112 50 118 50Q112 50 112 56Q112 50 106 50Q112 50 112 44z"/><path d="M88 58Q88 66 96 66Q88 66 88 74Q88 66 80 66Q88 66 88 58z"/><path d="M142 57Q142 62 147 62Q142 62 142 67Q142 62 137 62Q142 62 142 57z"/><path d="M56 66Q56 70 60 70Q56 70 56 74Q56 70 52 70Q56 70 56 66z"/><path d="M104 8Q104 12 108 12Q104 12 104 16Q104 12 100 12Q104 12 104 8z"/><path d="M20 56Q20 62 26 62Q20 62 20 68Q20 62 14 62Q20 62 20 56z"/></svg>
+<div class="view v-train" id="scene" aria-hidden="true"></div>
+<div class="seg view v-train" role="group" aria-label="Training wählen" id="seg">
+<button id="bA" data-plan="A">PLAN A</button>
+<button id="bB" data-plan="B">PLAN B</button>
+<button class="sport" data-plan="swim">SCHWIMMEN</button>
+<button class="sport" data-plan="bike">RAD</button>
+<button class="sport" data-plan="wow" aria-label="Workout of the Week">WOW</button>
+</div>
+</div></header>
+<main class="wrap">
+<section class="ex ed view v-home" id="hello" data-art="bar" hidden>
+<h2>Willkommen!</h2>
+<p>Hier trackst du dein Training. Plan A und B sind ein Beispiel, das du unter „Training“ komplett anpassen kannst. Schwimmen und Radfahren gibt es dort auch.</p>
+<p id="hTip"><b>Tipp:</b> Leg die Seite zuerst auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“) und starte sie von dort. Dein Verlauf gehört zu dem Symbol, über das du trainierst.</p>
+<label for="hName">Wie heißt du?</label><input id="hName" maxlength="40" autocomplete="given-name">
+<label>Deine Farbe</label><div class="sw" id="hCol"></div>
+<label>An welchen Tagen trainierst du?</label><p class="hint dayhint">Tippe die Tage an, an denen du trainierst. Farbig markierte Tage sind deine Trainingstage, alle anderen sind automatisch Rest Days.</p><div class="days" id="hDays"></div>
+<button class="save" id="hGo">Los geht's</button>
+<div class="msg" id="hMsg" role="status"></div>
+</section>
+<div class="date normal view v-home v-train" id="dateBar">
+<button id="dPrev" aria-label="Ein Tag zurück">‹</button>
+<input type="date" id="dt" aria-label="Datum">
+<button id="dNext" aria-label="Ein Tag vor">›</button>
+<button id="dToday">Heute</button>
+</div>
+<div class="view v-home">
+<section class="ex next" id="next"></section>
+<section class="ex" data-art="scale">
+<h2>Körpergewicht</h2>
+<div id="kgNow"></div>
+<div class="kg"><input id="kg" inputmode="decimal" maxlength="6" placeholder="Heute, z. B. 82,5" aria-label="Körpergewicht heute in kg" autocomplete="off"><button id="kgSave">Eintragen</button></div>
+<div class="msg" id="kgMsg" role="status"></div>
+</section>
+<section class="ex" id="wow" data-art="watch"></section>
+</div>
+<div class="view v-train">
+<button class="edbtn normal" id="edit" disabled>Plan bearbeiten</button>
+<div id="list"></div>
+<div class="editonly">
+<button class="edbtn" id="edAdd">+ Übung hinzufügen</button>
+<button class="save" id="edSave">Plan speichern</button>
+<button class="edbtn" id="edCancel">Abbrechen</button>
+<button class="edbtn" id="edReset">Ausgangsplan laden</button>
+</div>
+<section class="ex normal notebox"><label for="note1">Bemerkung (freiwillig)</label><textarea id="note1" maxlength="300" placeholder="z. B. Knie hat gezwickt, nächstes Mal mehr Gewicht"></textarea></section>
+<button class="save normal" id="save">Training speichern</button>
+<div class="msg" id="msg" role="status"></div>
+</div>
+<div class="view v-prem">
+<section class="ex prem" id="tease" data-art="target"></section>
+<section class="ex ed" id="goal" data-art="target" hidden></section>
+<section class="ex ed" id="auto" data-art="bar" hidden></section>
+</div>
+<div class="view v-hist">
+<h3>Trainings</h3>
+<ul class="hist" id="hist"><li class="empty">Lade Verlauf …</li></ul>
+<h3>Körpergewicht</h3>
+<ul class="hist" id="kgHist"></ul>
+</div>
+<div class="bar" id="bar" role="timer" aria-live="off"><div class="in"><div><div class="lb" id="tl">Pause</div><div class="tm" id="tm">2:00</div></div><div></div><div class="bt"><button id="m15">−15 s</button><button id="p15">+15 s</button><button class="sk" id="skip">Überspringen</button></div></div></div>
+<div class="view v-prof">
+<section class="ex ed" data-art="kb">
+<h2>Profil</h2>
+<div class="pic"><div class="ava" id="picNow"></div><div>
+<button class="edbtn" id="picSet">Bild wählen</button>
+<button class="edbtn" id="picDel" hidden>Bild entfernen</button>
+</div></div>
+<input type="file" id="picFile" accept="image/*" hidden>
+<div class="msg" id="picMsg" role="status"></div>
+<label for="pName">Name</label><input id="pName" maxlength="40" autocomplete="off">
+<label>Farbe</label><div class="sw" id="pCol"></div>
+<label>Muster</label><div class="pats" id="pPat"></div>
+<label>Sprache</label><div class="lang" id="pLang"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">Englisch</button><button type="button" data-lang="ro">Rumänisch</button></div>
+</section>
+<section class="ex ed sport" data-art="bike">
+<h2>Trainingstage und Rest Days</h2>
+<label>An welchen Tagen trainierst du?</label><p class="hint dayhint">Tippe die Tage an, an denen du trainierst. Farbig markierte Tage sind deine Trainingstage, alle anderen sind automatisch Rest Days.</p><div class="days" id="pDays"></div>
+</section>
+<button class="save" id="pSave">Alles speichern</button>
+<div class="msg" id="pMsg" role="status"></div>
+<section id="backup" hidden>
+<h3>Backup</h3>
+<p>Dein Training liegt nur auf diesem Gerät. Mit einem Backup kannst du es sichern oder auf ein neues Handy mitnehmen.</p>
+<button class="edbtn" id="bkSave">Backup speichern</button>
+<button class="edbtn" id="bkLoad">Backup laden</button>
+<input type="file" id="bkFile" accept=".json,application/json" hidden>
+<div class="msg" id="bkMsg" role="status"></div>
+</section>
+<section id="acct" class="ex"><p id="acctT"></p><button class="edbtn" id="logout">Abmelden</button></section>
+<p class="note" id="note">Gespeichert wird in deinem Claude-Konto, sichtbar nur für dich.</p>
+<p class="note ver" id="ver"></p>
+<details class="log" id="log"><summary>Änderungsprotokoll</summary><div id="logList"></div></details>
+</div>
+</main>
+<nav id="nav" aria-label="Bereiche"><div class="in"><button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-go="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg><span>Training</span></button><button data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>Verlauf</span></button><button data-go="prem" class="locked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z"/></svg><span>Premium</span></button><button data-go="prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.500 8-6.500s8 2.500 8 6.500"/></svg><span>Profil</span></button></div></nav>
+<script>
+{
+// Ausgangsplan. Ein selbst angepasster Plan liegt in der Datenbank unter settings/plan.
+// k ist der Schlüssel zum Verlauf einer Übung und darf sich nie ändern.
+/* Benutzer für die Testphase. Das ist KEIN echter Schutz: Die Prüfung läuft im Browser und lässt sich umgehen.
+   main nutzt die bisherigen Speicherorte, alle anderen liegen unter users/<id>/. id nie ändern, daran hängen die Daten. premium schaltet den Premium-Bereich frei.
+   h = SHA-256 von "trainingsplan:<id>:<Passwort>" */
+const USERS=[
+{id:"admin",label:"Admin",name:"Mein Plan",main:1,premium:1,h:"40fb3ed77b603d2ed9fd4633de61a204ac61f07364e0d692bca4d072170594c7"},
+{id:"philipp",label:"Philipp",name:"Philipp",h:"ef8a032d800b5be50110ec952ab52af895cec23faece4aa4cba313ce3b79b0fe"}
+];
+let ME=null;
+const isNew=()=>WEB||!!ME&&!ME.main;
+const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainingsplan-"+k);v===null?localStorage.removeItem("trainingsplan-"+k):localStorage.setItem("trainingsplan-"+k,v)}catch(e){return null}};
+// Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
+// Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
+const LOG=[
+{v:"0.1.0",d:"2026-12-23",x:[["Start des Alpha-Tests: Die App gibt es jetzt auch als Web-App fürs Handy","Start of the alpha test: the app is now also available as a web app for your phone","Începe testul alfa: aplicația este disponibilă acum și ca aplicație web pentru telefon"]]},
+{v:"0.0.9",d:"2026-12-23",x:[["Login-Film softer und mit neuer Szene am Latzug, Anmeldefeld sitzt höher","Softer login film with a new lat pulldown scene, login box sits higher","Film mai discret la conectare, cu o scenă nouă la aparat, iar câmpul de conectare este mai sus"]]},
+{v:"0.0.8",d:"2026-12-23",x:[["Sanfter Film im Login mit Gewichtheben, Radfahren in den Bergen, Schwimmen und Laufen","Soft film on the login screen with weightlifting, cycling in the mountains, swimming and running","Film discret pe ecranul de conectare: haltere, ciclism la munte, înot și alergare"]]},
+{v:"0.0.7",d:"2026-12-23",x:[["Login vor der App, jeder Benutzer hat eigene Trainings, Pläne und Einstellungen","Login before the app, each user has their own workouts, plans and settings","Conectare înainte de aplicație, fiecare utilizator are propriile antrenamente, planuri și setări"],["Abmelden im Profil","Log out in your profile","Deconectare din profil"],["Überschrift „Trainingsplan Premium“ im Premium-Bereich","“Training plan Premium” heading in the Premium area","Titlul „Antrenament Premium” în zona Premium"]]},
+{v:"0.0.6",d:"2026-12-23",x:[["Premium-Bereich in Gold mit Glanz und Funkeln","Premium area in gold with shine and sparkle","Zona Premium în auriu, cu luciu și sclipiri"]]},
+{v:"0.0.5",d:"2026-12-23",x:[["Premium-Bereich unten in der Leiste, noch ausgegraut","Premium area in the bottom bar, still greyed out","Zona Premium în bara de jos, încă dezactivată"],["Zielrechner liegt jetzt im Premium-Bereich","The goal calculator is now in the Premium area","Calculatorul de obiectiv este acum în zona Premium",1],["Automatischer Trainingsplan, umschaltbar mit deinem eigenen Plan","Automatic training plan, switchable with your own plan","Plan de antrenament automat, pe care îl poți alterna cu planul tău",1]]},
+{v:"0.0.4",d:"2026-12-23",x:[["Sanfte Sportzeichnungen in den Karten","Soft sports drawings on the cards","Desene sportive discrete pe carduri"],["Sprachnamen in der jeweiligen Sprache","Language names shown in the current language","Numele limbilor afișate în limba aleasă"]]},
+{v:"0.0.3",d:"2026-12-23",x:[["Rumänisch als dritte Sprache","Romanian as a third language","Română ca a treia limbă"]]},
+{v:"0.0.2",d:"2026-12-23",x:[["Änderungsprotokoll im Profil","Changelog in your profile","Istoricul versiunilor în profil"]]},
+{v:"0.0.1",d:"2026-12-23",x:[
+["Plan A und B mit Pausentimer und Verlauf, selbst bearbeitbar","Plan A and B with rest timer and history, fully editable","Planurile A și B cu pauză cronometrată și istoric, complet modificabile"],
+["Schwimmen, Radfahren und Workout of the Week","Swimming, cycling and Workout of the Week","Înot, ciclism și Workout of the Week"],
+["Körpergewicht, Rest Days und Nachtragen","Body weight, rest days and logging for past days","Greutate corporală, zile de odihnă și completarea zilelor trecute"],
+["Zielrechner für Kalorien und Wunschgewicht","Goal calculator for calories and target weight","Calculator pentru calorii și greutatea dorită",1],
+["Deutsch und Englisch","German and English","Germană și engleză"],
+["12 Farben, 5 Muster und neues Design mit Sportmotiven","12 colours, 5 patterns and a new design with sports artwork","12 culori, 5 modele și un design nou cu desene sportive"]]}
+];
+// Für die Testphase. In der offiziellen Version auf false setzen.
+const SHOW_LOG=true;
+const COLORS=[["#4db8f0","Himmelblau"],["#5fcf80","Grün"],["#ffd43b","Gelb"],["#ffa94d","Orange"],["#f783ac","Pink"],["#b197fc","Violett"],
+["#a9d6f5","Babyblau",1],["#a8e6cf","Mint",1],["#fbe7a1","Vanille",1],["#ffcba4","Pfirsich",1],["#f9c0d0","Rosé",1],["#d3c4f7","Flieder",1]];
+// Muster liegen über der Farbe: auf den großen Knöpfen und dezent im Kopfbereich
+const PATS=[["","Ohne"],["fade","Farbverlauf"],["dots","Punkte"],["lines","Streifen"],["check","Karos"],["zig","Zacken"]];
+const START={
+A:[
+{k:"warmup",n:"Warm-up: Bike oder Rower",t:"5 Min",s:1,c:1,y:"Concept2 Rudern Technik",h:"Locker starten, Puls langsam hoch"},
+{k:"squat",n:"Kniebeugen",t:"3 x 8",s:3},
+{k:"pullover",y:"Kurzhantel Pullover",n:"Kurzhantel-Pullover",t:"3 x 10",s:3,h:"Arme fast gestreckt"},
+{k:"bench",n:"Bankdrücken",t:"3 x 8",s:3},
+{k:"bbrow",n:"Langhantel-Rudern",t:"3 x 8",s:3,h:"Stoppen, wenn der Ellenbogen zieht"},
+{k:"swing",y:"Kettlebell Swing",n:"Kettlebell-Swings",t:"3 x 12",s:3},
+{k:"abwheel",y:"Ab Wheel Rollout",n:"Ab-Wheel Rollouts",t:"3 x 8",s:3,b:1,h:"Erst kniend, Rücken rund"},
+{k:"cooldown",n:"Cooldown: Bike oder Rower",t:"5 Min",s:1,c:1,y:"Concept2 BikeErg Einstellung",h:"Ganz locker ausfahren"}
+],
+B:[
+{k:"warmup",n:"Warm-up: Bike oder Rower",t:"5 Min",s:1,c:1,y:"Concept2 Rudern Technik",h:"Locker starten, Puls langsam hoch"},
+{k:"deadlift",n:"Kreuzheben",t:"3 x 6",s:3,h:"Zughilfen, wenn der Griff reizt"},
+{k:"bandpull",y:"Straight Arm Pulldown Band",n:"Straight-Arm Pulldown (Band)",t:"3 x 12",s:3,h:"Band oben an die Klimmzugstange"},
+{k:"bench",n:"Bankdrücken",t:"3 x 8",s:3},
+{k:"ohp",n:"Schulterdrücken",t:"3 x 8",s:3},
+{k:"pushup",n:"Liegestütze",t:"3 x max",s:3,b:1},
+{k:"deadbug",y:"Dead Bug Übung",n:"Dead Bug",t:"3 x 10 / Seite",s:3,b:1},
+{k:"cooldown",n:"Cooldown: Bike oder Rower",t:"5 Min",s:1,c:1,y:"Concept2 BikeErg Einstellung",h:"Ganz locker ausfahren"}
+]};
+/* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
+let LANG="de";
+const EN={"Benutzername":"Username",
+"Passwort":"Password",
+"Einloggen":"Log in",
+"Abmelden":"Log out",
+"Angemeldet als {0}":"Logged in as {0}",
+"Benutzername oder Passwort stimmt nicht.":"Wrong username or password.",
+"Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen":"Unsaved entries will be lost. Tap again",
+"Premium A":"Premium A",
+"Premium B":"Premium B",
+"Vorschau: Diesen Bereich kannst im Moment nur du nutzen. Für alle anderen ist er ausgegraut.":"Preview: only you can use this area right now. For everyone else it is greyed out.",
+"Daran arbeiten wir noch. Diese Funktionen sind geplant:":"We're still working on this. These features are planned:",
+"Dein eigener Plan und das Workout of the Week bleiben kostenlos.":"Your own plan and the Workout of the Week stay free.",
+"Automatischer Trainingsplan":"Automatic training plan",
+"Tauschen":"Swap",
+"{0} tauschen":"Swap {0}",
+"Oberkörper und Unterkörper im Wechsel":"Upper and lower body, alternating",
+"Zwei Ganzkörperpläne im Wechsel":"Two full-body plans, alternating",
+"Die Regeln sind noch nicht von einem Trainer geprüft. Mit Schmerzen oder nach einer Verletzung sprich vorher mit deinem Arzt.":"A trainer hasn't reviewed these rules yet. If you're in pain or recovering from an injury, talk to your doctor first.",
+"Plan übernehmen":"Use this plan",
+"Antworten ändern":"Change answers",
+"Was ist dein Ziel?":"What's your goal?",
+"Abnehmen":"Lose weight",
+"Muskeln aufbauen":"Build muscle",
+"Fit bleiben":"Stay fit",
+"Wie viel Erfahrung hast du mit Krafttraining?":"How much strength training experience do you have?",
+"Anfänger":"Beginner",
+"Fortgeschritten":"Advanced",
+"Welche Geräte hast du? Ohne Auswahl trainierst du mit dem Körpergewicht.":"What equipment do you have? If you choose nothing, you train with your body weight.",
+"Langhantel und Rack":"Barbell and rack",
+"Kurzhanteln":"Dumbbells",
+"Kettlebell":"Kettlebell",
+"Bank":"Bench",
+"Klimmzugstange":"Pull-up bar",
+"Widerstandsband":"Resistance band",
+"Bike oder Rower":"Bike or rower",
+"Hast du Beschwerden? Dann lassen wir belastende Übungen weg.":"Any aches or problems? We'll leave out the exercises that strain them.",
+"Knie":"Knee",
+"Rücken":"Back",
+"Schulter":"Shoulder",
+"Ellenbogen":"Elbow",
+"Plan vorschlagen":"Suggest a plan",
+"Beantworte ein paar Fragen und die App stellt dir einen Trainingsplan zusammen. Dein eigener Plan A und B bleibt dabei erhalten.":"Answer a few questions and the app puts together a training plan for you. Your own plan A and B stays as it is.",
+"Plan erstellen":"Create plan",
+"Welcher Plan gilt gerade?":"Which plan is active?",
+"Eigener Plan":"Own plan",
+"Premium-Plan":"Premium plan",
+"Übungen tauschen":"Swap exercises",
+"Neuen Plan erstellen":"Create a new plan",
+"Bitte Ziel und Erfahrung auswählen.":"Please choose your goal and experience.",
+"Bitte höchstens 5 Tage wählen, damit du genug Erholung hast.":"Please choose 5 days at most, so you get enough recovery.",
+"Dein Premium-Plan gilt ab jetzt.":"Your Premium plan is now active.",
+"Deutsch":"German",
+"Englisch":"English",
+"Rumänisch":"Romanian",
+"Name":"Name",
+"Training":"Training",
+"Home":"Home",
+"Profilbild":"Profile picture",
+"Training wählen":"Choose workout",
+"SCHWIMMEN":"SWIM",
+"RAD":"BIKE",
+"Willkommen!":"Welcome!",
+"Hier trackst du dein Training. Plan A und B sind ein Beispiel, das du unter „Training“ komplett anpassen kannst. Schwimmen und Radfahren gibt es dort auch.":"Track your workouts here. Plan A and B are examples you can fully customise under “Training”. Swimming and cycling are there too.",
+"Tipp:":"Tip:",
+"Leg die Seite zuerst auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“) und starte sie von dort. Dein Verlauf gehört zu dem Symbol, über das du trainierst.":"First add this page to your home screen (Share, then “Add to Home Screen”) and open it from there. Your history belongs to the icon you train with.",
+"Wie heißt du?":"What's your name?",
+"Deine Farbe":"Your colour",
+"An welchen Tagen trainierst du?":"Which days do you train?",
+"Los geht's":"Let's go",
+"Ein Tag zurück":"Previous day",
+"Ein Tag vor":"Next day",
+"Datum":"Date",
+"Heute":"Today",
+"Gestern":"Yesterday",
+"Morgen":"Tomorrow",
+"Körpergewicht":"Body weight",
+"Eintragen":"Add",
+"Plan bearbeiten":"Edit plan",
+"+ Übung hinzufügen":"+ Add exercise",
+"Plan speichern":"Save plan",
+"Abbrechen":"Cancel",
+"Ausgangsplan laden":"Load original plan",
+"Bemerkung (freiwillig)":"Note (optional)",
+"z. B. Knie hat gezwickt, nächstes Mal mehr Gewicht":"e.g. knee was sore, more weight next time",
+"Training speichern":"Save workout",
+"Trainings":"Workouts",
+"Lade Verlauf …":"Loading history …",
+"Pause":"Rest",
+"Überspringen":"Skip",
+"Profil":"Profile",
+"Bild wählen":"Choose picture",
+"Bild ändern":"Change picture",
+"Bild entfernen":"Remove picture",
+"Farbe":"Colour",
+"Trainingstage und Rest Days":"Training days and rest days",
+"Alles speichern":"Save everything",
+"Sprache":"Language",
+"Dein Training liegt nur auf diesem Gerät. Mit einem Backup kannst du es sichern oder auf ein neues Handy mitnehmen.":"Your workouts are stored only on this device. Use a backup to keep them safe or move them to a new phone.",
+"Backup speichern":"Save backup",
+"Backup laden":"Load backup",
+"Bereiche":"Sections",
+"Verlauf":"History",
+"Gespeichert wird in deinem Claude-Konto, sichtbar nur für dich.":"Saved in your Claude account, visible only to you.",
+"Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.":"Saved only on this device. Nobody else can see your workouts.",
+"Schwimmen":"Swimming",
+"Radfahren":"Cycling",
+"Mein Plan":"My plan",
+"Babyblau":"Baby blue",
+"Mint":"Mint",
+"Vanille":"Vanilla",
+"Pfirsich":"Peach",
+"Rosé":"Rose",
+"Flieder":"Lilac",
+"Muster":"Pattern",
+"Ohne":"None",
+"Farbverlauf":"Gradient",
+"Punkte":"Dots",
+"Streifen":"Stripes",
+"Karos":"Checks",
+"Zacken":"Peaks",
+"Himmelblau":"Sky blue",
+"Grün":"Green",
+"Gelb":"Yellow",
+"Orange":"Orange",
+"Pink":"Pink",
+"Violett":"Purple",
+"Sonntag":"Sunday",
+"Montag":"Monday",
+"Dienstag":"Tuesday",
+"Mittwoch":"Wednesday",
+"Donnerstag":"Thursday",
+"Freitag":"Friday",
+"Samstag":"Saturday",
+"Bemerkung:":"Note:",
+"Runde":"round",
+"Runden":"rounds",
+"Bahnen":"Laps",
+"Min":"Min",
+"Meter":"Metres",
+"Wdh":"Reps",
+"Minuten":"Minutes",
+"Sekunden":"Seconds",
+"Satz":"Set",
+"fertig":"done",
+"Los geht's!":"Go!",
+"Fertig!":"Done!",
+"Distanzverlauf":"Distance chart",
+"Wiederholungsverlauf":"Reps chart",
+"Gewichtsverlauf":"Weight chart",
+"{0} erscheint ab 2 Trainings":"{0} appears after 2 workouts",
+"Verlauf von {0} auf {1}":"From {0} to {1}",
+"Satz {0} Gewicht in kg":"Set {0} weight in kg",
+"Satz {0} Wiederholungen":"Set {0} reps",
+"Satz {0} fertig, Pause starten":"Set {0} done, start rest",
+"Distanz in Metern":"Distance in metres",
+"Anderes Workout auslosen":"Pick a random workout",
+"Dein Ergebnis":"Your result",
+"Letztes Mal":"Last time",
+"Noch kein Eintrag":"No entry yet",
+"+ Satz hinzufügen":"+ Add set",
+"Ausführung auf YouTube":"Technique on YouTube",
+"richtig ausführen":"proper form",
+"Noch keine Trainings gespeichert.":"No workouts saved yet.",
+"Keine Werte":"No values",
+"Eintrag löschen":"Delete entry",
+"bis":"to",
+"{0} Tage":"{0} days",
+"Für {0} speichern":"Save for {0}",
+"{0}, z. B. 82,5":"{0}, e.g. 82.5",
+"Körpergewicht in kg für {0}":"Body weight in kg for {0}",
+"Workout nachtragen":"Add workout",
+"Workout starten":"Start workout",
+"Diese Woche":"This week",
+"Woche ab {0}":"Week of {0}",
+"von":"of",
+"Rest Days eingetragen":"rest days logged",
+"(Vorschlag)":"(suggested)",
+"Rest Day ändern":"Edit rest day",
+"Rest Day mit Bemerkung":"Rest day with note",
+"Rest Day":"Rest day",
+"Rest Day entfernen":"Remove rest day",
+"Denk dran: Auch Rest Days sind wichtig für den Muskelaufbau. Deine Muskeln wachsen in der Erholung nach dem Training.":"Remember: rest days matter for building muscle too. Your muscles grow while you recover after training.",
+"Nächstes Training":"Next workout",
+"Lade deinen Plan …":"Loading your plan …",
+"Wähle deine Trainingstage":"Choose your training days",
+"Tippe die Tage an, an denen du trainierst. Farbig markierte Tage sind deine Trainingstage, alle anderen sind automatisch Rest Days.":"Tap the days you train on. Highlighted days are your training days, all others are automatically rest days.",
+"Du kannst sie später im Profil ändern.":"You can change them later in your profile.",
+"Trainingstage speichern":"Save training days",
+"Auswahl":"Selection",
+"Zurück":"Back",
+"Wie lange?":"How long?",
+"Nur dieser Tag":"Just this day",
+"2 Tage":"2 days",
+"3 Tage":"3 days",
+"5 Tage":"5 days",
+"1 Woche":"1 week",
+"2 Wochen":"2 weeks",
+"z. B. krank oder verletzt":"e.g. sick or injured",
+"Rest Day speichern":"Save rest day",
+"Kein Eintrag":"No entry",
+"Noch ein Training vergessen?":"Forgot another workout?",
+"Etwas vergessen einzutragen?":"Forgot to log something?",
+"Auswählen":"Select",
+"{0} nachtragen":"Log {0}",
+"Trotzdem trainieren?":"Train anyway?",
+"Nein, heute Rest Day":"No, rest day today",
+"Dein Training":"Your workout",
+"(eigentlich Rest Day)":"(planned rest day)",
+"Oder lieber etwas anderes?":"Rather do something else?",
+"Doch Rest Day":"Rest day after all",
+"{0} starten":"Start {0}",
+"Trag dein Gewicht ein, dann siehst du hier deinen Verlauf.":"Add your weight to see your progress here.",
+"Stand {0}. Die Kurve erscheint ab 2 Einträgen.":"As of {0}. The chart appears after 2 entries.",
+"Noch kein Gewicht eingetragen.":"No weight logged yet.",
+"Speichern ist hier gerade nicht verfügbar.":"Saving isn't available here right now.",
+"Speichere …":"Saving …",
+"Speichern fehlgeschlagen. Bitte nochmal versuchen.":"Saving failed. Please try again.",
+"Entfernen fehlgeschlagen, nochmal tippen":"Couldn't remove it, tap again",
+"Entfernen fehlgeschlagen. Bitte nochmal versuchen.":"Couldn't remove it. Please try again.",
+"Bitte mindestens einen Tag wählen.":"Please choose at least one day.",
+"Bitte ein Gewicht wie 82,5 eintragen.":"Please enter a weight like 82.5.",
+"Eingetragen.":"Added.",
+"Eingetragen für {0}.":"Added for {0}.",
+"Wirklich löschen? Nochmal tippen":"Really delete? Tap again",
+"Löschen fehlgeschlagen":"Couldn't delete it",
+"Dieses Bild kann ich nicht lesen. Nimm bitte ein anderes Foto.":"I can't read this picture. Please choose another one.",
+"Bild gespeichert.":"Picture saved.",
+"Bild entfernt.":"Picture removed.",
+"Bitte mindestens einen Trainingstag wählen.":"Please choose at least one training day.",
+"Gespeichert.":"Saved.",
+"Plan {0} ist leer. Füge unten eine Übung hinzu.":"Plan {0} is empty. Add an exercise below.",
+"Neue Übung":"New exercise",
+"Übung":"Exercise",
+"z. B. Hip Thrusts":"e.g. hip thrusts",
+"Nur umbenannt: Verlauf von „{0}“ behalten":"Just renamed: keep the history of “{0}”",
+"Art":"Type",
+"Mit Gewicht (kg und Wdh)":"With weight (kg and reps)",
+"Ohne Gewicht (nur Wdh)":"Bodyweight (reps only)",
+"Ausdauer (Minuten und Meter)":"Cardio (minutes and metres)",
+"Ziel":"Target",
+"z. B. 5 Min":"e.g. 5 min",
+"Sätze":"Sets",
+"Wiederholungen":"Reps",
+"z. B. 8 oder max":"e.g. 8 or max",
+"Hinweis (freiwillig)":"Hint (optional)",
+"Nach oben":"Move up",
+"Nach unten":"Move down",
+"Entfernen":"Remove",
+"Plan {0}, Übung {1}: ":"Plan {0}, exercise {1}: ",
+"Der Name fehlt.":"The name is missing.",
+"Bitte 1 bis 10 Sätze eintragen.":"Please enter 1 to 10 sets.",
+"Das Ziel fehlt.":"The target is missing.",
+"Die Wiederholungen fehlen.":"The reps are missing.",
+"Änderungen verwerfen? Nochmal tippen":"Discard changes? Tap again",
+"Plan A und B ersetzen? Nochmal tippen":"Replace plan A and B? Tap again",
+"Ausgangsplan geladen. Gilt erst nach „Plan speichern“.":"Original plan loaded. Tap “Save plan” to keep it.",
+"Plan gespeichert.":"Plan saved.",
+"Trag erst mindestens einen Wert ein.":"Enter at least one value first.",
+"Sekunden gehen nur bis 59.":"Seconds only go up to 59.",
+"Trag noch Bahnen oder Meter ein, eins davon reicht.":"Add laps or metres, one of them is enough.",
+"Nachgetragen für {0}. Das Datum steht wieder auf heute.":"Logged for {0}. The date is back to today.",
+"Gespeichert. Stark!":"Saved. Great work!",
+"Speichern geht hier nicht. Ist der private Modus an?":"Saving doesn't work here. Is private mode on?",
+"Backup erstellt.":"Backup created.",
+"Das ist kein Trainingsplan-Backup.":"This isn't a training plan backup.",
+"{0} geladen.":"{0} loaded.",
+"Laden fehlgeschlagen. Bitte nochmal versuchen.":"Loading failed. Please try again.",
+"Backup mit {0} laden? Dein aktueller Plan wird durch den aus dem Backup ersetzt. Deine gespeicherten Trainings bleiben.":"Load a backup with {0}? It replaces your current plan. Your saved workouts stay.",
+"Verlauf lädt gerade nicht. Später nochmal öffnen.":"History isn't loading right now. Try again later.",
+"Speichern ist in dieser Ansicht nicht verfügbar. Öffne den Tracker angemeldet in Claude.":"Saving isn't available in this view. Open the tracker in Claude while signed in.",
+"Änderungsprotokoll":"Changelog",
+"Zielrechner":"Goal calculator",
+"Rechne aus, wie viele Kilokalorien du am Tag brauchst und wie lange du bis zu deinem Wunschgewicht ungefähr brauchst.":"Work out how many calories you need per day and roughly how long it takes to reach your target weight.",
+"Ziel festlegen":"Set a goal",
+"Ist-Zustand":"Where you are now",
+"Größe in cm":"Height in cm",
+"Alter":"Age",
+"Gewicht in kg":"Weight in kg",
+"Geschlecht":"Sex",
+"Bitte wählen":"Please choose",
+"Mann":"Male",
+"Frau":"Female",
+"Wie sieht dein Alltag aus?":"What does your day look like?",
+"Überwiegend sitzend, z. B. Büro":"Mostly sitting, e.g. office",
+"Sitzend, aber oft auf den Beinen":"Sitting, but often on your feet",
+"Überwiegend Gehen und Stehen, z. B. Verkauf":"Mostly walking and standing, e.g. shop work",
+"Körperlich schwer, z. B. Bau":"Physically hard, e.g. construction",
+"Wie oft machst du Sport?":"How often do you exercise?",
+"Gar nicht":"Not at all",
+"1 bis 3 Mal pro Woche":"1 to 3 times a week",
+"4 Mal pro Woche oder öfter":"4 times a week or more",
+"Wunsch-Zustand":"Where you want to be",
+"Wunschgewicht in kg":"Target weight in kg",
+"Berechnen":"Calculate",
+"Bitte eine Größe zwischen 120 und 230 cm eintragen.":"Please enter a height between 120 and 230 cm.",
+"Der Rechner gilt nur für Erwachsene von 18 bis 100 Jahren.":"The calculator is only for adults aged 18 to 100.",
+"Bitte Geschlecht, Alltag und Sport auswählen.":"Please choose sex, daily activity and exercise.",
+"Das wäre Untergewicht. Bei {0} cm sind mindestens {1} kg sinnvoll.":"That would be underweight. At {0} cm, at least {1} kg makes sense.",
+"kcal am Tag zum Abnehmen":"kcal per day to lose weight",
+"kcal am Tag zum Zunehmen":"kcal per day to gain weight",
+"kcal am Tag, um dein Gewicht zu halten":"kcal per day to keep your weight",
+"Dein Verbrauch am Tag":"What you burn per day",
+"Gewicht jetzt":"Weight now",
+"Noch bis {0} kg":"Left to reach {0} kg",
+"Ziel erreicht. Stark!":"Goal reached. Great work!",
+"Dauer":"Time needed",
+"etwa {0} Wochen":"about {0} weeks",
+"etwa {0} Monate":"about {0} months",
+"Trag auf Home regelmäßig dein Körpergewicht ein, dann rechnet die App neu.":"Log your body weight on Home regularly and the app recalculates.",
+"Das sind Schätzwerte, kein ärztlicher Rat. Nicht geeignet in Schwangerschaft und Stillzeit. Bei Krankheiten oder Essstörungen sprich vorher mit deinem Arzt.":"These are estimates, not medical advice. Not suitable during pregnancy or breastfeeding. If you have an illness or an eating disorder, talk to your doctor first.",
+"Bei deinem aktuellen Gewicht lohnt es sich, das Abnehmen ärztlich begleiten zu lassen.":"At your current weight, it's worth having a doctor support your weight loss.",
+"Hier bleibt zu wenig Spielraum, um sicher weniger zu essen. Sprich dafür bitte mit deinem Arzt.":"There is too little room to safely eat less. Please talk to your doctor about it.",
+"Angaben ändern":"Edit details",
+"Zielrechner zurücksetzen":"Reset calculator",
+"Wirklich zurücksetzen? Nochmal tippen":"Really reset? Tap again",
+"Verlauf konnte nicht geladen werden.":"History couldn't be loaded."};
+// Übungen, Hinweise und Workouts. Selbst eingetippte Namen bleiben, wie sie sind.
+const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
+"Goblet Squats mit Kurzhantel":"Goblet squats with dumbbell",
+"Glute Bridge mit Füßen erhöht":"Glute bridge with feet raised",
+"Rumänisches Kreuzheben":"Romanian deadlift",
+"Rumänisches Kreuzheben mit Kurzhanteln":"Romanian deadlift with dumbbells",
+"Hip Thrusts mit Langhantel":"Barbell hip thrusts",
+"Einbeinige Glute Bridge":"Single-leg glute bridge",
+"Ausfallschritte mit Kurzhanteln":"Lunges with dumbbells",
+"Ausfallschritte":"Lunges",
+"Seitliches Beinheben":"Side leg raises",
+"Bankdrücken mit Kurzhanteln":"Dumbbell bench press",
+"Liegestütze auf den Knien":"Knee push-ups",
+"Liegestütze mit Händen erhöht":"Incline push-ups",
+"Schulterdrücken mit Kurzhanteln":"Dumbbell overhead press",
+"Schulterdrücken mit Kettlebell":"Kettlebell overhead press",
+"Pike-Liegestütze":"Pike push-ups",
+"Einarmiges Rudern mit Kurzhantel":"Single-arm dumbbell row",
+"Einarmiges Rudern mit Kettlebell":"Single-arm kettlebell row",
+"Rudern mit Band":"Band row",
+"Klimmzüge":"Pull-ups",
+"Warm-up: locker bewegen":"Warm-up: move gently",
+"Auf der Stelle gehen, Arme und Hüfte kreisen":"March on the spot, circle arms and hips",
+"Ausdauer: Bike oder Rower":"Cardio: bike or rower",
+"Zügig, aber du kannst noch sprechen":"Brisk, but you can still talk",
+"Ausdauer: zügig gehen":"Cardio: brisk walk",
+"Cooldown: locker gehen":"Cooldown: easy walk",
+"8 / Seite":"8 / side",
+"12 / Seite":"12 / side",
+"Warm-up: Bike oder Rower":"Warm-up: bike or rower",
+"Kniebeugen":"Squats",
+"Kurzhantel-Pullover":"Dumbbell pullover",
+"Bankdrücken":"Bench press",
+"Langhantel-Rudern":"Barbell row",
+"Kettlebell-Swings":"Kettlebell swings",
+"Ab-Wheel Rollouts":"Ab wheel rollouts",
+"Cooldown: Bike oder Rower":"Cooldown: bike or rower",
+"Kreuzheben":"Deadlift",
+"Straight-Arm Pulldown (Band)":"Straight-arm pulldown (band)",
+"Schulterdrücken":"Overhead press",
+"Liegestütze":"Push-ups",
+"Dead Bug":"Dead bug",
+"Schwimmen":"Swimming",
+"Radfahren":"Cycling",
+"Locker starten, Puls langsam hoch":"Start easy, raise your heart rate slowly",
+"Arme fast gestreckt":"Arms almost straight",
+"Stoppen, wenn der Ellenbogen zieht":"Stop if your elbow hurts",
+"Erst kniend, Rücken rund":"Start on your knees, back rounded",
+"Ganz locker ausfahren":"Finish nice and easy",
+"Zughilfen, wenn der Griff reizt":"Use straps if your grip gets irritated",
+"Band oben an die Klimmzugstange":"Band on top of the pull-up bar",
+"Trag deine Zeit ein, dazu Bahnen oder Meter":"Enter your time, plus laps or metres",
+"Trag Zeit und Meter vom Ergometer ein":"Enter time and metres from the ergometer",
+"10 / Seite":"10 / side",
+"Ruder-Fünfer":"Rowing Five",
+"5 Runden auf Zeit":"5 rounds for time",
+"500 m Rudern":"500 m row",
+"15 Kniebeugen ohne Gewicht":"15 air squats",
+"10 Liegestütze":"10 push-ups",
+"Kettlebell-Zwanziger":"Kettlebell Twenty",
+"20 Minuten, so viele Runden wie möglich":"20 minutes, as many rounds as possible",
+"10 Kettlebell-Swings":"10 kettlebell swings",
+"10 Goblet Squats":"10 goblet squats",
+"10 Sit-ups":"10 sit-ups",
+"Bike und Core":"Bike and Core",
+"4 Runden auf Zeit":"4 rounds for time",
+"1000 m BikeErg":"1000 m BikeErg",
+"12 Ausfallschritte pro Seite":"12 lunges per side",
+"30 Sekunden Plank":"30 second plank",
+"21, 15 und 9 Wiederholungen auf Zeit":"21, 15 and 9 reps for time",
+"Kniebeugen ohne Gewicht":"Air squats"};
+// Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
+const RO={"Benutzername":"Nume de utilizator",
+"Passwort":"Parolă",
+"Einloggen":"Conectare",
+"Abmelden":"Deconectare",
+"Angemeldet als {0}":"Conectat ca {0}",
+"Benutzername oder Passwort stimmt nicht.":"Numele de utilizator sau parola nu este corectă.",
+"Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen":"Datele nesalvate se pierd. Apasă din nou",
+"Premium A":"Premium A",
+"Premium B":"Premium B",
+"Vorschau: Diesen Bereich kannst im Moment nur du nutzen. Für alle anderen ist er ausgegraut.":"Previzualizare: deocamdată doar tu poți folosi această zonă. Pentru toți ceilalți este dezactivată.",
+"Daran arbeiten wir noch. Diese Funktionen sind geplant:":"Încă lucrăm la asta. Sunt planificate aceste funcții:",
+"Dein eigener Plan und das Workout of the Week bleiben kostenlos.":"Planul tău și Workout of the Week rămân gratuite.",
+"Automatischer Trainingsplan":"Plan de antrenament automat",
+"Tauschen":"Schimbă",
+"{0} tauschen":"Schimbă {0}",
+"Oberkörper und Unterkörper im Wechsel":"Partea superioară și inferioară a corpului, alternativ",
+"Zwei Ganzkörperpläne im Wechsel":"Două planuri pentru tot corpul, alternativ",
+"Die Regeln sind noch nicht von einem Trainer geprüft. Mit Schmerzen oder nach einer Verletzung sprich vorher mit deinem Arzt.":"Regulile nu au fost încă verificate de un antrenor. Dacă ai dureri sau ai avut o accidentare, vorbește mai întâi cu medicul tău.",
+"Plan übernehmen":"Folosește planul",
+"Antworten ändern":"Modifică răspunsurile",
+"Was ist dein Ziel?":"Care este obiectivul tău?",
+"Abnehmen":"Slăbire",
+"Muskeln aufbauen":"Masă musculară",
+"Fit bleiben":"Menținere în formă",
+"Wie viel Erfahrung hast du mit Krafttraining?":"Câtă experiență ai cu antrenamentul de forță?",
+"Anfänger":"La început",
+"Fortgeschritten":"Cu experiență",
+"Welche Geräte hast du? Ohne Auswahl trainierst du mit dem Körpergewicht.":"Ce echipament ai? Dacă nu alegi nimic, te antrenezi cu greutatea corpului.",
+"Langhantel und Rack":"Bară și rack",
+"Kurzhanteln":"Gantere",
+"Kettlebell":"Kettlebell",
+"Bank":"Bancă",
+"Klimmzugstange":"Bară de tracțiuni",
+"Widerstandsband":"Bandă elastică",
+"Bike oder Rower":"Bicicletă sau vâslit",
+"Hast du Beschwerden? Dann lassen wir belastende Übungen weg.":"Ai dureri sau probleme? Lăsăm deoparte exercițiile care le solicită.",
+"Knie":"Genunchi",
+"Rücken":"Spate",
+"Schulter":"Umăr",
+"Ellenbogen":"Cot",
+"Plan vorschlagen":"Propune un plan",
+"Beantworte ein paar Fragen und die App stellt dir einen Trainingsplan zusammen. Dein eigener Plan A und B bleibt dabei erhalten.":"Răspunde la câteva întrebări și aplicația îți alcătuiește un plan de antrenament. Planurile tale A și B rămân neschimbate.",
+"Plan erstellen":"Creează planul",
+"Welcher Plan gilt gerade?":"Ce plan este activ?",
+"Eigener Plan":"Planul propriu",
+"Premium-Plan":"Plan Premium",
+"Übungen tauschen":"Schimbă exerciții",
+"Neuen Plan erstellen":"Creează un plan nou",
+"Bitte Ziel und Erfahrung auswählen.":"Alege obiectivul și experiența.",
+"Bitte höchstens 5 Tage wählen, damit du genug Erholung hast.":"Alege cel mult 5 zile, ca să ai destul timp de recuperare.",
+"Dein Premium-Plan gilt ab jetzt.":"Planul tău Premium este activ de acum.",
+"Deutsch":"Germană",
+"Englisch":"Engleză",
+"Rumänisch":"Română",
+"Name":"Nume",
+"Profilbild":"Poză de profil",
+"Training wählen":"Alege antrenamentul",
+"SCHWIMMEN":"ÎNOT",
+"RAD":"BICI",
+"Willkommen!":"Bun venit!",
+"Hier trackst du dein Training. Plan A und B sind ein Beispiel, das du unter „Training“ komplett anpassen kannst. Schwimmen und Radfahren gibt es dort auch.":"Aici îți notezi antrenamentele. Planurile A și B sunt un exemplu pe care îl poți adapta complet la „Antrenament”. Tot acolo găsești înot și ciclism.",
+"Tipp:":"Sfat:",
+"Leg die Seite zuerst auf deinen Home-Bildschirm (Teilen, dann „Zum Home-Bildschirm“) und starte sie von dort. Dein Verlauf gehört zu dem Symbol, über das du trainierst.":"Adaugă mai întâi pagina pe ecranul principal (Partajare, apoi „Adaugă la ecranul principal”) și deschide-o de acolo. Istoricul tău este legat de pictograma prin care deschizi aplicația.",
+"Wie heißt du?":"Cum te cheamă?",
+"Deine Farbe":"Culoarea ta",
+"An welchen Tagen trainierst du?":"În ce zile te antrenezi?",
+"Los geht's":"Să începem",
+"Ein Tag zurück":"Ziua anterioară",
+"Ein Tag vor":"Ziua următoare",
+"Datum":"Data",
+"Heute":"Astăzi",
+"Gestern":"Ieri",
+"Morgen":"Mâine",
+"Körpergewicht":"Greutate corporală",
+"Eintragen":"Adaugă",
+"Plan bearbeiten":"Modifică planul",
+"+ Übung hinzufügen":"+ Adaugă exercițiu",
+"Plan speichern":"Salvează planul",
+"Abbrechen":"Anulează",
+"Ausgangsplan laden":"Încarcă planul inițial",
+"Bemerkung (freiwillig)":"Notă (opțional)",
+"z. B. Knie hat gezwickt, nächstes Mal mehr Gewicht":"de ex. m-a supărat genunchiul, data viitoare mai multă greutate",
+"Training speichern":"Salvează antrenamentul",
+"Training":"Antrenament",
+"Trainings":"Antrenamente",
+"Home":"Acasă",
+"Lade Verlauf …":"Se încarcă istoricul …",
+"Pause":"Pauză",
+"Überspringen":"Sari peste",
+"Profil":"Profil",
+"Bild wählen":"Alege poza",
+"Bild ändern":"Schimbă poza",
+"Bild entfernen":"Șterge poza",
+"Farbe":"Culoare",
+"Trainingstage und Rest Days":"Zile de antrenament și de odihnă",
+"Alles speichern":"Salvează tot",
+"Sprache":"Limbă",
+"Dein Training liegt nur auf diesem Gerät. Mit einem Backup kannst du es sichern oder auf ein neues Handy mitnehmen.":"Antrenamentele tale sunt salvate doar pe acest dispozitiv. Cu un backup le poți păstra în siguranță sau muta pe un telefon nou.",
+"Backup speichern":"Salvează backup",
+"Backup laden":"Încarcă backup",
+"Bereiche":"Secțiuni",
+"Verlauf":"Istoric",
+"Gespeichert wird in deinem Claude-Konto, sichtbar nur für dich.":"Se salvează în contul tău Claude, vizibil doar pentru tine.",
+"Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.":"Se salvează doar pe acest dispozitiv. Nimeni altcineva nu îți vede antrenamentele.",
+"Schwimmen":"Înot",
+"Radfahren":"Ciclism",
+"Mein Plan":"Planul meu",
+"Babyblau":"Bleu",
+"Mint":"Mentă",
+"Vanille":"Vanilie",
+"Pfirsich":"Piersică",
+"Rosé":"Roz pal",
+"Flieder":"Liliac",
+"Muster":"Model",
+"Ohne":"Fără",
+"Farbverlauf":"Degrade",
+"Punkte":"Buline",
+"Streifen":"Dungi",
+"Karos":"Carouri",
+"Zacken":"Zimți",
+"Himmelblau":"Albastru",
+"Grün":"Verde",
+"Gelb":"Galben",
+"Orange":"Portocaliu",
+"Pink":"Roz",
+"Violett":"Violet",
+"Sonntag":"Duminică",
+"Montag":"Luni",
+"Dienstag":"Marți",
+"Mittwoch":"Miercuri",
+"Donnerstag":"Joi",
+"Freitag":"Vineri",
+"Samstag":"Sâmbătă",
+"Bemerkung:":"Notă:",
+"Runde":"rundă",
+"Runden":"Runde",
+"Bahnen":"Lungimi",
+"Min":"Min",
+"Meter":"Metri",
+"Wdh":"Rep",
+"Minuten":"Minute",
+"Sekunden":"Secunde",
+"Satz":"Serie",
+"fertig":"gata",
+"Los geht's!":"Hai!",
+"Fertig!":"Gata!",
+"Distanzverlauf":"Graficul distanței",
+"Wiederholungsverlauf":"Graficul repetărilor",
+"Gewichtsverlauf":"Graficul greutății",
+"{0} erscheint ab 2 Trainings":"{0} apare după 2 antrenamente",
+"Verlauf von {0} auf {1}":"Evoluție de la {0} la {1}",
+"Satz {0} Gewicht in kg":"Seria {0}, greutate în kg",
+"Satz {0} Wiederholungen":"Seria {0}, repetări",
+"Satz {0} fertig, Pause starten":"Seria {0} gata, începe pauza",
+"Distanz in Metern":"Distanță în metri",
+"Anderes Workout auslosen":"Alege alt workout la întâmplare",
+"Dein Ergebnis":"Rezultatul tău",
+"Letztes Mal":"Data trecută",
+"Noch kein Eintrag":"Nimic notat încă",
+"+ Satz hinzufügen":"+ Adaugă serie",
+"Ausführung auf YouTube":"Tehnica pe YouTube",
+"richtig ausführen":"execuție corectă",
+"Noch keine Trainings gespeichert.":"Niciun antrenament salvat încă.",
+"Keine Werte":"Fără valori",
+"Eintrag löschen":"Șterge înregistrarea",
+"bis":"până la",
+"{0} Tage":"{0#} zile",
+"Für {0} speichern":"Salvează pentru {0}",
+"{0}, z. B. 82,5":"{0}, de ex. 82,5",
+"Körpergewicht in kg für {0}":"Greutate corporală în kg pentru {0}",
+"Workout nachtragen":"Adaugă workout",
+"Workout starten":"Începe workoutul",
+"Diese Woche":"Săptămâna aceasta",
+"Woche ab {0}":"Săptămâna din {0}",
+"von":"din",
+"Rest Days eingetragen":"zile de odihnă notate",
+"(Vorschlag)":"(propunere)",
+"Rest Day ändern":"Modifică ziua de odihnă",
+"Rest Day mit Bemerkung":"Zi de odihnă cu notă",
+"Rest Day":"Zi de odihnă",
+"Rest Day entfernen":"Șterge ziua de odihnă",
+"Denk dran: Auch Rest Days sind wichtig für den Muskelaufbau. Deine Muskeln wachsen in der Erholung nach dem Training.":"Nu uita: și zilele de odihnă sunt importante pentru masa musculară. Mușchii cresc în timpul recuperării de după antrenament.",
+"Nächstes Training":"Următorul antrenament",
+"Lade deinen Plan …":"Se încarcă planul …",
+"Wähle deine Trainingstage":"Alege zilele de antrenament",
+"Tippe die Tage an, an denen du trainierst. Farbig markierte Tage sind deine Trainingstage, alle anderen sind automatisch Rest Days.":"Atinge zilele în care te antrenezi. Zilele colorate sunt zilele tale de antrenament, toate celelalte sunt automat zile de odihnă.",
+"Du kannst sie später im Profil ändern.":"Le poți schimba mai târziu în profil.",
+"Trainingstage speichern":"Salvează zilele",
+"Auswahl":"Selecție",
+"Zurück":"Înapoi",
+"Wie lange?":"Cât timp?",
+"Nur dieser Tag":"Doar ziua aceasta",
+"2 Tage":"2 zile",
+"3 Tage":"3 zile",
+"5 Tage":"5 zile",
+"1 Woche":"1 săptămână",
+"2 Wochen":"2 săptămâni",
+"z. B. krank oder verletzt":"de ex. boală sau accidentare",
+"Rest Day speichern":"Salvează ziua de odihnă",
+"Kein Eintrag":"Nimic notat",
+"Noch ein Training vergessen?":"Ai mai uitat un antrenament?",
+"Etwas vergessen einzutragen?":"Ai uitat să notezi ceva?",
+"Auswählen":"Alege",
+"{0} nachtragen":"Adaugă: {0}",
+"Trotzdem trainieren?":"Vrei totuși să te antrenezi?",
+"Nein, heute Rest Day":"Nu, astăzi mă odihnesc",
+"Dein Training":"Antrenamentul tău",
+"(eigentlich Rest Day)":"(de fapt zi de odihnă)",
+"Oder lieber etwas anderes?":"Sau preferi altceva?",
+"Doch Rest Day":"Totuși zi de odihnă",
+"{0} starten":"Începe: {0}",
+"Trag dein Gewicht ein, dann siehst du hier deinen Verlauf.":"Notează-ți greutatea și vei vedea aici evoluția.",
+"Stand {0}. Die Kurve erscheint ab 2 Einträgen.":"La data de {0}. Graficul apare după 2 înregistrări.",
+"Noch kein Gewicht eingetragen.":"Nicio greutate notată încă.",
+"Speichern ist hier gerade nicht verfügbar.":"Salvarea nu este disponibilă aici momentan.",
+"Speichere …":"Se salvează …",
+"Speichern fehlgeschlagen. Bitte nochmal versuchen.":"Salvarea nu a reușit. Încearcă din nou.",
+"Entfernen fehlgeschlagen, nochmal tippen":"Ștergerea nu a reușit, atinge din nou",
+"Entfernen fehlgeschlagen. Bitte nochmal versuchen.":"Ștergerea nu a reușit. Încearcă din nou.",
+"Bitte mindestens einen Tag wählen.":"Alege cel puțin o zi.",
+"Bitte ein Gewicht wie 82,5 eintragen.":"Introdu o greutate, de exemplu 82,5.",
+"Eingetragen.":"Adăugat.",
+"Eingetragen für {0}.":"Adăugat pentru {0}.",
+"Wirklich löschen? Nochmal tippen":"Sigur ștergi? Atinge din nou",
+"Löschen fehlgeschlagen":"Ștergerea nu a reușit",
+"Dieses Bild kann ich nicht lesen. Nimm bitte ein anderes Foto.":"Această poză nu poate fi citită. Alege te rog alta.",
+"Bild gespeichert.":"Poza a fost salvată.",
+"Bild entfernt.":"Poza a fost ștearsă.",
+"Bitte mindestens einen Trainingstag wählen.":"Alege cel puțin o zi de antrenament.",
+"Gespeichert.":"Salvat.",
+"Plan {0} ist leer. Füge unten eine Übung hinzu.":"Planul {0} este gol. Adaugă mai jos un exercițiu.",
+"Neue Übung":"Exercițiu nou",
+"Übung":"Exercițiu",
+"z. B. Hip Thrusts":"de ex. hip thrusts",
+"Nur umbenannt: Verlauf von „{0}“ behalten":"Doar redenumit: păstrează istoricul pentru „{0}”",
+"Art":"Tip",
+"Mit Gewicht (kg und Wdh)":"Cu greutate (kg și repetări)",
+"Ohne Gewicht (nur Wdh)":"Fără greutate (doar repetări)",
+"Ausdauer (Minuten und Meter)":"Cardio (minute și metri)",
+"Ziel":"Obiectiv",
+"z. B. 5 Min":"de ex. 5 min",
+"Sätze":"Serii",
+"Wiederholungen":"Repetări",
+"z. B. 8 oder max":"de ex. 8 sau max",
+"Hinweis (freiwillig)":"Indicație (opțional)",
+"Nach oben":"Mută în sus",
+"Nach unten":"Mută în jos",
+"Entfernen":"Șterge",
+"Plan {0}, Übung {1}: ":"Planul {0}, exercițiul {1}: ",
+"Der Name fehlt.":"Lipsește numele.",
+"Bitte 1 bis 10 Sätze eintragen.":"Introdu între 1 și 10 serii.",
+"Das Ziel fehlt.":"Lipsește obiectivul.",
+"Die Wiederholungen fehlen.":"Lipsesc repetările.",
+"Änderungen verwerfen? Nochmal tippen":"Renunți la modificări? Atinge din nou",
+"Plan A und B ersetzen? Nochmal tippen":"Înlocuiești planurile A și B? Atinge din nou",
+"Ausgangsplan geladen. Gilt erst nach „Plan speichern“.":"Planul inițial este încărcat. Atinge „Salvează planul” ca să îl păstrezi.",
+"Plan gespeichert.":"Planul a fost salvat.",
+"Trag erst mindestens einen Wert ein.":"Introdu mai întâi cel puțin o valoare.",
+"Sekunden gehen nur bis 59.":"Secundele merg doar până la 59.",
+"Trag noch Bahnen oder Meter ein, eins davon reicht.":"Adaugă lungimi sau metri, ajunge una dintre ele.",
+"Nachgetragen für {0}. Das Datum steht wieder auf heute.":"Adăugat pentru {0}. Data este din nou cea de astăzi.",
+"Gespeichert. Stark!":"Salvat. Bravo!",
+"Speichern geht hier nicht. Ist der private Modus an?":"Salvarea nu funcționează aici. Este activ modul privat?",
+"Backup erstellt.":"Backupul a fost creat.",
+"Das ist kein Trainingsplan-Backup.":"Acesta nu este un backup al planului de antrenament.",
+"{0} geladen.":"Încărcat: {0}.",
+"Laden fehlgeschlagen. Bitte nochmal versuchen.":"Încărcarea nu a reușit. Încearcă din nou.",
+"Backup mit {0} laden? Dein aktueller Plan wird durch den aus dem Backup ersetzt. Deine gespeicherten Trainings bleiben.":"Încarci backupul cu {0}? Planul tău actual va fi înlocuit cu cel din backup. Antrenamentele salvate rămân.",
+"Verlauf lädt gerade nicht. Später nochmal öffnen.":"Istoricul nu se încarcă acum. Încearcă mai târziu.",
+"Speichern ist in dieser Ansicht nicht verfügbar. Öffne den Tracker angemeldet in Claude.":"Salvarea nu este disponibilă aici. Conectează-te și deschide trackerul în Claude.",
+"Änderungsprotokoll":"Istoricul versiunilor",
+"Zielrechner":"Calculator de obiectiv",
+"Rechne aus, wie viele Kilokalorien du am Tag brauchst und wie lange du bis zu deinem Wunschgewicht ungefähr brauchst.":"Calculează câte kilocalorii ai nevoie pe zi și cam cât durează până la greutatea dorită.",
+"Ziel festlegen":"Stabilește un obiectiv",
+"Ist-Zustand":"Situația actuală",
+"Größe in cm":"Înălțime în cm",
+"Alter":"Vârstă",
+"Gewicht in kg":"Greutate în kg",
+"Geschlecht":"Sex",
+"Bitte wählen":"Alege",
+"Mann":"Bărbat",
+"Frau":"Femeie",
+"Wie sieht dein Alltag aus?":"Cum arată o zi obișnuită?",
+"Überwiegend sitzend, z. B. Büro":"Mai mult așezat, de ex. la birou",
+"Sitzend, aber oft auf den Beinen":"Așezat, dar des în picioare",
+"Überwiegend Gehen und Stehen, z. B. Verkauf":"Mai mult în picioare, de ex. în magazin",
+"Körperlich schwer, z. B. Bau":"Muncă fizică grea, de ex. în construcții",
+"Wie oft machst du Sport?":"Cât de des faci sport?",
+"Gar nicht":"Deloc",
+"1 bis 3 Mal pro Woche":"De 1 până la 3 ori pe săptămână",
+"4 Mal pro Woche oder öfter":"De 4 ori pe săptămână sau mai des",
+"Wunsch-Zustand":"Situația dorită",
+"Wunschgewicht in kg":"Greutatea dorită în kg",
+"Berechnen":"Calculează",
+"Bitte eine Größe zwischen 120 und 230 cm eintragen.":"Introdu o înălțime între 120 și 230 cm.",
+"Der Rechner gilt nur für Erwachsene von 18 bis 100 Jahren.":"Calculatorul este doar pentru adulți între 18 și 100 de ani.",
+"Bitte Geschlecht, Alltag und Sport auswählen.":"Alege sexul, activitatea zilnică și sportul.",
+"Das wäre Untergewicht. Bei {0} cm sind mindestens {1} kg sinnvoll.":"Aceasta ar însemna subponderalitate. La {0} cm, minimul recomandat este de {1} kg.",
+"kcal am Tag zum Abnehmen":"kcal pe zi pentru a slăbi",
+"kcal am Tag zum Zunehmen":"kcal pe zi pentru a lua în greutate",
+"kcal am Tag, um dein Gewicht zu halten":"kcal pe zi pentru a-ți menține greutatea",
+"Dein Verbrauch am Tag":"Consumul tău pe zi",
+"Gewicht jetzt":"Greutatea actuală",
+"Noch bis {0} kg":"Rămas până la {0} kg",
+"Ziel erreicht. Stark!":"Obiectiv atins. Bravo!",
+"Dauer":"Durată",
+"etwa {0} Wochen":"cam {0#} săptămâni",
+"etwa {0} Monate":"cam {0#} luni",
+"Trag auf Home regelmäßig dein Körpergewicht ein, dann rechnet die App neu.":"Notează-ți regulat greutatea la „Acasă”, iar aplicația recalculează.",
+"Das sind Schätzwerte, kein ärztlicher Rat. Nicht geeignet in Schwangerschaft und Stillzeit. Bei Krankheiten oder Essstörungen sprich vorher mit deinem Arzt.":"Acestea sunt estimări, nu un sfat medical. Nu se potrivesc în sarcină și în perioada alăptării. Dacă ai o boală sau o tulburare de alimentație, vorbește mai întâi cu medicul tău.",
+"Bei deinem aktuellen Gewicht lohnt es sich, das Abnehmen ärztlich begleiten zu lassen.":"La greutatea ta actuală, este bine să slăbești sub îndrumarea unui medic.",
+"Hier bleibt zu wenig Spielraum, um sicher weniger zu essen. Sprich dafür bitte mit deinem Arzt.":"Aici nu rămâne destulă marjă pentru a mânca mai puțin în siguranță. Vorbește te rog cu medicul tău.",
+"Angaben ändern":"Modifică datele",
+"Zielrechner zurücksetzen":"Resetează calculatorul",
+"Wirklich zurücksetzen? Nochmal tippen":"Sigur resetezi? Atinge din nou",
+"Verlauf konnte nicht geladen werden.":"Istoricul nu a putut fi încărcat."};
+const RX={"Goblet Squats mit Kettlebell":"Goblet squats cu kettlebell",
+"Goblet Squats mit Kurzhantel":"Goblet squats cu ganteră",
+"Glute Bridge mit Füßen erhöht":"Glute bridge cu picioarele ridicate",
+"Rumänisches Kreuzheben":"Îndreptări românești",
+"Rumänisches Kreuzheben mit Kurzhanteln":"Îndreptări românești cu gantere",
+"Hip Thrusts mit Langhantel":"Hip thrusts cu bara",
+"Einbeinige Glute Bridge":"Glute bridge pe un picior",
+"Ausfallschritte mit Kurzhanteln":"Fandări cu gantere",
+"Ausfallschritte":"Fandări",
+"Seitliches Beinheben":"Ridicări laterale de picior",
+"Bankdrücken mit Kurzhanteln":"Împins la bancă cu gantere",
+"Liegestütze auf den Knien":"Flotări pe genunchi",
+"Liegestütze mit Händen erhöht":"Flotări cu mâinile ridicate",
+"Schulterdrücken mit Kurzhanteln":"Împins deasupra capului cu gantere",
+"Schulterdrücken mit Kettlebell":"Împins deasupra capului cu kettlebell",
+"Pike-Liegestütze":"Flotări pike",
+"Einarmiges Rudern mit Kurzhantel":"Ramat cu o ganteră",
+"Einarmiges Rudern mit Kettlebell":"Ramat cu un kettlebell",
+"Rudern mit Band":"Ramat cu banda",
+"Klimmzüge":"Tracțiuni",
+"Warm-up: locker bewegen":"Încălzire: mișcare ușoară",
+"Auf der Stelle gehen, Arme und Hüfte kreisen":"Mers pe loc, rotiri de brațe și șolduri",
+"Ausdauer: Bike oder Rower":"Cardio: bicicletă sau vâslit",
+"Zügig, aber du kannst noch sprechen":"Ritm alert, dar încă poți vorbi",
+"Ausdauer: zügig gehen":"Cardio: mers alert",
+"Cooldown: locker gehen":"Revenire: mers ușor",
+"8 / Seite":"8 / parte",
+"12 / Seite":"12 / parte",
+"Warm-up: Bike oder Rower":"Încălzire: bicicletă sau vâslit",
+"Kniebeugen":"Genuflexiuni",
+"Kurzhantel-Pullover":"Pullover cu gantera",
+"Bankdrücken":"Împins la bancă",
+"Langhantel-Rudern":"Ramat cu bara",
+"Kettlebell-Swings":"Balans cu kettlebell",
+"Ab-Wheel Rollouts":"Rulări cu roata pentru abdomen",
+"Cooldown: Bike oder Rower":"Revenire: bicicletă sau vâslit",
+"Kreuzheben":"Îndreptări",
+"Straight-Arm Pulldown (Band)":"Pulldown cu brațele întinse (bandă)",
+"Schulterdrücken":"Împins deasupra capului",
+"Liegestütze":"Flotări",
+"Dead Bug":"Dead bug",
+"Schwimmen":"Înot",
+"Radfahren":"Ciclism",
+"Locker starten, Puls langsam hoch":"Începe ușor, crește pulsul treptat",
+"Arme fast gestreckt":"Brațele aproape întinse",
+"Stoppen, wenn der Ellenbogen zieht":"Oprește-te dacă te doare cotul",
+"Erst kniend, Rücken rund":"La început din genunchi, spatele rotunjit",
+"Ganz locker ausfahren":"Încheie foarte ușor",
+"Zughilfen, wenn der Griff reizt":"Folosește chingi dacă te supără priza",
+"Band oben an die Klimmzugstange":"Banda sus, pe bara de tracțiuni",
+"Trag deine Zeit ein, dazu Bahnen oder Meter":"Notează timpul, plus lungimi sau metri",
+"Trag Zeit und Meter vom Ergometer ein":"Notează timpul și metrii de pe ergometru",
+"10 / Seite":"10 / parte",
+"Ruder-Fünfer":"Cinci la vâsle",
+"5 Runden auf Zeit":"5 runde contra cronometru",
+"500 m Rudern":"500 m vâslit",
+"15 Kniebeugen ohne Gewicht":"15 genuflexiuni fără greutate",
+"10 Liegestütze":"10 flotări",
+"Kettlebell-Zwanziger":"Douăzeci cu kettlebell",
+"20 Minuten, so viele Runden wie möglich":"20 de minute, cât mai multe runde",
+"10 Kettlebell-Swings":"10 balansuri cu kettlebell",
+"10 Goblet Squats":"10 goblet squats",
+"10 Sit-ups":"10 abdomene",
+"Bike und Core":"Bicicletă și abdomen",
+"4 Runden auf Zeit":"4 runde contra cronometru",
+"1000 m BikeErg":"1000 m BikeErg",
+"12 Ausfallschritte pro Seite":"12 fandări pe fiecare parte",
+"30 Sekunden Plank":"30 de secunde plank",
+"21, 15 und 9 Wiederholungen auf Zeit":"21, 15 și 9 repetări contra cronometru",
+"Kniebeugen ohne Gewicht":"Genuflexiuni fără greutate"};
+// Neue Sprache: Wörterbücher hier und in LANGS ergänzen, dazu ein Knopf in #pLang
+const LANGS={de:{title:"Trainings<b>plan</b>"},en:{t:EN,x:EX,title:"Training <b>plan</b>"},ro:{t:RO,x:RX,title:"Antrena<b>ment</b>"}};
+const word=(d,k)=>{const o=LANGS[LANG][d];return o&&Object.hasOwn(o,k)?o[k]:k};
+const nde=n=>n+(+n%100>19||(+n>99&&+n%100===0)?" de":"");
+const tr=(k,...a)=>word("t",k).replace(/\{(\d)(#?)\}/g,(m,i,h)=>h?nde(a[i]):a[i]);
+const tn=x=>word("x",x);
+const tgt=t=>{const m=/^(\d+ x )(.*)$/.exec(t);return m?m[1]+tn(m[2]):t};
+const kn=k=>tr(KINDS[k]||k);
+const num=x=>LANG==="en"?x.replace(",","."):x.replace(".",",");
+// "3 Trainings"; mit plural=1 wie in "1 von 1 Trainings"
+const cnt=(n,plural)=>LANG==="ro"?n===1&&!plural?"1 antrenament":nde(n)+" antrenamente":n+" "+(LANG==="en"?n===1?"workout":"workouts":n===1&&!plural?"Training":"Trainings");
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtD=s=>{const[y,m,d]=s.split("-");return LANG==="en"?d+"/"+m+"/"+y.slice(2):d+"."+m+"."+y.slice(2)};
+// Ausdauer-Trainings mit eigenem Reiter. Zählen in der Woche mit, ändern aber nicht den Wechsel von Plan A und B.
+// Workout of the Week: jede Woche ist das nächste aus der Liste dran, der Zufallsknopf lost ein anderes aus.
+// Neues Workout: Zeile anhängen, id nie ändern (Schlüssel zum Verlauf).
+// score "t" = auf Zeit (Minuten, Sekunden), "r" = so viele Runden wie möglich
+const WODS=[
+{id:"wow1",n:"Ruder-Fünfer",f:"5 Runden auf Zeit",score:"t",x:["500 m Rudern","15 Kniebeugen ohne Gewicht","10 Liegestütze"]},
+{id:"wow2",n:"Kettlebell-Zwanziger",f:"20 Minuten, so viele Runden wie möglich",score:"r",x:["10 Kettlebell-Swings","10 Goblet Squats","10 Sit-ups"]},
+{id:"wow3",n:"Bike und Core",f:"4 Runden auf Zeit",score:"t",x:["1000 m BikeErg","12 Ausfallschritte pro Seite","30 Sekunden Plank"]},
+{id:"wow4",n:"21-15-9",f:"21, 15 und 9 Wiederholungen auf Zeit",score:"t",x:["Kettlebell-Swings","Liegestütze","Kniebeugen ohne Gewicht"]}
+];
+let wowPicks={};
+const SPORT={
+get wow(){const w=wowNow();return [{k:w.id,n:w.n,t:"",s:1,c:1,l:1,wod:w}]},
+swim:[{k:"swim",n:"Schwimmen",t:"",s:1,c:1,l:1,h:"Trag deine Zeit ein, dazu Bahnen oder Meter"}],
+bike:[{k:"bike",n:"Radfahren",t:"",s:1,c:1,h:"Trag Zeit und Meter vom Ergometer ein"}]
+};
+const KINDS={A:"Plan A",B:"Plan B",PA:"Premium A",PB:"Premium B",swim:"Schwimmen",bike:"Radfahren",wow:"Workout of the Week"};
+// Schwimmen (l:1) hat zusätzlich Bahnen: Satz = {w: Minuten, r: Meter, l: Bahnen}
+const has=r=>r.w!==""||r.r!==""||!!r.l;
+const exOf=p=>PLANS[p]||SPORT[p]||auto?.plans[p]||PLANS.A;
+// Premium-Plan PA/PB liegt unter settings/auto und steht neben dem eigenen Plan A/B. Es gilt immer nur einer von beiden.
+let auto=null;
+const autoOn=()=>!!auto?.on;
+const duo=()=>autoOn()?["PA","PB"]:["A","B"];
+const kinds=()=>Object.keys(KINDS).filter(k=>!(autoOn()?["A","B"]:["PA","PB"]).includes(k));
+const letter=p=>p.slice(-1);
+function syncPlan(){if(/^P?[AB]$/.test(plan))plan=duo()[letter(plan)==="A"?0:1];if(/^P?[AB]$/.test(pick)&&!duo().includes(pick))pick=""}
+let pick="",restNote="",restLen=1;
+// Eingetragene Rest Days: Datum -> {date, note}. Ein gespeichertes Training am selben Tag geht vor.
+let rests=new Map();
+let notes={A:"",B:"",PA:"",PB:"",swim:"",bike:"",wow:""};
+const NOTE=300;
+const noteHtml=n=>n?`<p class="noteq"><b>${tr("Bemerkung:")}</b> ${esc(n)}</p>`:"";
+let NAME="",COLOR=COLORS[0][0],PAT="",DAYS=[],weights=[],prof=null,view="home",setDays=[],helloDays=[],loadFailed=false,PLANS=START,LIB={},ed=null,planReady=false;
+let plan="A",sessions=[],db=null,draft={A:{},B:{},PA:{},PB:{},swim:{},bike:{},wow:{}},extra={A:{},B:{},PA:{},PB:{},swim:{},bike:{},wow:{}};
+
+function lastFor(k){
+  const s=sessions.find(x=>x.ex&&x.ex[k]&&x.ex[k].some(r=>has(r)));
+  return s?{d:s.date,sets:s.ex[k]}:null;
+}
+// LIB merkt sich jede je benutzte Übung, damit der Verlauf auch nach dem Löschen lesbar bleibt.
+// c:1 = Ausdauer (Minuten/Meter), b:1 = ohne Gewicht, nur Wiederholungen
+function learn(plans){for(const e of Object.values(plans).flat())LIB[e.k]={n:e.n,c:e.c?1:0,b:e.b?1:0}}
+const ALLWODS={w:WODS.map(w=>({k:w.id,n:w.n,c:1}))};
+learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
+const isC=k=>!!LIB[k]?.c;
+const isB=k=>!!LIB[k]?.b;
+const wodOf=k=>WODS.find(w=>w.id===k);
+function setTxt(sets,k){const wd=wodOf(k);if(wd)return sets.filter(has).map(r=>r.l?r.l+(r.l==="1"?" "+tr("Runde"):" "+tr("Runden")):(r.w||"0")+":"+(r.r||"0").padStart(2,"0")+" Min").join(", ");if(isC(k))return sets.filter(r=>has(r)).map(r=>[r.w!==""?num(r.w)+" Min":"",r.l?r.l+" "+tr("Bahnen"):"",r.r!==""?num(r.r)+" m":""].filter(Boolean).join(", ")).join("; ");return sets.filter(r=>has(r)).map(r=>(r.w!==""?num(r.w)+" kg":"")+(r.w!==""&&r.r!==""?" × ":"")+(r.r!==""?r.r:"")).join(", ")}
+const ok=x=>/^\s*\d+([.,]\d+)?\s*$/.test(x||"");
+const REST=120;let done={A:{},B:{},PA:{},PB:{},swim:{},bike:{},wow:{}},T=null,ac=null,hideT=0,wl=null;
+function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+function startTimer(sec,label){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{navigator.wakeLock?.request("screen").then(l=>wl=l).catch(()=>{})}catch(e){}
+  clearTimeout(hideT);T={end:Date.now()+sec*1000,label,last:null};
+  $("tl").textContent=label;$("tm").classList.remove("end");$("bar").classList.add("show");document.body.classList.add("tim");tick();
+}
+function stopTimer(msg){
+  T=null;try{wl?.release();wl=null}catch(e){}
+  if(msg){$("tm").textContent=msg;$("tm").classList.add("end");hideT=setTimeout(()=>{$("bar").classList.remove("show");document.body.classList.remove("tim")},4000)}
+  else{$("bar").classList.remove("show");document.body.classList.remove("tim")}
+}
+function tick(){
+  if(!T)return;const rem=Math.ceil((T.end-Date.now())/1000);
+  if(rem<=0){beep(880,.9);stopTimer(tr("Los geht's!"));return}
+  if(rem<=3&&rem!==T.last){T.last=rem;beep(660,.15)}
+  $("tm").textContent=mmss(rem);
+}
+setInterval(tick,200);
+$("m15").onclick=()=>{if(T){T.end-=15000;tick()}};
+$("p15").onclick=()=>{if(T){T.end+=15000;tick()}};
+$("skip").onclick=()=>stopTimer();
+function trend(k){
+  const pts=sessions.filter(x=>x.ex&&x.ex[k]).map(x=>{const v=x.ex[k];if(isC(k)){const m=v.map(r=>parseFloat(r.r)).filter(n=>!isNaN(n));const l=v.map(r=>parseFloat(r.l)).filter(n=>!isNaN(n));return m.length?{d:x.date,v:Math.max(...m),u:"m"}:l.length?{d:x.date,v:Math.max(...l),u:tr("Bahnen")}:null}const ws=(isB(k)?[]:v).map(r=>parseFloat(r.w)).filter(n=>!isNaN(n));const rs=v.map(r=>parseInt(r.r)).filter(n=>!isNaN(n));return ws.length?{d:x.date,v:Math.max(...ws),u:"kg"}:rs.length?{d:x.date,v:rs.reduce((a,b)=>a+b,0),u:tr("Wdh")}:null}).filter(Boolean).slice(0,12).reverse();
+  if(pts.length<2)return `<div class="trend"><div class="tl"><span>${tr("{0} erscheint ab 2 Trainings",tr(isC(k)?tr("Distanzverlauf"):isB(k)?tr("Wiederholungsverlauf"):tr("Gewichtsverlauf")))}</span></div></div>`;
+  const u=pts[pts.length-1].u,P=pts.filter(p=>p.u===u);return P.length<2?"":chart(P,u);
+}
+const de=n=>num(String(+n.toFixed(1)));
+function chart(P,u){
+  const vs=P.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1,W=300,H=56,pad=6;
+  const xy=P.map((p,i)=>[pad+i*(W-2*pad)/(P.length-1),H-pad-(p.v-lo)/r*(H-2*pad)]);
+  const line=xy.map(c=>c.map(n=>n.toFixed(1)).join(",")).join(" ");
+  const dots=xy.map(c=>`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.5" style="fill:var(--accLine)"/>`).join("");
+  const a=P[0],b=P[P.length-1],diff=b.v-a.v;
+  return `<div class="trend"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${tr("Verlauf von {0} auf {1}",de(a.v),de(b.v)+" "+u)}"><polyline points="${line}" fill="none" style="stroke:var(--accLine)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg><div class="tl"><span>${fmtD(a.d)}: ${de(a.v)} ${u}</span><span><b>${de(b.v)} ${u}</b> (${diff>=0?"+":""}${de(diff)})</span></div></div>`;
+}
+// Selbst gezeichnete Motive für den Kopfbereich, 390 x 100, Flächen laufen für breite Bildschirme weiter
+const wave=(y,a,o)=>`<path d="M${o-900} ${y}${`q15 ${-a} 30 0t30 0`.repeat(36)}V101H-900Z"`;
+const FLOOR='<path d="M-900 88H1260V101H-900Z" fill="var(--i1)"/>';
+const SCENES={
+A:FLOOR+'<rect x="120" y="45" width="1140" height="6" rx="3" fill="var(--i3)"/><g fill="var(--i3)"><rect x="172" y="8" width="17" height="80" rx="5"/><rect x="322" y="8" width="17" height="80" rx="5"/><rect x="193" y="40" width="7" height="16" rx="2"/><rect x="311" y="40" width="7" height="16" rx="2"/></g><g fill="var(--i4)"><rect x="154" y="16" width="14" height="64" rx="5"/><rect x="343" y="16" width="14" height="64" rx="5"/></g><g fill="var(--i2)"><rect x="140" y="26" width="10" height="44" rx="4"/><rect x="361" y="26" width="10" height="44" rx="4"/></g><path d="M243 58Q234 36 256 36Q278 36 269 58" fill="none" stroke="var(--i4)" stroke-width="8"/><path d="M256 48a21 21 0 0 1 14 37q-2 3-6 3h-16q-4 0-6-3a21 21 0 0 1 14-37z" fill="var(--i4)"/>',
+B:FLOOR+'<g fill="none" stroke="var(--i3)" stroke-linecap="round" stroke-linejoin="round"><path d="M249 48L243 84M263 48L269 84" stroke-width="11"/><path d="M238 24L228 52M274 24L284 52" stroke-width="7"/></g><path d="M236 20Q256 14 276 20L268 52H244Z" fill="var(--i4)"/><circle cx="256" cy="5" r="9" fill="var(--i3)"/><path d="M236 82h12v6h-18q0-6 6-6zM264 82h12q6 0 6 6h-18z" fill="var(--i3)"/><rect x="160" y="53" width="192" height="5" rx="2.500" fill="var(--i3)"/><g fill="var(--i3)"><rect x="180" y="23" width="13" height="65" rx="5"/><rect x="319" y="23" width="13" height="65" rx="5"/></g><g fill="var(--i4)"><rect x="166" y="31" width="11" height="49" rx="4"/><rect x="335" y="31" width="11" height="49" rx="4"/></g>',
+swim:wave(52,9,0)+' fill="var(--i1)"/><path d="M176 66Q230 46 298 58L300 74H176Z" fill="var(--i3)"/><path d="M276 58Q276 24 302 20Q326 20 338 52" fill="none" stroke="var(--i3)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="307" cy="54" r="12" fill="var(--i3)"/><path d="M295 52a12 12 0 0 1 24 0z" fill="var(--i4)"/><g fill="var(--i3)"><circle cx="164" cy="50" r="3.500"/><circle cx="174" cy="40" r="2.500"/><circle cx="152" cy="42" r="2.500"/><circle cx="350" cy="44" r="3"/><circle cx="358" cy="34" r="2"/></g>'+wave(68,8,18)+' fill="var(--i2)"/><path d="M-900 92H1260" stroke="var(--i3)" stroke-width="7" stroke-dasharray="13 7" opacity=".75"/>',
+bike:'<path d="M-900 101V78H0Q70 40 140 66T270 44T400 60H1260V101Z" fill="var(--i1)"/><path d="M-900 101V92H0Q110 62 220 84T400 74H1260V101Z" fill="var(--i2)"/><g fill="none" stroke="var(--i3)" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="4"><circle cx="232" cy="73" r="21"/><circle cx="316" cy="73" r="21"/><path d="M232 73L254 46H298L272 75H232M254 46L272 75M296 38L316 73M296 38H308Q314 40 310 47M248 42H260"/></g><path d="M254 36L286 14" stroke-width="13"/><path d="M286 16L292 32L308 39" stroke-width="6"/><path d="M256 38L284 50L274 80H282" stroke-width="8"/><path d="M150 40H196M166 56H200M136 72H192" stroke-width="3" opacity=".6"/></g><circle cx="298" cy="4" r="8" fill="var(--i3)"/><path d="M288 3a10.500 10.500 0 0 1 21-2z" fill="var(--i4)"/><path d="M-900 98H1260" stroke="var(--i3)" stroke-width="5"/>',
+wow:FLOOR+'<g fill="none" stroke="var(--i3)" stroke-linecap="round"><path d="M262 4H282M272 5V14M302 20L308 14" stroke-width="7"/><path d="M168 36H218M184 52H214M156 68H220" stroke-width="4" opacity=".6"/></g><circle cx="272" cy="50" r="37" fill="var(--i3)"/><circle cx="272" cy="50" r="28" fill="var(--i4)"/><path d="M272 50V22A28 28 0 0 1 296 64Z" fill="var(--i2)"/><path d="M272 50V30" stroke="var(--i3)" stroke-width="5" stroke-linecap="round"/><circle cx="272" cy="50" r="5" fill="var(--i3)"/><path d="M352 10L330 52H345L336 86L368 40H351L364 10Z" fill="var(--i4)"/>'
+};
+// Zeichnungen für die Karten als Masken, die Farbe kommt aus --accLine
+const ART={
+bar:[150,80,'<rect y="37" width="150" height="6" rx="3"/><rect x="24" y="4" width="14" height="72" rx="5"/><rect x="112" y="4" width="14" height="72" rx="5"/><rect x="10" y="14" width="11" height="52" rx="4"/><rect x="129" y="14" width="11" height="52" rx="4"/>'],
+kb:[80,78,'<path d="M24 32Q12 5 40 5Q68 5 56 32" fill="none" stroke="#000" stroke-width="10"/><path d="M40 20a28 28 0 0 1 19 49q-3 4-8 4h-22q-5 0-8-4a28 28 0 0 1 19-49z"/>'],
+bike:[136,106,'<g transform="translate(-205 9)"><g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4" d="M211 73a21 21 0 1 0 42 0a21 21 0 1 0-42 0M295 73a21 21 0 1 0 42 0a21 21 0 1 0-42 0M232 73L254 46H298L272 75H232M254 46L272 75M296 38L316 73M296 38H308Q314 40 310 47M248 42H260"/><path d="M254 36L286 14" stroke-width="13"/><path d="M286 16L292 32L308 39" stroke-width="6"/><path d="M256 38L284 50L274 80H282" stroke-width="8"/></g><circle cx="299" cy="3" r="9"/></g>'],
+swim:[176,92,'<g transform="translate(-170 -6)"><path d="M176 66Q230 46 298 58L300 70H176Z"/><path d="M276 58Q276 24 302 20Q326 20 338 52" fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/><circle cx="307" cy="54" r="12"/><path d="M174 86q14-9 28 0t28 0q14-9 28 0t28 0q14-9 28 0t28 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></g>'],
+watch:[84,92,'<path d="M32 4H52M42 5V14M72 20L78 14" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><path fill-rule="evenodd" d="M42 13a37 37 0 1 0 .1 0zM42 22a28 28 0 1 1-.1 0z"/><path d="M42 50V30" stroke="#000" stroke-width="6" stroke-linecap="round"/>'],
+scale:[90,84,'<path fill-rule="evenodd" d="M16 4H74Q86 4 86 16V68Q86 80 74 80H16Q4 80 4 68V16Q4 4 16 4ZM22 34H68Q64 14 45 14Q26 14 22 34Z"/><path d="M45 32L52 21" stroke="#000" stroke-width="5" stroke-linecap="round"/>'],
+target:[88,88,'<g fill="none" stroke="#000" stroke-width="9"><circle cx="44" cy="44" r="38"/><circle cx="44" cy="44" r="20"/></g><circle cx="44" cy="44" r="7"/>'],
+moon:[84,84,'<path d="M50 6A38 38 0 1 0 78 56A32 32 0 0 1 50 6Z"/><path d="M62 14h14l-14 16h14" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'],
+body:[96,84,'<circle cx="82" cy="28" r="10"/><path d="M70 40L18 62" fill="none" stroke="#000" stroke-width="14" stroke-linecap="round"/><path d="M68 42L72 74M18 62L8 74" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M4 80H92" stroke="#000" stroke-width="5" stroke-linecap="round"/>']
+};
+const PLAN_ART={A:"bar",B:"bar",PA:"bar",PB:"bar",swim:"swim",bike:"bike",wow:"watch"};
+const artOf=e=>e.k==="swim"?"swim":e.c?"bike":e.b?"body":/kettlebell|swing|kurzhantel|goblet/i.test(e.n)?"kb":"bar";
+{
+  const st=document.createElement("style");
+  st.textContent=Object.entries(ART).map(([k,[w,h,b]])=>`[data-art=${k}]{--art:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${b}</svg>`)}")}`).join("");
+  document.head.append(st);
+}
+function render(){
+  if($("scene").dataset.k!==plan){$("scene").dataset.k=plan;$("scene").innerHTML=`<svg viewBox="0 0 390 100" preserveAspectRatio="xMaxYMax meet">${SCENES[SCENES[plan]?plan:letter(plan)]}</svg>`}
+  duo().forEach((p,i)=>{const b=$(i?"bB":"bA");b.dataset.plan=p;b.textContent=(autoOn()?"★ ":"PLAN ")+letter(p);b.setAttribute("aria-label",kn(p))});
+  document.querySelectorAll("[data-plan]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.plan===plan));
+  $("edit").hidden=!PLANS[plan];
+  if($("note1").value!==notes[plan])$("note1").value=notes[plan];
+  document.body.classList.toggle("edit",!!ed);
+  if(ed){renderEdit();snap();return}
+  $("list").innerHTML=exOf(plan).map((e,i)=>{
+    const L=lastFor(e.k),n=e.s+(extra[plan][e.k]||0),d=draft[plan][e.k]||[];
+    const rows=Array.from({length:n},(_,j)=>{
+      const p=L&&L.sets[j]?L.sets[j]:{w:"",r:""},v=d[j]||{w:"",r:""};
+      return `<div class="row${e.b?" b":e.l?" l":""}"><label for="w-${plan}-${i}-${j}">${e.c?"":tr("Satz")+" "+(j+1)}</label>${e.b?"":`<input id="w-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="w" inputmode="decimal" placeholder="${esc(p.w||(e.c?"Min":"kg"))}" value="${esc(v.w)}" class="${ok(v.w)?"v":""}" aria-label="${e.c?tr("Minuten"):tr("Satz {0} Gewicht in kg",j+1)}">`}${e.l?`<input id="l-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="l" inputmode="numeric" placeholder="${esc(p.l||tr("Bahnen"))}" value="${esc(v.l||"")}" class="o${ok(v.l)?" v":""}" aria-label="${tr("Bahnen")}">`:""}<input id="r-${plan}-${i}-${j}" data-k="${e.k}" data-j="${j}" data-f="r" inputmode="${e.c?"decimal":"numeric"}" placeholder="${esc(p.r||(e.c?tr("Meter"):tr("Wdh")))}" value="${esc(v.r)}" class="${e.l?"o"+(ok(v.r)?" v":""):e.c?"n":ok(v.r)?"v":""}" aria-label="${e.c?tr("Distanz in Metern"):tr("Satz {0} Wiederholungen",j+1)}">${e.c?"<span></span>":`<button class="ok${(done[plan][e.k]||{})[j]?" on":""}" data-ok="${e.k}|${j}" aria-pressed="${!!(done[plan][e.k]||{})[j]}" aria-label="${tr("Satz {0} fertig, Pause starten",j+1)}">✓</button>`}</div>`}).join("");
+    if(e.wod){
+      const v=d[0]||{w:"",r:"",l:""},inp=(f,l,x)=>`<input data-k="${e.k}" data-j="0" data-f="${f}" inputmode="numeric" maxlength="4" placeholder="${l}" value="${esc(x||"")}" class="o${ok(x)?" v":""}" aria-label="${l}">`,T=e.wod.score==="t";
+      return `<section class="ex" data-art="watch"><h2>Workout of the Week</h2><p class="wowt">${esc(tn(e.n))}</p>${wodList(e.wod)}<button class="edbtn dice" data-dice="1">${tr("Anderes Workout auslosen")}</button></section><section class="ex"><h2>${tr("Dein Ergebnis")}</h2><div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols ${T?"w2":"w1"}">${T?`<span>${tr("Minuten")}</span><span>${tr("Sekunden")}</span>`:`<span>${tr("Runden")}</span>`}</div><div class="row ${T?"w2":"w1"}">${T?inp("w",tr("Minuten"),v.w)+inp("r",tr("Sekunden"),v.r):inp("l",tr("Runden"),v.l)}</div></section>`;
+    }
+    return `<section class="ex" data-art="${artOf(e)}"><h2>${esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${SPORT[plan]?"":`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`}</section>`;
+  }).join("");
+  snap();
+}
+// Aufeinanderfolgende Rest Days mit gleicher Bemerkung werden zu einem Eintrag
+function restGroups(){
+  const out=[];
+  for(const r of [...rests.values()].filter(r=>!sessions.some(s=>s.date===r.date)).sort((a,b)=>a.date.localeCompare(b.date))){
+    const g=out[out.length-1];
+    if(g&&g.note===r.note&&iso(plus(1,g.to))===r.date){g.to=r.date;g.n++}else out.push({from:r.date,to:r.date,note:r.note,n:1});
+  }
+  return out;
+}
+function renderHist(){
+  const h=$("hist"),G=restGroups();
+  if(!sessions.length&&!G.length){h.innerHTML=`<li class="empty">${tr("Noch keine Trainings gespeichert.")}</li>`;return}
+  const items=sessions.map(s=>{
+    const det=Object.entries(s.ex||{}).filter(([,v])=>v.some(r=>has(r))).map(([k,v])=>`<div>${esc(tn(LIB[k]?.n||k))}<span>${esc(setTxt(v,k))}</span></div>`).join("");
+    return {d:s.date,h:`<li><details><summary><span class="pl">${esc(["A","B"].includes(s.plan)?s.plan:kn(s.plan))}</span><span class="d">${fmtD(s.date)}</span></summary><div class="det">${det||`<span>${tr("Keine Werte")}</span>`}</div>${noteHtml(s.note)}<button class="del" data-del="${esc(s.id)}">${tr("Eintrag löschen")}</button></details></li>`}});
+  for(const g of G)items.push({d:g.to,h:`<li><details><summary><span class="pl">${tr("Rest Day")}</span><span class="d">${g.n>1?`${fmtD(g.from)} ${tr("bis")} ${fmtD(g.to)}`:fmtD(g.from)}</span></summary>${g.n>1?`<p class="noteq">${tr("{0} Tage",g.n)}</p>`:""}${noteHtml(g.note)}<button class="del" data-from="${esc(g.from)}" data-to="${esc(g.to)}">${tr("Eintrag löschen")}</button></details></li>`});
+  h.innerHTML=items.sort((a,b)=>b.d.localeCompare(a.d)).map(x=>x.h).join("");
+}
+function collect(){
+  const ex={};
+  for(const e of exOf(plan)){const d=draft[plan][e.k]||[];const n=e.s+(extra[plan][e.k]||0);ex[e.k]=Array.from({length:n},(_,j)=>({w:(e.b?"":d[j]?.w||"").trim().replace(",","."),r:(e.c?(d[j]?.r||"").replace(",","."):d[j]?.r||"").trim(),...(e.l?{l:(d[j]?.l||"").trim()}:{})}))}
+  return ex;
+}
+function snap(){window.claude?.hot?.snapshot?.(()=>({user:ME&&ME.id,view,plan,notes,draft,extra,done,ed,dt:$("dt").value}))}
+
+const okColor=c=>COLORS.some(x=>x[0]===c);
+const okPat=p=>PATS.some(x=>x[0]===p);
+// Pastell (dritter Wert 1) bekommt im hellen Modus dunklere Linien, damit Kurven und Rahmen sichtbar bleiben
+function paint(c,p){
+  const h=document.documentElement;h.style.setProperty("--acc",c);h.dataset.pat=p;h.toggleAttribute("data-pale",c==="#ffd43b"||!!COLORS.find(x=>x[0]===c)?.[2]);
+  h.style.setProperty("--accLine",COLORS.find(x=>x[0]===c)?.[2]?`light-dark(color-mix(in srgb,${c} 60%,#0b2233),${c})`:c);
+}
+const patBtns=p=>PATS.map(([k,n])=>`<button type="button" class="p-${k||"none"}" data-pat="${k}" aria-pressed="${k===p}">${k===p?"✓ ":""}${tr(n)}</button>`).join("");
+const swatches=c=>COLORS.map(([h,n])=>`<button type="button" data-col="${h}" style="background:${h}" aria-label="${tr(n)}" aria-pressed="${h===c}">${h===c?"✓":""}</button>`).join("");
+
+/* Bereiche: Home, Training, Verlauf, Profil */
+function go(v){
+  if(view==="prof"&&v!=="prof"){prof=null;paint(COLOR,PAT)}
+  newDay();
+  // Ohne Trainingstage geht es nicht ins Training
+  if((v==="train"||v==="prem")&&needDays())v="home";
+  view=v;document.body.dataset.view=v;
+  document.querySelectorAll("[data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  for(const i of ["msg","kgMsg","pMsg","picMsg"])$(i).textContent="";
+  if(v==="home")renderHome();
+  if(v==="prof")renderProf();
+  if(v==="prem"){renderTease();renderGoal();renderAuto()}
+  scrollTo(0,0);snap();
+}
+$("nav").onclick=ev=>{const b=ev.target.closest("[data-go]");if(b)go(b.dataset.go)};
+
+const WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const at=s=>new Date(s+"T12:00:00");
+const plus=(n,from=today())=>{const d=at(from);d.setDate(d.getDate()+n);return d};
+// Pläne wechseln sich ab; der nächste Termin kommt aus den Trainingstagen im Profil
+const needDays=()=>planReady&&!DAYS.length;
+// Wochentag mitten im Text, auf Rumänisch klein geschrieben
+const wd=d=>LANG==="ro"?tr(WD[d]).toLowerCase():tr(WD[d]);
+const dayBtns=l=>[1,2,3,4,5,6,0].map(d=>`<button type="button" data-day="${d}" aria-label="${tr(WD[d])}" aria-pressed="${l.includes(d)}">${tr(WD[d]).slice(0,2)}</button>`).join("");
+const flip=(l,d)=>l.includes(d)?l.filter(x=>x!==d):[...l,d];
+// Gewählter Tag für Home und Training. Vergangene Tage dienen zum Nachtragen, Zukunft gibt es nicht.
+const day=()=>{const v=$("dt").value;return v&&v<=today()?v:today()};
+const dayName=s=>{const d=at(s).getDay(),p=s===today()?tr("Heute"):s===iso(plus(-1))?tr("Gestern"):"";return p?p+", "+wd(d):tr(WD[d])};
+function showDay(){
+  const d=day(),past=d<today();$("dt").value=d;$("dt").max=today();
+  $("dateBar").classList.toggle("past",past);$("dNext").disabled=$("dToday").disabled=!past;
+  $("save").textContent=past?tr("Für {0} speichern",fmtD(d)):tr("Training speichern");
+  $("kg").placeholder=tr("{0}, z. B. 82,5",past?fmtD(d):tr("Heute"));$("kg").setAttribute("aria-label",tr("Körpergewicht in kg für {0}",fmtD(d)));
+}
+const monday=d=>iso(plus(-((at(d).getDay()+6)%7),d));
+// Fortlaufende Wochennummer, damit reihum jedes Workout drankommt
+function wowNow(){
+  const m=monday(day()),own=WODS.find(w=>w.id===wowPicks[m]);
+  return own||WODS[Math.round((at(m)-at("2026-12-21"))/6048e5)%WODS.length]||WODS[0];
+}
+const wodList=w=>`<p class="hint">${esc(tn(w.f))}</p><ul class="wod">${w.x.map(x=>`<li>${esc(tn(x))}</li>`).join("")}</ul>`;
+function renderWow(){
+  $("wow").hidden=needDays()||(isNew()&&!$("hello").hidden);
+  const w=wowNow();
+  $("wow").innerHTML=`<h2>Workout of the Week</h2><p class="wowt">${esc(tn(w.n))}</p>${wodList(w)}<button class="save" data-gowow="1">${tr(day()<today()?tr("Workout nachtragen"):tr("Workout starten"))}</button><button class="edbtn" data-dice="1">${tr("Anderes Workout auslosen")}</button>`;
+}
+$("wow").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;if(b.dataset.dice)rollWow(b);else{plan="wow";render();go("train")}};
+async function rollWow(b){
+  const now=wowNow().id,rest=WODS.filter(w=>w.id!==now);if(!rest.length)return;
+  const m=monday(day()),old=wowPicks;
+  // Nur die letzten Wochen merken
+  wowPicks=Object.fromEntries(Object.entries({...old,[m]:rest[Math.floor(Math.random()*rest.length)].id}).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30));
+  renderWow();if(plan==="wow")render();
+  if(db)try{await db.doc("settings/wow").set({picks:wowPicks,ts:Date.now()})}catch(e){}
+}
+function setDay(v){$("dt").value=v;pick="";for(const i of ["msg","kgMsg"])$(i).textContent="";showDay();renderHome();if(plan==="wow")render();snap()}
+$("dPrev").onclick=()=>setDay(iso(plus(-1,day())));
+$("dNext").onclick=()=>setDay(iso(plus(1,day())));
+$("dToday").onclick=()=>setDay(today());
+$("dt").onchange=()=>setDay(day());
+function nextUp(){
+  const t=today(),D=duo(),last=sessions.find(s=>s.date<=t&&D.includes(s.plan)),p=last&&last.plan===D[0]?D[1]:D[0];
+  for(let i=sessions.some(s=>s.date===t)?1:0;i<30;i++){const d=plus(i);if(DAYS.includes(d.getDay())&&!rests.has(iso(d)))return{p,when:(i===0?tr("Heute")+", ":i===1?tr("Morgen")+", ":"")+(i<2?wd(d.getDay()):tr(WD[d.getDay()]))+", "+fmtD(iso(d))}}
+  return{p,when:""};
+}
+function renderHome(){
+  const n=nextUp(),t=day(),dow=at(t).getDay(),past=t<today(),mon=iso(plus(-((dow+6)%7),t)),sun=iso(plus(6,mon));
+  const W=[...new Map(sessions.filter(s=>s.date>=mon&&s.date<=sun).map(s=>[s.date+s.plan,s])).values()].reverse(),wk=W.length;
+  const did=sessions.some(s=>s.date===t),own=did?null:rests.get(t),restDay=!did&&(!!own||(DAYS.length>0&&!DAYS.includes(dow)));
+  const rest=restDay&&!pick,p=pick||n.p;
+  const logged=[...rests.keys()].filter(d=>d>=mon&&d<=sun&&!sessions.some(s=>s.date===d)).length;
+  const week=`<p class="hint">${mon<=today()&&today()<=sun?tr("Diese Woche"):tr("Woche ab {0}",fmtD(mon))}: ${DAYS.length?`${wk} ${tr("von")} ${cnt(DAYS.length,1)}`:cnt(wk)}${wk?" ("+W.map(s=>kn(s.plan)).map(esc).join(", ")+")":""}${logged?`, ${tr("Rest Days eingetragen")}: ${logged}`:""}</p>`;
+  const opts=kinds().map(k=>`<option value="${k}"${!rest&&k===p?" selected":""}>${kn(k)}${!restDay&&k===n.p?" "+tr("(Vorschlag)"):""}</option>`).join("");
+  $("next").hidden=$("dateBar").hidden=isNew()&&!$("hello").hidden;
+  const done=[...new Set(sessions.filter(s=>s.date===t).map(s=>kn(s.plan)))];
+  // Während jemand eine Bemerkung tippt, das Feld nicht neu aufbauen
+  if(document.activeElement?.id==="rNote"&&pick==="rest")return renderKg();
+  const restOpt=did?"":`<option value="rest"${pick==="rest"?" selected":""}>${own?tr("Rest Day ändern"):restDay?tr("Rest Day mit Bemerkung"):tr("Rest Day")}</option>`;
+  const sel=(l,first)=>`<label for="pick">${l}</label><select id="pick">${first}${past?kinds().map(k=>`<option value="${k}"${k===pick?" selected":""}>${kn(k)}</option>`).join(""):opts}${restOpt}</select>`;
+  const drop=own?`<button class="edbtn" data-unrest="1">${tr("Rest Day entfernen")}</button>`:"";
+  const INFO=`<p class="info">${tr("Denk dran: Auch Rest Days sind wichtig für den Muskelaufbau. Deine Muskeln wachsen in der Erholung nach dem Training.")}</p>`;
+  $("next").dataset.art=pick==="rest"||(past?!pick&&!done.length&&restDay:rest)?"moon":PLAN_ART[past?pick||"":p]||"bar";
+  $("next").innerHTML=
+    !planReady&&!DAYS.length&&!loadFailed?`<h2>${tr("Nächstes Training")}</h2><p class="hint">${tr("Lade deinen Plan …")}</p>`:
+    needDays()?`<h2>${tr("Wähle deine Trainingstage")}</h2><p class="hint">${tr("Tippe die Tage an, an denen du trainierst. Farbig markierte Tage sind deine Trainingstage, alle anderen sind automatisch Rest Days.")} ${tr("Du kannst sie später im Profil ändern.")}</p><div class="days">${dayBtns(setDays)}</div><button class="save" data-setdays="1">${tr("Trainingstage speichern")}</button><div class="msg" id="nMsg" role="status"></div>`:
+    pick==="rest"?`<h2>${dayName(t)}, ${fmtD(t)}</h2><p class="pn">${tr("Rest Day")}</p>${sel(tr("Auswahl"),past||restDay?`<option value="">${tr("Zurück")}</option>`:"")}<label for="rLen">${tr("Wie lange?")}</label><select id="rLen">${[[1,tr("Nur dieser Tag")],[2,tr("2 Tage")],[3,tr("3 Tage")],[5,tr("5 Tage")],[7,tr("1 Woche")],[14,tr("2 Wochen")]].map(([n,l])=>`<option value="${n}"${n===restLen?" selected":""}>${tr(l)}</option>`).join("")}</select><label for="rNote">${tr("Bemerkung (freiwillig)")}</label><textarea id="rNote" maxlength="${NOTE}" placeholder="${tr("z. B. krank oder verletzt")}">${esc(restNote)}</textarea><button class="save" data-saverest="1">${tr("Rest Day speichern")}</button><div class="msg" id="nMsg" role="status"></div>`:
+    past?`<h2>${dayName(t)}, ${fmtD(t)}</h2><p class="pn">${pick?kn(pick):done.length?done.map(esc).join(" + "):restDay?tr("Rest Day"):tr("Kein Eintrag")}</p>${own&&!pick?noteHtml(own.note):""}${week}${sel(done.length?tr("Noch ein Training vergessen?"):tr("Etwas vergessen einzutragen?"),`<option value="">${tr("Auswählen")}</option>`)}${pick?`<button class="save" data-start="${pick}">${tr("{0} nachtragen",kn(pick))}</button>`:drop}`:
+    rest?`<h2>${tr("Heute")}, ${wd(dow)}</h2><p class="pn">${tr("Rest Day")}</p>${own?noteHtml(own.note):""}${INFO}<p class="day">${tr("Nächstes Training")}: ${kn(n.p)}${n.when?", "+(LANG==="ro"?n.when.toLowerCase():n.when.replace(tr("Morgen"),x=>x.toLowerCase())):""}</p>${week}${sel(tr("Trotzdem trainieren?"),`<option value="" selected>${tr("Nein, heute Rest Day")}</option>`)}${drop}`:
+    `<h2>${pick?tr("Dein Training"):tr("Nächstes Training")}</h2><p class="pn">${kn(p)}</p><p class="day">${pick?tr("Heute")+", "+wd(dow)+(restDay?" "+tr("(eigentlich Rest Day)"):""):n.when}</p>${week}${sel(tr("Oder lieber etwas anderes?"),restDay?`<option value="">${tr("Doch Rest Day")}</option>`:"")}<button class="save" data-start="${p}">${tr("{0} starten",kn(p))}</button>`;
+  renderKg();
+}
+/* Zielrechner (Premium): Angaben unter settings/goal, das aktuelle Gewicht kommt immer aus weights.
+   Grundumsatz nach Mifflin-St Jeor, Aktivität (PAL) und Zuschlag ab 4 Mal Sport nach DGE. Für 1 bis 3 Mal gilt der halbe Zuschlag. */
+let PREMIUM=false;
+const JOBS=[[1.4,"Überwiegend sitzend, z. B. Büro"],[1.6,"Sitzend, aber oft auf den Beinen"],[1.8,"Überwiegend Gehen und Stehen, z. B. Verkauf"],[2,"Körperlich schwer, z. B. Bau"]];
+const FIT=[[0,"Gar nicht"],[.15,"1 bis 3 Mal pro Woche"],[.3,"4 Mal pro Woche oder öfter"]];
+let goal=null,goalReady=false,gf=null;
+const okGoal=g=>g&&["cm","age","to","from"].every(k=>typeof g[k]==="number"&&g[k]>0)&&["m","f"].includes(g.sex)&&JOBS.some(j=>j[0]===g.job)&&FIT.some(f=>f[0]===g.fit);
+const minKg=cm=>Math.ceil(18.5*(cm/100)**2*10)/10;
+const kcal=n=>n.toLocaleString(LANG==="en"?"en-GB":"de-DE");
+function calcGoal(g,kg){
+  const base=10*kg+6.25*g.cm-5*g.age+(g.sex==="m"?5:-161),need=Math.round(base*(g.job+g.fit)/50)*50,left=Math.round((kg-g.to)*10)/10;
+  const dir=Math.abs(left)<.5?0:Math.sign(left);
+  // Höchstens 500 kcal weniger, aber nie unter Grundumsatz oder 1200 (Frau) bzw. 1500 (Mann)
+  const low=Math.ceil(Math.max(base,g.sex==="m"?1500:1200)/50)*50;
+  const eat=dir>0?Math.min(need,Math.max(need-500,low)):dir<0?need+300:need;
+  // 1 kg Körpergewicht entspricht grob 7700 kcal
+  const gap=Math.abs(need-eat),tight=dir>0&&gap<100;
+  return{need,eat,left:Math.abs(left),dir,tight,weeks:dir&&!tight?Math.ceil(Math.abs(left)*7700/gap/7):0,doc:dir>0&&kg/(g.cm/100)**2>=30};
+}
+function renderGoal(force){
+  const el=$("goal");el.hidden=!PREMIUM||!goalReady||needDays();
+  if(el.hidden||(!force&&gf&&el.contains(document.activeElement)))return;
+  const head=`<h2>${tr("Zielrechner")}</h2>`,kg=weights[0]?.kg;
+  if(gf){
+    const inp=(k,l,m)=>`<div><label for="g-${k}">${tr(l)}</label><input id="g-${k}" data-g="${k}" inputmode="${m}" maxlength="6" autocomplete="off" value="${esc(gf[k])}"></div>`;
+    const sel=(k,l,o)=>`<div><label for="g-${k}">${tr(l)}</label><select id="g-${k}" data-g="${k}"><option value="">${tr("Bitte wählen")}</option>${o.map(([v,n])=>`<option value="${v}"${String(v)===gf[k]?" selected":""}>${tr(n)}</option>`).join("")}</select></div>`;
+    el.innerHTML=`${head}<p><b>${tr("Ist-Zustand")}</b></p><div class="duo">${inp("cm","Größe in cm","numeric")}${inp("kg","Gewicht in kg","decimal")}${inp("age","Alter","numeric")}${sel("sex","Geschlecht",[["m","Mann"],["f","Frau"]])}</div>${sel("job","Wie sieht dein Alltag aus?",JOBS)}${sel("fit","Wie oft machst du Sport?",FIT)}<p style="margin-top:18px"><b>${tr("Wunsch-Zustand")}</b></p>${inp("to","Wunschgewicht in kg","decimal")}<button class="save" data-gsave="1">${tr("Berechnen")}</button><button class="edbtn" data-gstop="1">${tr("Abbrechen")}</button><div class="msg" id="gMsg" role="status"></div>`;
+    return;
+  }
+  if(!goal||!kg){
+    el.innerHTML=`${head}<p class="hint">${tr("Rechne aus, wie viele Kilokalorien du am Tag brauchst und wie lange du bis zu deinem Wunschgewicht ungefähr brauchst.")}</p><button class="save" data-gedit="1">${tr("Ziel festlegen")}</button>`;
+    return;
+  }
+  const c=calcGoal(goal,kg),row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
+  const way=goal.from===goal.to?100:Math.max(0,Math.min(100,(goal.from-kg)/(goal.from-goal.to)*100));
+  const time=c.weeks>12?tr("etwa {0} Monate",Math.round(c.weeks/4.35)):tr("etwa {0} Wochen",Math.max(2,c.weeks));
+  el.innerHTML=`${head}${c.tight?`<p class="hint">${tr("Hier bleibt zu wenig Spielraum, um sicher weniger zu essen. Sprich dafür bitte mit deinem Arzt.")}</p>`:`<div class="big">${kcal(c.eat)}</div><p class="hint" style="margin-top:0">${tr(c.dir>0?"kcal am Tag zum Abnehmen":c.dir<0?"kcal am Tag zum Zunehmen":"kcal am Tag, um dein Gewicht zu halten")}</p>`}<dl>${row(tr("Dein Verbrauch am Tag"),kcal(c.need)+" kcal")}${row(tr("Gewicht jetzt"),de(kg)+" kg")}${c.dir?row(tr("Noch bis {0} kg",de(goal.to)),de(c.left)+" kg"):row(tr("Wunschgewicht in kg"),de(goal.to))}${c.weeks?row(tr("Dauer"),time):""}</dl><div class="way"><i style="width:${c.dir?way:100}%"></i></div>${c.dir?"":`<p><b>${tr("Ziel erreicht. Stark!")}</b></p>`}<p class="hint">${tr("Trag auf Home regelmäßig dein Körpergewicht ein, dann rechnet die App neu.")}</p>${c.doc?`<p class="hint"><b>${tr("Bei deinem aktuellen Gewicht lohnt es sich, das Abnehmen ärztlich begleiten zu lassen.")}</b></p>`:""}<p class="hint">${tr("Das sind Schätzwerte, kein ärztlicher Rat. Nicht geeignet in Schwangerschaft und Stillzeit. Bei Krankheiten oder Essstörungen sprich vorher mit deinem Arzt.")}</p><button class="edbtn" data-gedit="1">${tr("Angaben ändern")}</button><button class="edbtn" data-gdel="1">${tr("Zielrechner zurücksetzen")}</button>`;
+}
+$("goal").oninput=ev=>{const k=ev.target.dataset.g;if(k&&gf)gf[k]=ev.target.value};
+$("goal").onclick=async ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.gedit){
+    const g=goal||{},t=v=>v===undefined?"":String(v),w=weights[0]?.kg;
+    gf={cm:t(g.cm),kg:w?de(w):"",age:t(g.age),sex:t(g.sex),job:t(g.job),fit:goal?t(g.fit):DAYS.length>3?"0.3":DAYS.length?"0.15":"",to:g.to?de(g.to):""};
+    renderGoal(1);$("goal").scrollIntoView({block:"start"});return;
+  }
+  if(b.dataset.gstop){gf=null;renderGoal(1);return}
+  if(b.dataset.gdel){
+    if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=tr("Wirklich zurücksetzen? Nochmal tippen");return}
+    b.disabled=true;try{await db.doc("settings/goal").delete();goal=null;renderGoal(1)}catch(e){b.disabled=false;b.textContent=tr("Löschen fehlgeschlagen")}
+    return;
+  }
+  if(!b.dataset.gsave)return;
+  const say=t=>{const m=$("gMsg");if(m)m.textContent=t},n=v=>{const x=v.trim().replace(",",".");return/^\d+(\.\d+)?$/.test(x)?Math.round(x*10)/10:NaN};
+  const cm=n(gf.cm),kg=n(gf.kg),age=Math.floor(n(gf.age)),to=n(gf.to),okKg=x=>x>=20&&x<=400;
+  if(!(cm>=120&&cm<=230))return say(tr("Bitte eine Größe zwischen 120 und 230 cm eintragen."));
+  if(!okKg(kg)||!okKg(to))return say(tr("Bitte ein Gewicht wie 82,5 eintragen."));
+  if(!(age>=18&&age<=100))return say(tr("Der Rechner gilt nur für Erwachsene von 18 bis 100 Jahren."));
+  if(!gf.sex||!gf.job||!gf.fit)return say(tr("Bitte Geschlecht, Alltag und Sport auswählen."));
+  if(to<minKg(cm))return say(tr("Das wäre Untergewicht. Bei {0} cm sind mindestens {1} kg sinnvoll.",de(cm),de(minKg(cm))));
+  // Startgewicht nur neu setzen, wenn sich das Ziel ändert
+  const g={cm,age,sex:gf.sex,job:+gf.job,fit:+gf.fit,to,from:goal&&goal.to===to?goal.from:kg,ts:Date.now()};
+  b.disabled=true;
+  try{
+    if(kg!==weights[0]?.kg){
+      const w={date:today(),kg,ts:Date.now()};await db.doc("weights/"+w.date).set(w);
+      weights=[w,...weights.filter(x=>x.date!==w.date)].sort((x,y)=>y.date.localeCompare(x.date));
+    }
+    await db.doc("settings/goal").set(g);goal=g;gf=null;renderHome();renderGoal(1);$("goal").scrollIntoView({block:"start"});
+  }catch(e){b.disabled=false;say(tr("Speichern fehlgeschlagen. Bitte nochmal versuchen."))}
+};
+/* Automatischer Trainingsplan (Premium). Feste Regeln: Muster je Tag, erste passende Übung aus POOL.
+   p = Bewegungsmuster, q = nötige Geräte, no = nicht bei diesen Beschwerden, lv = nur für Anfänger (0) oder Fortgeschrittene (1),
+   b = ohne Gewicht, u = pro Seite. Schlüssel k nie ändern, sie verbinden mit dem Verlauf. */
+const GEAR=[["rack","Langhantel und Rack"],["db","Kurzhanteln"],["kb","Kettlebell"],["bench","Bank"],["bar","Klimmzugstange"],["band","Widerstandsband"],["erg","Bike oder Rower"]];
+const ACHE=[["knee","Knie"],["back","Rücken"],["shoulder","Schulter"],["elbow","Ellenbogen"]];
+const AIMS=[["lose","Abnehmen"],["muscle","Muskeln aufbauen"],["fit","Fit bleiben"]];
+const LEVELS=[["0","Anfänger"],["1","Fortgeschritten"]];
+const POOL=[
+{k:"squat",n:"Kniebeugen",p:"squat",q:["rack"],no:["knee","back"]},
+{k:"gobletkb",n:"Goblet Squats mit Kettlebell",p:"squat",q:["kb"],no:["knee"]},
+{k:"gobletdb",n:"Goblet Squats mit Kurzhantel",p:"squat",q:["db"],no:["knee"]},
+{k:"airsquat",n:"Kniebeugen ohne Gewicht",p:"squat",b:1,no:["knee"]},
+{k:"wallbridge",n:"Glute Bridge mit Füßen erhöht",p:"squat",b:1},
+{k:"deadlift",n:"Kreuzheben",p:"hinge",q:["rack"],no:["back"],lv:1,max:6},
+{k:"rdl",n:"Rumänisches Kreuzheben",p:"hinge",q:["rack"],no:["back"]},
+{k:"rdldb",n:"Rumänisches Kreuzheben mit Kurzhanteln",p:"hinge",q:["db"],no:["back"]},
+{k:"swing",n:"Kettlebell-Swings",y:"Kettlebell Swing",p:"hinge",q:["kb"],no:["back"]},
+{k:"hipthrust",n:"Hip Thrusts mit Langhantel",p:"hinge",q:["rack","bench"]},
+{k:"glutebridge",n:"Glute Bridge",p:"hinge",b:1},
+{k:"slbridge",n:"Einbeinige Glute Bridge",p:"hinge",b:1,u:1},
+{k:"lungedb",n:"Ausfallschritte mit Kurzhanteln",p:"lunge",q:["db"],no:["knee"],u:1},
+{k:"lunge",n:"Ausfallschritte",p:"lunge",b:1,no:["knee"],u:1},
+{k:"legraise",n:"Seitliches Beinheben",p:"lunge",b:1,u:1},
+{k:"bench",n:"Bankdrücken",p:"hpush",q:["rack","bench"],no:["shoulder"]},
+{k:"benchdb",n:"Bankdrücken mit Kurzhanteln",p:"hpush",q:["db","bench"],no:["shoulder"]},
+{k:"pushupknee",n:"Liegestütze auf den Knien",p:"hpush",b:1,no:["shoulder","knee"],lv:0},
+{k:"pushupup",n:"Liegestütze mit Händen erhöht",p:"hpush",b:1,no:["shoulder"],lv:0},
+{k:"pushup",n:"Liegestütze",p:"hpush",b:1,no:["shoulder"],lv:1},
+{k:"ohp",n:"Schulterdrücken",p:"vpush",q:["rack"],no:["shoulder","back"]},
+{k:"ohpdb",n:"Schulterdrücken mit Kurzhanteln",p:"vpush",q:["db"],no:["shoulder"]},
+{k:"ohpkb",n:"Schulterdrücken mit Kettlebell",p:"vpush",q:["kb"],no:["shoulder"],u:1},
+{k:"pike",n:"Pike-Liegestütze",p:"vpush",b:1,no:["shoulder"],lv:1},
+{k:"bbrow",n:"Langhantel-Rudern",p:"hpull",q:["rack"],no:["back","elbow"]},
+{k:"dbrow",n:"Einarmiges Rudern mit Kurzhantel",p:"hpull",q:["db"],no:["elbow"],u:1},
+{k:"kbrow",n:"Einarmiges Rudern mit Kettlebell",p:"hpull",q:["kb"],no:["elbow"],u:1},
+{k:"bandrow",n:"Rudern mit Band",p:"hpull",q:["band"]},
+{k:"superman",n:"Superman",p:"hpull",b:1,no:["back"]},
+{k:"pullup",n:"Klimmzüge",p:"vpull",q:["bar"],b:1,no:["shoulder","elbow"],lv:1},
+{k:"bandpull",n:"Straight-Arm Pulldown (Band)",y:"Straight Arm Pulldown Band",p:"vpull",q:["band","bar"],h:"Band oben an die Klimmzugstange"},
+{k:"pullover",n:"Kurzhantel-Pullover",y:"Kurzhantel Pullover",p:"vpull",q:["db","bench"],no:["shoulder"],h:"Arme fast gestreckt"},
+{k:"pullapart",n:"Band Pull-Aparts",p:"vpull",q:["band"]},
+{k:"snowangel",n:"Reverse Snow Angels",p:"vpull",b:1,no:["shoulder"]},
+{k:"deadbug",n:"Dead Bug",y:"Dead Bug Übung",p:"core",b:1,u:1},
+{k:"birddog",n:"Bird Dog",p:"core",b:1,u:1},
+{k:"heeltap",n:"Heel Taps",p:"core",b:1,u:1}
+];
+// Bis 3 Tage Ganzkörper im Wechsel, ab 4 Tagen Oberkörper und Unterkörper
+const FULL={PA:["squat","hpush","hpull","hinge","core"],PB:["hinge","vpush","vpull","lunge","core"]};
+const SPLIT={PA:["hpush","hpull","vpush","vpull","core"],PB:["squat","hinge","lunge","hinge","core"]};
+const fits=(e,q)=>(e.q||[]).every(g=>q.gear.includes(g))&&!(e.no||[]).some(a=>q.ache.includes(a))&&(e.lv===undefined||String(e.lv)===q.level);
+function toEx(e,q){
+  const s=q.level==="1"&&q.aim==="muscle"?4:3,n=Math.min(e.max||99,e.p==="core"?10:q.aim==="muscle"?(q.level==="1"?8:10):q.aim==="lose"?12:10);
+  return{k:e.k,n:e.n,t:`${s} x ${n}${e.u?" / Seite":""}`,s,...(e.b?{b:1}:{}),...(e.h?{h:e.h}:{}),...(e.y?{y:e.y}:{})};
+}
+function makePlan(q){
+  // Bleiben durch Beschwerden zu wenige Übungen für eine Aufteilung, wird es wieder Ganzkörper
+  const split=q.days.length>3?build(q,SPLIT):null;q.split=!!split&&["PA","PB"].every(p=>split[p].length>4);
+  return q.split?split:build(q,FULL);
+}
+function build(q,M){
+  const erg=q.gear.includes("erg"),long=q.aim!=="muscle",out={};
+  const first=erg?{k:"warmup",n:"Warm-up: Bike oder Rower",t:"5 Min",s:1,c:1,y:"Concept2 Rudern Technik",h:"Locker starten, Puls langsam hoch"}:{k:"warmfree",n:"Warm-up: locker bewegen",t:"5 Min",s:1,c:1,h:"Auf der Stelle gehen, Arme und Hüfte kreisen"};
+  const last=long?(erg?{k:"cardioerg",n:"Ausdauer: Bike oder Rower",t:"10 Min",s:1,c:1,h:"Zügig, aber du kannst noch sprechen"}:{k:"cardiofree",n:"Ausdauer: zügig gehen",t:"10 Min",s:1,c:1,h:"Zügig, aber du kannst noch sprechen"}):erg?{k:"cooldown",n:"Cooldown: Bike oder Rower",t:"5 Min",s:1,c:1,y:"Concept2 BikeErg Einstellung",h:"Ganz locker ausfahren"}:{k:"coolfree",n:"Cooldown: locker gehen",t:"5 Min",s:1,c:1};
+  const seen=new Set();
+  for(const p of ["PA","PB"]){
+    const L=[],used=new Set();
+    for(const m of M[p]){
+      const C=POOL.filter(e=>e.p===m&&fits(e,q)&&!used.has(e.k)),e=C.find(x=>!seen.has(x.k))||C[0];
+      if(e){used.add(e.k);seen.add(e.k);L.push(toEx(e,q))}
+    }
+    out[p]=[first,...L,last];
+  }
+  return out;
+}
+// Nächste passende Übung mit demselben Muster, die in diesem Plan noch nicht vorkommt
+function others(plans,p,i,q){
+  const now=POOL.find(e=>e.k===plans[p][i].k);if(!now||plans[p][i].c)return[];
+  const L=POOL.filter(e=>e.p===now.p&&fits(e,q)&&(e===now||!plans[p].some(x=>x.k===e.k))),at=L.indexOf(now);
+  return[...L.slice(at+1),...L.slice(0,at)];
+}
+const okAuto=a=>!!a&&okList(a.plans?.PA)&&okList(a.plans?.PB)&&!!a.q&&["gear","ache","days"].every(k=>Array.isArray(a.q[k]))&&AIMS.some(x=>x[0]===a.q.aim)&&LEVELS.some(x=>x[0]===a.q.level);
+let autoReady=false,af=null,ap=null;
+function renderTease(){
+  $("tease").innerHTML=PREMIUM?`<h2>Premium</h2><p>${tr("Vorschau: Diesen Bereich kannst im Moment nur du nutzen. Für alle anderen ist er ausgegraut.")}</p>`:`<h2>Premium</h2><p>${tr("Daran arbeiten wir noch. Diese Funktionen sind geplant:")}</p><ul><li>${tr("Zielrechner")}</li><li>${tr("Automatischer Trainingsplan")}</li></ul><p>${tr("Dein eigener Plan und das Workout of the Week bleiben kostenlos.")}</p>`;
+}
+const planList=(P,q)=>["PA","PB"].map(p=>`<h4>${kn(p)}</h4><ul class="plist">${P[p].map((e,i)=>`<li><span>${esc(tn(e.n))}</span><span class="tgt">${esc(tgt(e.t))}</span>${q&&others(P,p,i,q).length?`<button data-swap="${p}|${i}" aria-label="${esc(tr("{0} tauschen",tn(e.n)))}">${tr("Tauschen")}</button>`:""}</li>`).join("")}</ul>`).join("");
+const dayList=d=>[1,2,3,4,5,6,0].filter(x=>d.includes(x)).map(x=>tr(WD[x])).join(", ");
+function renderAuto(force){
+  const el=$("auto");el.hidden=!PREMIUM||!autoReady||needDays();
+  if(el.hidden||(!force&&(af||ap)))return;
+  const head=`<h2>${tr("Automatischer Trainingsplan")}</h2>`,msg='<div class="msg" id="aMsg" role="status"></div>';
+  if(ap){
+    el.innerHTML=`${head}<p>${tr(ap.q.split?"Oberkörper und Unterkörper im Wechsel":"Zwei Ganzkörperpläne im Wechsel")}: ${esc(dayList(ap.q.days))}</p>${planList(ap.plans,ap.q)}<p class="hint">${tr("Die Regeln sind noch nicht von einem Trainer geprüft. Mit Schmerzen oder nach einer Verletzung sprich vorher mit deinem Arzt.")}</p><button class="save" data-asave="1">${tr("Plan übernehmen")}</button><button class="edbtn" data-aform="1">${tr("Antworten ändern")}</button><button class="edbtn" data-astop="1">${tr("Abbrechen")}</button>${msg}`;
+    return;
+  }
+  if(af){
+    const one=(k,l,o)=>`<label>${tr(l)}</label><div class="chips">${o.map(([v,n])=>`<button type="button" data-one="${k}|${v}" aria-pressed="${af[k]===v}">${tr(n)}</button>`).join("")}</div>`;
+    const many=(k,l,o)=>`<label>${tr(l)}</label><div class="chips">${o.map(([v,n])=>`<button type="button" data-many="${k}|${v}" aria-pressed="${af[k].includes(v)}">${tr(n)}</button>`).join("")}</div>`;
+    el.innerHTML=`${head}${one("aim","Was ist dein Ziel?",AIMS)}${one("level","Wie viel Erfahrung hast du mit Krafttraining?",LEVELS)}${many("gear","Welche Geräte hast du? Ohne Auswahl trainierst du mit dem Körpergewicht.",GEAR)}${many("ache","Hast du Beschwerden? Dann lassen wir belastende Übungen weg.",ACHE)}<label>${tr("An welchen Tagen trainierst du?")}</label><div class="days">${dayBtns(af.days)}</div><button class="save" data-amake="1">${tr("Plan vorschlagen")}</button><button class="edbtn" data-astop="1">${tr("Abbrechen")}</button>${msg}`;
+    return;
+  }
+  if(!auto){
+    el.innerHTML=`${head}<p>${tr("Beantworte ein paar Fragen und die App stellt dir einen Trainingsplan zusammen. Dein eigener Plan A und B bleibt dabei erhalten.")}</p><button class="save" data-aform="1">${tr("Plan erstellen")}</button>`;
+    return;
+  }
+  el.innerHTML=`${head}<label>${tr("Welcher Plan gilt gerade?")}</label><div class="lang which"><button type="button" data-on="0" aria-pressed="${!auto.on}">${tr("Eigener Plan")}</button><button type="button" data-on="1" aria-pressed="${auto.on}">${tr("Premium-Plan")}</button></div>${msg}${planList(auto.plans)}<button class="edbtn" data-aswap="1">${tr("Übungen tauschen")}</button><button class="edbtn" data-aform="1">${tr("Neuen Plan erstellen")}</button>`;
+}
+async function storeAuto(a){await db.doc("settings/auto").set(a);auto=a;learn(a.plans);syncPlan();render();renderHome()}
+$("auto").onclick=async ev=>{
+  const b=ev.target.closest("button");if(!b)return;const d=b.dataset,say=t=>{const m=$("aMsg");if(m)m.textContent=t};
+  // Nach dem Neuaufbau den Fokus auf derselben Taste halten
+  const again=()=>{const a=[...b.attributes].find(x=>x.name.startsWith("data-"));renderAuto(1);if(a)$("auto").querySelector(`[${a.name}="${a.value}"]`)?.focus({preventScroll:true})};
+  const top=()=>{renderAuto(1);$("auto").scrollIntoView({block:"start"})};
+  if(d.one){const[k,v]=d.one.split("|");af[k]=v;again();return}
+  if(d.many){const[k,v]=d.many.split("|");af[k]=flip(af[k],v);again();return}
+  if(d.day){af.days=flip(af.days,+d.day);again();return}
+  if(d.aform){
+    const q=ap?.q||auto?.q,dir=goal&&weights[0]?calcGoal(goal,weights[0].kg).dir:null;
+    af=q?copy({...q,days:ap?q.days:DAYS}):{aim:dir===null?"":dir>0?"lose":dir<0?"muscle":"fit",level:"",gear:[],ache:[],days:[...DAYS]};
+    ap=null;top();return;
+  }
+  if(d.astop){af=ap=null;top();return}
+  if(d.amake){
+    if(!af.aim||!af.level)return say(tr("Bitte Ziel und Erfahrung auswählen."));
+    if(!af.days.length)return say(tr("Bitte mindestens einen Trainingstag wählen."));
+    if(af.days.length>5)return say(tr("Bitte höchstens 5 Tage wählen, damit du genug Erholung hast."));
+    ap={q:af,plans:makePlan(af)};af=null;top();return;
+  }
+  if(d.aswap){ap=copy({q:auto.q,plans:auto.plans});ap.q.days=[...DAYS];top();return}
+  if(d.swap){
+    const[p,i]=d.swap.split("|"),e=others(ap.plans,p,+i,ap.q)[0];if(e)ap.plans[p][+i]=toEx(e,ap.q);
+    again();return;
+  }
+  if(!d.asave&&!d.on)return;
+  if(!db||!planReady)return say(tr("Speichern ist hier gerade nicht verfügbar."));
+  b.disabled=true;
+  try{
+    if(d.on){if(!!+d.on!==auto.on)await storeAuto({...auto,on:!!+d.on,ts:Date.now()});renderAuto(1);return}
+    const q=ap.q;
+    if([...q.days].sort().join()!==[...DAYS].sort().join()){const x={name:NAME,color:COLOR,pat:PAT,days:q.days,plans:PLANS,lib:LIB,lang:LANG,ts:Date.now()};await db.doc("settings/plan").set(x);applyPlan(x)}
+    await storeAuto({q,plans:ap.plans,on:true,ts:Date.now()});ap=null;top();say(tr("Dein Premium-Plan gilt ab jetzt."));
+  }catch(e){b.disabled=false;say(tr("Speichern fehlgeschlagen. Bitte nochmal versuchen."))}
+};
+function renderKg(){
+  renderWow();renderGoal();
+  const P=weights.slice(0,30).reverse().map(w=>({d:w.date,v:w.kg}));
+  $("kgNow").innerHTML=!P.length?`<p class="hint">${tr("Trag dein Gewicht ein, dann siehst du hier deinen Verlauf.")}</p>`:`<div class="big">${de(P[P.length-1].v)} kg</div>`+(P.length<2?`<p class="hint">${tr("Stand {0}. Die Kurve erscheint ab 2 Einträgen.",fmtD(P[0].d))}</p>`:chart(P,"kg"));
+  $("kgHist").innerHTML=weights.length?weights.map(w=>`<li><details><summary><span class="d">${fmtD(w.date)}</span><span>${de(w.kg)} kg</span></summary><button class="del" data-delkg="${esc(w.date)}">${tr("Eintrag löschen")}</button></details></li>`).join(""):`<li class="empty">${tr("Noch kein Gewicht eingetragen.")}</li>`;
+}
+$("next").oninput=ev=>{if(ev.target.id==="rNote")restNote=ev.target.value;if(ev.target.id==="rLen")restLen=+ev.target.value};
+$("next").onchange=ev=>{if(ev.target.id==="pick"){pick=ev.target.value;if(pick==="rest"){restNote=rests.get(day())?.note||"";restLen=1}if(!rests.has(day())&&day()===today()&&pick===nextUp().p&&(DAYS.includes(new Date().getDay())||sessions.some(s=>s.date===today())))pick="";renderHome();$("pick").focus()}};
+$("next").onclick=ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.day){setDays=flip(setDays,+b.dataset.day);renderHome();return}
+  if(b.dataset.setdays){storeDays();return}
+  if(b.dataset.saverest){saveRest(b);return}
+  if(b.dataset.unrest){dropRest(b);return}
+  if(!b.dataset.start)return;
+  plan=b.dataset.start;render();go("train");
+};
+async function saveRest(b){
+  if(!db){$("nMsg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  // Tage mit gespeichertem Training bleiben unberührt
+  const from=day(),note=restNote.trim().slice(0,NOTE),list=Array.from({length:restLen},(_,i)=>iso(plus(i,from))).filter(d=>!sessions.some(s=>s.date===d));
+  b.disabled=true;$("nMsg").textContent=tr("Speichere …");
+  try{
+    for(const date of list){const r={date,note,ts:Date.now()};await db.doc("rests/"+date).set(r);rests.set(date,r)}
+    pick="";document.activeElement?.blur();renderHome();renderHist();
+  }catch(e){b.disabled=false;const m=$("nMsg");if(m)m.textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+}
+async function dropRest(b){
+  const d=day();b.disabled=true;
+  try{await db.doc("rests/"+d).delete();rests.delete(d);renderHome();renderHist()}catch(e){b.disabled=false;b.textContent=tr("Entfernen fehlgeschlagen, nochmal tippen")}
+}
+async function storeDays(){
+  if(!setDays.length){$("nMsg").textContent=tr("Bitte mindestens einen Tag wählen.");return}
+  const d={name:NAME,color:COLOR,pat:PAT,days:setDays,plans:PLANS,lib:LIB,lang:LANG,ts:Date.now()};
+  try{await db.doc("settings/plan").set(d);applyPlan(d);renderHome()}
+  catch(e){const m=$("nMsg");if(m)m.textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+}
+$("kgSave").onclick=async()=>{
+  const x=$("kg").value.trim().replace(",","."),kg=Math.round(parseFloat(x)*10)/10;
+  if(!/^\d+(\.\d+)?$/.test(x)||kg<20||kg>400){$("kgMsg").textContent=tr("Bitte ein Gewicht wie 82,5 eintragen.");return}
+  if(!db){$("kgMsg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  $("kgSave").disabled=true;
+  // Ein Eintrag pro Tag, ein zweiter am selben Tag ersetzt den ersten
+  try{const d=day();await db.doc("weights/"+d).set({date:d,kg,ts:Date.now()});$("kg").value="";$("kgMsg").textContent=d===today()?tr("Eingetragen."):tr("Eingetragen für {0}.",fmtD(d))}
+  catch(e){$("kgMsg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+  $("kgSave").disabled=false;
+};
+$("kgHist").onclick=async ev=>{
+  const b=ev.target.closest("[data-delkg]");if(!b||!db)return;
+  if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=tr("Wirklich löschen? Nochmal tippen");return}
+  b.disabled=true;try{await db.doc("weights/"+b.dataset.delkg).delete()}catch(e){b.disabled=false;b.textContent=tr("Löschen fehlgeschlagen")}
+};
+/* Profilbild: wird auf dem Gerät auf 192 x 192 verkleinert, liegt unter settings/photo */
+let photo="";
+const okPhoto=x=>typeof x==="string"&&x.length<90000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x);
+function showPhoto(){
+  for(const i of ["ava","picNow"]){
+    if(photo){const im=new Image();im.alt="";im.src=photo;$(i).replaceChildren(im)}
+    else $(i).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500"/></svg>';
+  }
+  $("picSet").textContent=photo?tr("Bild ändern"):tr("Bild wählen");$("picDel").hidden=!photo;
+}
+async function shrink(file){
+  const b=await createImageBitmap(file),n=Math.min(b.width,b.height),c=document.createElement("canvas");
+  c.width=c.height=192;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,192,192);
+  g.drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);
+  return c.toDataURL("image/jpeg",.85);
+}
+$("ava").onclick=()=>{if(!ed)go("prof")};
+$("picSet").onclick=()=>$("picFile").click();
+$("picFile").onchange=async()=>{
+  const f=$("picFile").files[0];$("picFile").value="";if(!f)return;
+  if(!db){$("picMsg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  let img;try{img=await shrink(f)}catch(e){}
+  if(!okPhoto(img)){$("picMsg").textContent=tr("Dieses Bild kann ich nicht lesen. Nimm bitte ein anderes Foto.");return}
+  try{await db.doc("settings/photo").set({img,ts:Date.now()});photo=img;showPhoto();$("picMsg").textContent=tr("Bild gespeichert.")}
+  catch(e){$("picMsg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+};
+$("picDel").onclick=async()=>{
+  if(!db)return;
+  try{await db.doc("settings/photo").delete();photo="";showPhoto();$("picMsg").textContent=tr("Bild entfernt.")}
+  catch(e){$("picMsg").textContent=tr("Entfernen fehlgeschlagen. Bitte nochmal versuchen.")}
+};
+function renderProf(){
+  $("acctT").textContent=tr("Angemeldet als {0}",ME.label);$("logout").textContent=tr("Abmelden");delete $("logout").dataset.on;
+  $("ver").textContent=`Version ${LOG[0].v} · ${fmtD(LOG[0].d)}`;
+  $("log").hidden=!SHOW_LOG;
+  $("logList").innerHTML=LOG.map(l=>`<h4>${l.v} <span>${fmtD(l.d)}</span></h4><ul>${l.x.filter(x=>PREMIUM||!x[3]).map(x=>`<li>${x[{de:0,en:1,ro:2}[LANG]]}</li>`).join("")}</ul>`).join("");
+  if(!prof){prof={name:NAME,color:COLOR,pat:PAT,days:[...DAYS]};$("pName").value=NAME}
+  $("pCol").innerHTML=swatches(prof.color);
+  $("pPat").innerHTML=patBtns(prof.pat);
+  $("pDays").innerHTML=dayBtns(prof.days);
+  $("pLang").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===LANG));
+}
+// Sprache gilt sofort; andere noch nicht gespeicherte Änderungen im Profil bleiben stehen
+$("pLang").onclick=async ev=>{
+  const b=ev.target.closest("[data-lang]");if(!b||b.dataset.lang===LANG)return;
+  if(isNew()&&!$("hello").hidden){setLang(b.dataset.lang);return}
+  if(!db||!planReady){$("pMsg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  const old=LANG;setLang(b.dataset.lang);
+  try{await db.doc("settings/plan").set({name:NAME,color:COLOR,pat:PAT,days:DAYS,plans:PLANS,lib:LIB,lang:LANG,ts:Date.now()})}
+  catch(e){setLang(old);$("pMsg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+};
+$("pName").oninput=()=>{prof.name=$("pName").value;prof.dirty=true;$("pMsg").textContent=""};
+$("pCol").onclick=ev=>{const b=ev.target.closest("[data-col]");if(!b)return;prof.color=b.dataset.col;prof.dirty=true;paint(prof.color,prof.pat);$("pMsg").textContent="";renderProf()};
+$("pDays").onclick=ev=>{const b=ev.target.closest("[data-day]");if(!b)return;prof.days=flip(prof.days,+b.dataset.day);prof.dirty=true;$("pMsg").textContent="";renderProf()};
+$("pPat").onclick=ev=>{const b=ev.target.closest("[data-pat]");if(!b)return;prof.pat=b.dataset.pat;prof.dirty=true;paint(prof.color,prof.pat);$("pMsg").textContent="";renderProf()};
+$("pSave").onclick=async()=>{
+  if(!db||!planReady){$("pMsg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  if(!prof.days.length){$("pMsg").textContent=tr("Bitte mindestens einen Trainingstag wählen.");return}
+  const d={name:prof.name.trim()||ME.name,color:prof.color,pat:prof.pat,days:prof.days,plans:PLANS,lib:LIB,lang:LANG,ts:Date.now()};
+  $("pSave").disabled=true;
+  try{await db.doc("settings/plan").set(d);applyPlan(d);prof=null;if(view==="prof")renderProf();$("pMsg").textContent=tr("Gespeichert.")}
+  catch(e){$("pMsg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+  $("pSave").disabled=false;
+};
+
+/* Plan bearbeiten */
+const copy=o=>JSON.parse(JSON.stringify(o));
+const norm=x=>x.trim().toLowerCase();
+const kind=e=>e.c?"c":e.b?"b":"w";
+function toEdit(plans){
+  const f=l=>l.map(e=>{const m=/^\d+ x (.*)$/.exec(e.t);const r=e.c||!m?e.t:m[1],h=e.h||"";return {k:e.k,n:tn(e.n),on:tn(e.n),rn:e.n,ok:kind(e),kind:kind(e),s:String(e.s),r:tn(r),or:tn(r),rr:r,h:tn(h),oh:tn(h),rh:h,y:e.y||"",keep:false}});
+  return {A:f(plans.A),B:f(plans.B)};
+}
+// Kann die Übung ihren Verlauf nach der Änderung überhaupt behalten?
+const renamed=e=>!!e.k&&norm(e.n)!==norm(e.on)&&(e.kind==="c")===(e.ok==="c");
+function renderEdit(){
+  const L=ed.plans[plan];
+  $("list").innerHTML=(L.length?"":`<p class="empty">${tr("Plan {0} ist leer. Füge unten eine Übung hinzu.",plan)}</p>`)+
+  L.map((e,i)=>`<section class="ex ed" data-i="${i}"><h2>${i+1}. ${esc(e.n||tr("Neue Übung"))}</h2>
+<label>${tr("Übung")}<input data-e="n" maxlength="60" value="${esc(e.n)}" placeholder="${tr("z. B. Hip Thrusts")}" autocomplete="off"></label>
+<label class="keep"${renamed(e)?"":" hidden"}><input type="checkbox" data-e="keep"${e.keep?" checked":""}><span>${esc(tr("Nur umbenannt: Verlauf von „{0}“ behalten",e.on))}</span></label>
+<label>${tr("Art")}<select data-e="kind"><option value="w"${e.kind==="w"?" selected":""}>${tr("Mit Gewicht (kg und Wdh)")}</option><option value="b"${e.kind==="b"?" selected":""}>${tr("Ohne Gewicht (nur Wdh)")}</option><option value="c"${e.kind==="c"?" selected":""}>${tr("Ausdauer (Minuten und Meter)")}</option></select></label>
+${e.kind==="c"?`<label>${tr("Ziel")}<input data-e="r" maxlength="20" value="${esc(e.r)}" placeholder="${tr("z. B. 5 Min")}"></label>`:`<div class="two"><label>${tr("Sätze")}<input data-e="s" inputmode="numeric" maxlength="2" value="${esc(e.s)}"></label><label>${tr("Wiederholungen")}<input data-e="r" maxlength="20" value="${esc(e.r)}" placeholder="${tr("z. B. 8 oder max")}"></label></div>`}
+<label>${tr("Hinweis (freiwillig)")}<input data-e="h" maxlength="120" value="${esc(e.h)}" autocomplete="off"></label>
+<div class="mv"><button data-mv="-1" aria-label="${tr("Nach oben")}"${i?"":" disabled"}>↑</button><button data-mv="1" aria-label="${tr("Nach unten")}"${i<L.length-1?"":" disabled"}>↓</button><button class="rm" data-rm="1">${tr("Entfernen")}</button></div></section>`).join("");
+}
+// Unveränderte Werte im Original zurückgeben, sonst das Getippte
+const raw=(e,f)=>e.k&&e["o"+f]!==undefined&&(e[f].trim()===e["o"+f]||(tn(e["r"+f])!==e["r"+f]&&norm(e[f])===norm(e["o"+f])))?e["r"+f]:e[f].trim();
+function cleanPlans(){
+  const out={A:[],B:[]};
+  for(const p of ["A","B"])for(const [i,e] of ed.plans[p].entries()){
+    const at=tr("Plan {0}, Übung {1}: ",p,i+1);
+    if(!e.n.trim())return {err:at+tr("Der Name fehlt."),p};
+    if(e.kind!=="c"&&!(/^\d+$/.test(e.s.trim())&&+e.s>=1&&+e.s<=10))return {err:at+tr("Bitte 1 bis 10 Sätze eintragen."),p};
+    if(!e.r.trim())return {err:at+(e.kind==="c"?tr("Das Ziel fehlt."):tr("Die Wiederholungen fehlen.")),p};
+  }
+  const lib=copy(LIB),sync={};let c=0;
+  for(const p of ["A","B"]){
+    const same=e=>!!e.k&&(e.kind==="c")===(e.ok==="c")&&(norm(e.n)===norm(e.on)||e.keep);
+    const used=new Set(ed.plans[p].filter(same).map(e=>e.k));
+    for(const e of ed.plans[p]){
+      const C=e.kind==="c",stay=same(e),R=raw(e,"r"),H=raw(e,"h");let k=e.k,n=raw(e,"n");
+      if(!stay){
+        // Bekannte Übung mit gleichem Namen: an ihren alten Verlauf anknüpfen
+        const hit=Object.keys(lib).find(x=>(norm(lib[x].n)===norm(n)||norm(tn(lib[x].n))===norm(n))&&!!lib[x].c===C&&!used.has(x));
+        if(hit&&norm(lib[hit].n)!==norm(n))n=lib[hit].n;
+        k=hit||"x"+Date.now().toString(36)+(c++);
+        used.add(k);
+      }
+      const o={k,n,t:C?R:+e.s+" x "+R,s:C?1:+e.s};
+      if(C)o.c=1;if(e.kind==="b")o.b=1;
+      if(H)o.h=H;
+      if(e.y&&norm(e.n)===norm(e.on))o.y=e.y;
+      lib[k]={n,c:C?1:0,b:o.b||0};
+      if(stay&&(n!==e.rn||e.kind!==e.ok))sync[k]=lib[k];
+      out[p].push(o);
+    }
+  }
+  // Dieselbe Übung in Plan A und B bleibt gleich benannt
+  for(const o of [...out.A,...out.B])if(sync[o.k]){
+    const x=sync[o.k];if(o.n!==x.n){o.n=x.n;delete o.y}
+    if(x.b)o.b=1;else delete o.b;lib[o.k]=x;
+  }
+  return {plans:out,lib};
+}
+const okList=l=>Array.isArray(l)&&l.every(e=>e&&/^[a-z0-9]+$/i.test(e.k)&&typeof e.n==="string"&&typeof e.t==="string"&&Number.isInteger(e.s)&&e.s>=1&&e.s<=10);
+const okPlan=d=>!!d&&okList(d.plans?.A)&&okList(d.plans?.B);
+function applyPlan(d){
+  if(!okPlan(d))return;
+  NAME=typeof d.name==="string"&&d.name?d.name:ME.name;
+  PLANS=copy(d.plans);Object.assign(LIB,copy(d.lib||{}));learn(PLANS);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
+  if(okColor(d.color))COLOR=d.color;
+  PAT=okPat(d.pat)?d.pat:"";
+  DAYS=Array.isArray(d.days)?d.days.filter(x=>Number.isInteger(x)&&x>=0&&x<=6):[];
+  const l=Object.hasOwn(LANGS,d.lang)?d.lang:"de";if(l!==LANG)setLang(l);
+  if(!prof?.dirty){paint(COLOR,PAT);if(view==="prof"){prof=null;renderProf()}}
+  $("who").textContent=tr(NAME);
+}
+function leaveEdit(m){ed=null;disarm();$("msg").textContent=m||"";render();renderHist();scrollTo(0,0)}
+// Zweimal tippen, bevor Änderungen verloren gehen
+function disarm(){$("msg").textContent="";$("edCancel").textContent=tr("Abbrechen");$("edReset").textContent=tr("Ausgangsplan laden");delete $("edCancel").dataset.on;delete $("edReset").dataset.on}
+function armed(b,t){if(b.dataset.on)return true;disarm();b.dataset.on="1";b.textContent=t;return false}
+$("edit").onclick=()=>{if(!planReady)return;stopTimer();ed={plans:toEdit(PLANS),dirty:false};$("msg").textContent="";render();scrollTo(0,0)};
+$("edCancel").onclick=()=>{if(!ed.dirty||armed($("edCancel"),tr("Änderungen verwerfen? Nochmal tippen")))leaveEdit()};
+$("edReset").onclick=()=>{if(!armed($("edReset"),tr("Plan A und B ersetzen? Nochmal tippen")))return;disarm();ed.plans=toEdit(START);ed.dirty=true;render();$("msg").textContent=tr("Ausgangsplan geladen. Gilt erst nach „Plan speichern“.")};
+$("edAdd").onclick=()=>{
+  ed.plans[plan].push({k:"",n:"",on:"",ok:"",kind:"w",s:"3",r:"8",h:"",oh:"",y:"",keep:false});ed.dirty=true;disarm();render();
+  $("list").lastElementChild.querySelector('[data-e="n"]').focus();
+};
+$("edSave").onclick=async()=>{
+  if(!db||!planReady){$("msg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  const x=cleanPlans();
+  if(x.err){if(plan!==x.p){plan=x.p;render()}$("msg").textContent=x.err;return}
+  const d={name:NAME,color:COLOR,pat:PAT,days:DAYS,plans:x.plans,lib:x.lib,lang:LANG,ts:Date.now()};
+  $("edSave").disabled=true;$("msg").textContent=tr("Speichere …");
+  try{await db.doc("settings/plan").set(d);applyPlan(d);leaveEdit(tr("Plan gespeichert."))}
+  catch(e){$("msg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+  $("edSave").disabled=false;
+};
+function editInput(t){
+  ed.dirty=true;disarm();
+  const box=t.closest("[data-i]");if(!box||!t.dataset.e)return;
+  const e=ed.plans[plan][+box.dataset.i],f=t.dataset.e;
+  if(f==="keep"){e.keep=t.checked;snap();return}
+  e[f]=t.value;
+  if(f==="kind"){if((e.kind==="c")!==/min/i.test(e.r))e.r=e.kind==="c"?"5 Min":"8";render();return}
+  if(f==="n"){
+    box.querySelector("h2").textContent=(+box.dataset.i+1)+". "+(e.n||tr("Neue Übung"));
+    box.querySelector(".keep").hidden=!renamed(e);
+    // Der alte Hinweis passt nicht zu einer anderen Übung
+    if(e.oh&&(e.h===e.oh||e.h==="")){e.h=norm(e.n)===norm(e.on)?e.oh:"";box.querySelector('[data-e="h"]').value=e.h}
+  }
+  snap();
+}
+function editClick(b){
+  const box=b.closest("[data-i]");if(!box)return;
+  const L=ed.plans[plan],i=+box.dataset.i;
+  if(b.dataset.mv){const j=i+ +b.dataset.mv;[L[i],L[j]]=[L[j],L[i]];ed.dirty=true;disarm();render();$("list").querySelector(`[data-i="${j}"]`).scrollIntoView({block:"center"})}
+  else if(b.dataset.rm){L.splice(i,1);ed.dirty=true;disarm();render()}
+}
+
+$("list").addEventListener("input",ev=>{
+  if(ed){editInput(ev.target);return}
+  const t=ev.target;if(!t.dataset.k)return;
+  const a=draft[plan][t.dataset.k]||(draft[plan][t.dataset.k]=[]);const j=+t.dataset.j;
+  a[j]=a[j]||{w:"",r:""};a[j][t.dataset.f]=t.value;if(!t.classList.contains("n"))t.classList.toggle("v",ok(t.value));snap();
+});
+$("list").addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(ed){editClick(b);return}
+  if(b.dataset.dice){rollWow(b);return}
+  if(b.dataset.add){const k=b.dataset.add;extra[plan][k]=(extra[plan][k]||0)+1;render();return}
+  if(b.dataset.ok){const[k,j]=b.dataset.ok.split("|");const m=done[plan][k]||(done[plan][k]={});m[j]=!m[j];b.classList.toggle("on",m[j]);b.setAttribute("aria-pressed",m[j]);snap();if(m[j])startTimer(REST,tr("Pause"))}
+});
+$("seg").onclick=ev=>{const b=ev.target.closest("[data-plan]");if(b){plan=b.dataset.plan;render()}};
+// Bleibt die App über Nacht offen, springt das Datum auf heute
+let autoDay=today();
+function newDay(){const t=today();if(t===autoDay)return;autoDay=t;setDay(t)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)newDay()});
+setInterval(newDay,60000);
+
+$("note1").oninput=()=>{notes[plan]=$("note1").value;snap()};
+$("save").onclick=async()=>{
+  const ex=collect();
+  if(!Object.values(ex).some(v=>v.some(r=>has(r)))){$("msg").textContent=tr("Trag erst mindestens einen Wert ein.");return}
+  if(plan==="wow"&&wowNow().score==="t"&&ex[wowNow().id].some(r=>+r.r>59)){$("msg").textContent=tr("Sekunden gehen nur bis 59.");return}
+  if(plan==="swim"&&!ex.swim.some(r=>r.l||r.r)){$("msg").textContent=tr("Trag noch Bahnen oder Meter ein, eins davon reicht.");return}
+  if(!db){$("msg").textContent=tr("Speichern ist hier gerade nicht verfügbar.");return}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const doc={id,plan,date:day(),ts:Date.now(),ex};
+  const note=notes[plan].trim().slice(0,NOTE);if(note)doc.note=note;
+  $("save").disabled=true;$("msg").textContent=tr("Speichere …");
+  try{await db.doc("sessions/"+id).set(doc);draft[plan]={};extra[plan]={};done[plan]={};notes[plan]="";if(rests.has(doc.date))db.doc("rests/"+doc.date).delete().catch(()=>{});const past=doc.date<today();setDay(today());$("msg").textContent=past?tr("Nachgetragen für {0}. Das Datum steht wieder auf heute.",fmtD(doc.date)):tr("Gespeichert. Stark!");render()}
+  catch(e){$("msg").textContent=tr("Speichern fehlgeschlagen. Bitte nochmal versuchen.")}
+  $("save").disabled=false;
+};
+$("hist").addEventListener("click",async ev=>{
+  const b=ev.target.closest(".del");if(!b||!db)return;
+  if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=tr("Wirklich löschen? Nochmal tippen");return}
+  b.disabled=true;try{if(b.dataset.from)for(const d of [...rests.keys()].filter(d=>d>=b.dataset.from&&d<=b.dataset.to))await db.doc("rests/"+d).delete();else await db.doc("sessions/"+b.dataset.del).delete()}catch(e){b.disabled=false;b.textContent=tr("Löschen fehlgeschlagen")}
+});
+
+/* Web-App: gleiche Schnittstelle wie die Claude-Datenbank, gespeichert im Browser dieses Geräts */
+function localDb(){
+  const P="trainingsplan:",subs=new Set();
+  const read=k=>{try{return JSON.parse(localStorage.getItem(P+k))||null}catch(e){return null}};
+  const all=c=>Object.keys(localStorage).filter(k=>k.startsWith(P+c+"/")).map(k=>read(k.slice(P.length))).filter(Boolean);
+  const fire=()=>subs.forEach(f=>f());
+  addEventListener("storage",fire);
+  const sub=f=>{subs.add(f);f();return()=>subs.delete(f)};
+  return {
+    doc:k=>({
+      set:async d=>{localStorage.setItem(P+k,JSON.stringify(d));fire()},
+      delete:async()=>{localStorage.removeItem(P+k);fire()},
+      onSnapshot:f=>sub(()=>{const d=read(k);f({exists:!!d,data:()=>d||undefined,metadata:{fromCache:false}})})
+    }),
+    collection:c=>({onSnapshot:f=>sub(()=>f({docs:all(c).map(d=>({data:()=>d}))}))})
+  };
+}
+function setupWeb(){
+  $("note").textContent=tr("Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.");
+  $("backup").hidden=false;
+  navigator.storage?.persist?.().catch(()=>{});
+  setupBackup();
+}
+// Begrüßung für Benutzer ohne gespeicherten Plan
+function setupHello(){
+  $("hTip").hidden=!WEB;$("hName").value=ME.main?"":ME.name;$("hMsg").textContent="";
+  let hc=COLOR;$("hCol").innerHTML=swatches(hc);
+  $("hCol").onclick=ev=>{const b=ev.target.closest("[data-col]");if(!b)return;hc=b.dataset.col;paint(hc,PAT);$("hCol").innerHTML=swatches(hc)};
+  $("hDays").innerHTML=dayBtns(helloDays);
+  $("hDays").onclick=ev=>{const b=ev.target.closest("[data-day]");if(!b)return;helloDays=flip(helloDays,+b.dataset.day);$("hDays").innerHTML=dayBtns(helloDays);$("hMsg").textContent=""};
+  $("hGo").onclick=async()=>{
+    if(!helloDays.length){$("hMsg").textContent=tr("Bitte mindestens einen Trainingstag wählen.");return}
+    const n=$("hName").value.trim();
+    try{await db.doc("settings/plan").set({name:n||ME.name,color:hc,pat:PAT,days:helloDays,plans:PLANS,lib:LIB,lang:LANG,ts:Date.now()});scrollTo(0,0)}
+    catch(e){$("hMsg").textContent=tr("Speichern geht hier nicht. Ist der private Modus an?")}
+  };
+}
+function setupBackup(){
+  $("bkSave").onclick=async()=>{
+    let plan=null;db.doc("settings/plan").onSnapshot(x=>{plan=x.exists?x.data():null})();
+    const file=new File([JSON.stringify({app:"trainingsplan",v:1,plan,sessions,weights,photo,rests:[...rests.values()]})],"trainingsplan-backup-"+today()+".json",{type:"application/json"});
+    try{if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});$("bkMsg").textContent=tr("Backup erstellt.");return}}
+    catch(e){if(e.name==="AbortError")return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    $("bkMsg").textContent=tr("Backup erstellt.");
+  };
+  $("bkLoad").onclick=()=>$("bkFile").click();
+  $("bkFile").onchange=async()=>{
+    const f=$("bkFile").files[0];$("bkFile").value="";if(!f)return;
+    let d;try{d=JSON.parse(await f.text())}catch(e){}
+    if(d?.app!=="trainingsplan"||!Array.isArray(d.sessions)){$("bkMsg").textContent=tr("Das ist kein Trainingsplan-Backup.");return}
+    const good=d.sessions.filter(okSession);
+    if(!confirmLoad(f,good.length))return;
+    try{
+      for(const s of good)await db.doc("sessions/"+s.id).set(s);
+      for(const w of (Array.isArray(d.weights)?d.weights:[]).filter(okWeight))await db.doc("weights/"+w.date).set(w);
+      for(const r of (Array.isArray(d.rests)?d.rests:[]).filter(okRest))await db.doc("rests/"+r.date).set(r);
+      if(okPhoto(d.photo))await db.doc("settings/photo").set({img:d.photo,ts:Date.now()});
+      if(okPlan(d.plan))await db.doc("settings/plan").set(d.plan);
+      $("bkMsg").textContent=tr("{0} geladen.",cnt(good.length));
+    }catch(e){$("bkMsg").textContent=tr("Laden fehlgeschlagen. Bitte nochmal versuchen.")}
+  };
+}
+// Ein Backup ersetzt den aktuellen Plan, gespeicherte Trainings bleiben. Darum vorher fragen.
+const confirmLoad=(f,n)=>confirm(tr("Backup mit {0} laden? Dein aktueller Plan wird durch den aus dem Backup ersetzt. Deine gespeicherten Trainings bleiben.",cnt(n)));
+const okNote=n=>typeof n==="string"&&n.length<=NOTE;
+const okRest=r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&okNote(r.note);
+const okWeight=w=>w&&/^\d{4}-\d\d-\d\d$/.test(w.date)&&typeof w.kg==="number"&&w.kg>=20&&w.kg<=400;
+const okSession=s=>s&&/^[a-z0-9]+$/i.test(s.id)&&Object.hasOwn(KINDS,s.plan)&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&typeof s.ts==="number"&&(s.note===undefined||okNote(s.note))&&s.ex&&typeof s.ex==="object"&&Object.values(s.ex).every(v=>Array.isArray(v)&&v.every(r=>r&&typeof r.w==="string"&&typeof r.r==="string"&&(r.l===undefined||typeof r.l==="string")));
+
+// Feste Texte aus dem HTML merken, damit sie sich in beide Richtungen umschalten lassen
+const FIX=[];
+{
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(Object.hasOwn(EN,k)&&!n.parentElement.closest("script,h1"))FIX.push([n,k,n.data])}
+  document.querySelectorAll("[placeholder],[aria-label]").forEach(e=>{for(const a of ["placeholder","aria-label"])if(Object.hasOwn(EN,e.getAttribute(a)||""))FIX.push([e,e.getAttribute(a),a])});
+}
+function setLang(l){
+  LANG=l;document.documentElement.lang=l;remember("lang",l);$("loT").innerHTML=LANGS[l].title;$("loMsg").textContent="";
+  if(!ME){for(const [n,k,x] of FIX)if(n.nodeType===3)n.data=x.replace(k,()=>tr(k));else n.setAttribute(x,tr(k));return}
+  document.querySelector("h1").innerHTML=LANGS[l].title;
+  for(const [n,k,x] of FIX)if(n.nodeType===3)n.data=x.replace(k,()=>tr(k));else n.setAttribute(x,tr(k));
+  if(WEB)$("note").textContent=tr("Gespeichert wird nur auf diesem Gerät. Niemand sonst sieht dein Training.");
+  $("who").textContent=tr(NAME);
+  disarm();showDay();showPhoto();render();renderHist();renderHome();
+  if(isNew())$("hDays").innerHTML=dayBtns(helloDays);
+  if(prof)renderProf();
+  renderTease();renderAuto(1);
+  for(const i of ["pMsg","picMsg"])$(i).textContent="";
+}
+/* Film hinter dem Login: fünf gezeichnete Szenen auf einem Canvas, mit weichen Übergängen. Keine Videodatei nötig.
+   Jede Szene zeichnet um den Nullpunkt (Boden, Bildmitte), y nach oben negativ. hw = halbe Breite, top/bot = sichtbarer Rand. */
+const FILM=(()=>{
+  let c;const TAU=Math.PI*2,{sin,cos,abs,min,max,floor,atan2,acos,hypot,PI}=Math,rad=g=>g*PI/180;
+  const hash=i=>{const x=sin(i*127.1+11.7)*43758.5453;return x-floor(x)};
+  const mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+  // Zwischenwerte aus Schlüsselbildern [[Zeit,Wert,…],…]
+  const key=(t,K)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],k=ease(min(1,max(0,(t-a[0])/(b[0]-a[0]))));return a.slice(1).map((v,j)=>mix(v,b[j+1],k))};
+  const fill=f=>{c.fillStyle=f;c.fill()};
+  const circ=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,TAU);fill(f)};
+  const box=(x,y,w,h,r,f)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);fill(f)};
+  const poly=(P,f)=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();fill(f)};
+  const line=(P,w,f)=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.lineCap=c.lineJoin="round";c.strokeStyle=f;c.stroke()};
+  const grad=(y0,y1,...s)=>{const g=c.createLinearGradient(0,y0,0,y1);s.forEach((f,i)=>g.addColorStop(i/(s.length-1),f));return g};
+  const glow=(x,y,r,f)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,f.replace(/[\d.]+\)$/,"0)"));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)};
+  // Körperteil: Kapsel, die von r1 auf r2 schmaler wird
+  const limb=(x1,y1,r1,x2,y2,r2,f)=>{const d=hypot(x2-x1,y2-y1)||.01,a=atan2(y2-y1,x2-x1),b=acos(max(-1,min(1,(r1-r2)/d)));c.beginPath();c.arc(x1,y1,r1,a+b,a-b+TAU);c.arc(x2,y2,r2,a-b,a+b);c.closePath();fill(f)};
+  // Gelenk zwischen zwei Punkten, s = Seite, auf die es sich beugt
+  const joint=(ax,ay,bx,by,l1,l2,s)=>{const d=min(l1+l2-.01,max(abs(l1-l2)+.01,hypot(bx-ax,by-ay))),a=atan2(by-ay,bx-ax)+s*acos((l1*l1+d*d-l2*l2)/(2*l1*d));return[ax+cos(a)*l1,ay+sin(a)*l1]};
+  const at=(x,y,l,a)=>[x+cos(a)*l,y+sin(a)*l];
+
+  function gym(t,hw,top,bot){
+    c.fillStyle=grad(top,0,"#20415c","#3b6a8a","#6c9ab5");c.fillRect(-hw,top,2*hw,-top);
+    // Fensterfront mit Licht
+    for(let x=-3;x<4;x++){const X=x*92-t*2;box(X-40,-262,80,150,3,grad(-262,-112,"#ffe9c4","#ffd2a0","#f7b98d"));c.fillStyle="rgb(32 65 92/.55)";c.fillRect(X-1.500,-262,3,150);c.fillRect(X-40,-190,80,3)}
+    glow(60,-210,230,"rgb(255 226 176/.55)");
+    // Deckenlampen
+    for(let x=-3;x<4;x++){const X=x*110+30-t*3;line([[X,top],[X,-292]],2,"#17324a");box(X-20,-294,40,7,3,"#fff3d6");glow(X,-286,60,"rgb(255 243 214/.5)")}
+    // Hantelregal und Racks im Hintergrund
+    const o=-t*4;
+    for(const y of[-78,-48]){box(-hw,y+12,2*hw,5,2,"#1d3a52");for(let i=-9;i<11;i++){const X=i*31+o,r=y===-78?8:10;box(X-13,y+11-2*r,7,2*r,2,"#16293a");box(X+3,y+11-2*r,7,2*r,2,"#16293a");box(X-7,y+9-r,11,4,1,"#8fa9ba")}}
+    for(const X of[-168+o,168+o]){for(const d of[-24,24])box(X+d-4,-232,8,232,2,"#142c40");box(X-28,-232,56,8,2,"#142c40");box(X-46,-150,92,4,2,"#b9cad6");for(const d of[-44,34]){box(X+d,-172,5,48,2,"#e4574c");box(X+d+6,-166,5,36,2,"#f2b33d")}}
+    // Boden mit Podest
+    c.fillStyle=grad(0,bot,"#38586f","#22394c");c.fillRect(-hw,-8,2*hw,bot+8);
+    poly([[-150,-6],[150,-6],[196,34],[-196,34]],"#c78f5d");poly([[-66,-6],[66,-6],[86,34],[-86,34]],"#dba873");poly([[-196,34],[196,34],[196,40],[-196,40]],"#8d5f39");
+    c.beginPath();c.ellipse(0,8,112,9,0,0,TAU);fill("rgb(30 20 10/.28)");
+    // Gewichtheber: aufheben, umsetzen, über Kopf stoßen, halten, ablassen
+    const [hip,sh,bar,kn]=key(t,[[0,-50,-96,-27,1],[.7,-50,-96,-27,1],[1.700,-93,-153,-92,0],[2.100,-93,-155,-112,0],[2.450,-70,-130,-132,.8],[3.100,-93,-153,-156,0],[3.500,-93,-153,-156,0],[3.750,-84,-144,-147,.4],[4.100,-93,-154,-219,0],[6,-93,-153,-218,0],[6.500,-88,-148,-150,.2],[7.100,-93,-153,-92,0],[8,-50,-96,-27,1]]);
+    const sk="#e2a67e",skD="#c98a64",y=4,trem=t>4.1&&t<6?sin(t*38)*.6:0,B=bar+y+trem,load=bar>-60?0:2.500;
+    for(const s of[-1,1]){
+      const fx=s*30,k=joint(s*12,hip+y,fx,y-8,45,43,-s);k[0]=mix(k[0],s*46,kn*.35);
+      limb(k[0],k[1],9.500,fx,y-9,6,sk);limb(s*12,hip+y,14.500,k[0],k[1],10,"#1c2f45");limb(k[0],k[1],9.500,mix(k[0],fx,.35),mix(k[1],y-9,.35),9,"#1c2f45");
+      limb(fx-s*2,y-3,6,fx+s*9,y-1,5,"#f4f7fa");box(min(fx-s*8,fx+s*15),y+2,23,4,2,"#e4574c");
+    }
+    // Rumpf
+    c.beginPath();c.moveTo(-31,sh+y+2);c.quadraticCurveTo(-30,sh+y+34,-19,hip+y+4);c.lineTo(19,hip+y+4);c.quadraticCurveTo(30,sh+y+34,31,sh+y+2);c.quadraticCurveTo(20,sh+y-10,0,sh+y-12);c.quadraticCurveTo(-20,sh+y-10,-31,sh+y+2);c.closePath();fill("#e4574c");
+    c.beginPath();c.moveTo(-11,sh+y-11);c.quadraticCurveTo(0,sh+y+12,11,sh+y-11);c.closePath();fill(sk);
+    box(-20,hip+y-10,40,11,3,"#2b2f36");box(-5,hip+y-10,10,11,2,"#d9b24c");
+    const hy=sh+y-28+(bar<-200?2:0);
+    limb(0,sh+y-8,8,0,hy+8,7.500,skD);circ(-12.500,hy+1,3,sk);circ(12.500,hy+1,3,sk);c.beginPath();c.ellipse(0,hy,12,14.500,0,0,TAU);fill(sk);
+    c.beginPath();c.ellipse(0,hy-3,12.500,13,0,PI,TAU);c.quadraticCurveTo(6,hy-7,-12.500,hy-3);fill("#3a2417");c.beginPath();c.ellipse(0,hy+6,9,8.500,0,0,PI);fill("rgb(58 36 23/.75)");
+    circ(-4.500,hy-.5,1.400,"#23140c");circ(4.500,hy-.5,1.400,"#23140c");
+    line([[-104,B+load],[-46,B],[46,B],[104,B+load]],4.500,"#dfe7ec");
+    for(const s of[-1,1]){
+      const hx=s*mix(45,41,min(1,max(0,(-bar-90)/60))),e=joint(s*29,sh+y+3,hx,B,33,31,-s);
+      limb(s*29,sh+y+3,11.500,e[0],e[1],7.500,sk);limb(s*28,sh+y+2,12,mix(s*29,e[0],.3),mix(sh+y+3,e[1],.3),10.500,"#e4574c");limb(e[0],e[1],7.800,hx,B,5,sk);circ(hx,B,6,sk);
+    }
+    for(const s of[-1,1])for(const [d,h,f] of[[66,27,"#e4574c"],[77,27,"#2f6fb0"],[88,20,"#f2b33d"]])box(s*d-4.500,B+load-h,9,2*h,3,f);
+    // Kreidestaub beim Absetzen und Anheben
+    const p=t<.9?t/.9:1;if(p<1)for(let i=0;i<14;i++){const s=i%2?1:-1;circ(s*(76+hash(i)*30*p+p*12),y-hash(i+9)*26*p,2+5*p*hash(i+4),`rgb(255 255 255/${.35*(1-p)})`)}
+  }
+
+  function machine(t,hw,top,bot){
+    c.fillStyle=grad(top,0,"#2b4a52","#4d7f86","#8fb9b4");c.fillRect(-hw,top,2*hw,-top);
+    for(let x=-3;x<4;x++){const X=x*120+20-t*2;box(X-52,-268,104,122,4,grad(-268,-146,"#e3f3f4","#c4e2e2","#a9d1cd"));c.fillStyle="rgb(43 74 82/.5)";c.fillRect(X-1.500,-268,3,122)}
+    glow(-70,-220,220,"rgb(240 255 250/.5)");
+    for(let x=-3;x<4;x++){const X=x*110-10-t*3;line([[X,top],[X,-296]],2,"#22393f");box(X-22,-298,44,7,3,"#fff3d6");glow(X,-290,60,"rgb(255 243 214/.45)")}
+    // Laufbänder im Hintergrund, auf jedem zweiten läuft jemand
+    c.fillStyle="#6f9d9b";c.fillRect(-hw,-36,2*hw,40);
+    for(let i=-4;i<5;i++){const X=i*104+34-t*4,f="#2f565d";box(X-38,-34,76,8,3,f);line([[X+30,-32],[X+38,-94]],5,f);box(X+26,-102,20,13,3,f);line([[X+36,-80],[X+14,-78]],4,f);
+      if(i%2){const q=t*8+i,b="#4a7980",y=-34-2*abs(sin(q));for(const h of[0,PI]){const k=at(X-6,y-40,21,PI/2-.6*sin(q+h)),u=at(k[0],k[1],20,PI/2-.6*sin(q+h)+.5+.5*cos(q+h));limb(X-6,y-40,6,k[0],k[1],4.500,b);limb(k[0],k[1],4.500,u[0],u[1],3,b);const e=at(X-2,y-68,15,PI/2+.7*sin(q+h)),g=at(e[0],e[1],14,.7*sin(q+h)-.2);limb(X-2,y-68,4,e[0],e[1],3.500,b);limb(e[0],e[1],3.500,g[0],g[1],2.500,b)}limb(X-6,y-40,7.500,X-2,y-68,8.500,b);circ(X+1,y-86,8,b)}}
+    c.fillStyle=grad(0,bot,"#41616a","#263c44");c.fillRect(-hw,-6,2*hw,bot+6);for(let x=-6;x<7;x++)line([[x*56,-6],[x*92,bot]],1.200,"rgb(255 255 255/.07)");
+    // Latzug: ziehen, kurz halten, langsam zurück
+    c.save();c.translate(-22,4);
+    const [u]=key(t%2.700,[[0,0],[.25,0],[1.050,1],[1.350,1],[2.500,0],[2.700,0]]),st="#5f7d8a",dk="#22323a",red="#e4574c";
+    c.beginPath();c.ellipse(28,4,108,8,0,0,TAU);fill("rgb(14 26 30/.32)");
+    box(-52,-4,172,7,3,dk);for(const x of[72,116])box(x,-246,6,244,2,st);box(-14,-250,140,9,3,st);line([[74,-206],[30,-243]],5,st);
+    // Gewichtsblock: die oberen Platten gehen mit
+    for(const x of[84,106])box(x,-240,2.500,236,1,"#9fb1b8");
+    const rise=66*u,plate=(i,y)=>{box(80,y,32,7,1.500,i%2?"#33454e":"#2a3a42");c.fillStyle="#f2b33d";c.fillRect(94,y+2.500,4,2)};
+    for(let i=0;i<6;i++)plate(i,-12-i*8);for(let i=6;i<12;i++)plate(i,-12-i*8-rise);box(86,-112-rise,20,9,2,red);
+    const B=[2-6*u,-194+66*u];line([[96,-112-rise],[96,-243],[2,-243],B],1.800,"#17252b");for(const x of[2,96]){circ(x,-240,8,dk);circ(x,-240,3,st)}
+    // Sitz und Polster
+    box(-26,-46,8,44,2,st);box(-48,-56,50,10,5,red);line([[34,-4],[34,-84]],5,st);
+    const H=[-24,-68],S=[-27-9*u,-128+2*u],K=[23,-68],F=[25,-14],sk="#e6b08c",skD="#c98f6c",hair="#7a4526";
+    const e=joint(S[0],S[1],B[0],B[1],36,34,1),arm=(d,far)=>{const f=far?skD:sk;limb(S[0]+d,S[1]+1,7.500,e[0]+d,e[1],5.800,f);limb(e[0]+d,e[1],5.800,B[0]+d,B[1],4,f)};
+    line([[B[0]+12,B[1]+8],[B[0]+5,B[1]],[B[0]-3,B[1]]],4.500,"#17252b");arm(5,1);
+    limb(K[0]+3,K[1],8,F[0]+3,F[1],5,"#1c2a44");limb(H[0],H[1],12,K[0],K[1],9,"#2c3f63");limb(K[0],K[1],8.500,F[0],F[1],5.500,"#2c3f63");limb(F[0]-3,F[1]+6,5,F[0]+14,F[1]+8,4,"#f4f7fa");box(F[0]-8,F[1]+11,27,3.500,1.700,red);
+    box(8,-90,26,12,6,red);
+    c.beginPath();c.moveTo(H[0]-12,H[1]+5);c.quadraticCurveTo(H[0]-14,-96,S[0]-11,S[1]+2);c.quadraticCurveTo(S[0]-3,S[1]-10,S[0]+8,S[1]-4);c.quadraticCurveTo(S[0]+17,S[1]+18,H[0]+12,H[1]);c.closePath();fill("#8b5fc7");
+    const X=S[0]+4+2*u,Y=S[1]-28;limb(S[0],S[1]-5,6,X-1,Y+8,5.500,skD);limb(X-9,Y-5,5,X-19,Y+16+3*sin(t*2.300),3,hair);
+    c.beginPath();c.ellipse(X,Y,11,13,.08,0,TAU);fill(sk);limb(X+9.500,Y+1,2.200,X+12,Y+3,1.300,sk);c.beginPath();c.ellipse(X-1.500,Y-3,12.500,12.500,-.1,PI*.8,PI*1.9);c.quadraticCurveTo(X,Y-6,X-10,Y+5);fill(hair);circ(X+6,Y,1.300,"#23140c");
+    arm(0,0);circ(B[0],B[1],4.800,sk);limb(S[0],S[1]+1,8.500,mix(S[0],e[0],.22),mix(S[1],e[1],.22),7.500,"#8b5fc7");
+    c.restore();
+  }
+
+  function mountains(off,gap,amp,base,wd,light,dark,snow,hw){
+    for(let i=floor((off-hw-wd)/gap);i<=(off+hw+wd)/gap;i++){
+      const X=i*gap-off+(hash(i)-.5)*gap*.5,h=amp*(.62+.38*hash(i+31)),k=(hash(i+5)-.5)*wd*.3,T=base-h;
+      poly([[X-wd,base],[X+k,T],[X+wd,base]],light);poly([[X+k,T],[X+wd,base],[X+k*.4+wd*.12,base],[X+k+wd*.07,T+h*.42]],dark);
+      if(snow){const q=.27,L=[X+k-(wd+k)*q,T+h*q],R=[X+k+(wd-k)*q,T+h*q];poly([[X+k,T],R,[mix(R[0],X+k,.35),R[1]-h*.05],[X+k+wd*.03,R[1]+h*.07],[mix(L[0],X+k,.45),L[1]-h*.04],L],snow)}
+    }
+  }
+  const pine=(x,y,h,f)=>{box(x-h*.04,y-h*.15,h*.08,h*.17,1,"#4d3a2c");for(let i=0;i<3;i++)poly([[x-h*(.27-i*.06),y-h*(.12+i*.25)],[x,y-h*(.52+i*.24)],[x+h*(.27-i*.06),y-h*(.12+i*.25)]],f)};
+  const clouds=(t,hw,y,f)=>{for(let i=-3;i<4;i++){const X=((i*150+hash(i+3)*70-t*5+900)%900)-450,Y=y+hash(i+8)*50;if(abs(X)<hw+80){c.beginPath();for(const [a,b,r] of[[-22,4,11],[-6,-3,16],[14,0,13],[28,5,9]]){c.moveTo(X+a+r,Y+b);c.arc(X+a,Y+b,r,0,TAU)}fill(f)}}};
+
+  function ride(t,hw,top,bot){
+    c.fillStyle=grad(top,-60,"#4f9fd6","#a8d5ee","#ffe7c9");c.fillRect(-hw,top,2*hw,-top);
+    circ(95,-240,24,"#fff6d8");glow(95,-240,150,"rgb(255 240 200/.75)");clouds(t,hw,-285,"rgb(255 255 255/.6)");
+    mountains(t*5+40,125,190,-52,125,"#8fb3cc","#7a9fbb","#f7fbff",hw);c.fillStyle="#5f8ea3";c.fillRect(-hw,-62,2*hw,62);mountains(t*12+10,105,138,-20,118,"#5f8ea3","#4e7a90","#eaf4fa",hw);
+    c.save();c.rotate(rad(-3.500));
+    c.beginPath();c.moveTo(-hw-60,bot+60);for(let x=-hw-60;x<=hw+60;x+=12)c.lineTo(x,-40-9*sin((x+t*30)*.021)-5*sin((x+t*30)*.047));c.lineTo(hw+60,bot+60);c.closePath();fill("#6fa878");
+    for(let i=floor((t*48-hw-60)/38);i<=(t*48+hw+60)/38;i++)pine(i*38-t*48+hash(i)*20,-28+hash(i+2)*8,44+hash(i+7)*34,i%3?"#3f7a5c":"#356b52");
+    c.fillStyle="#7fb67e";c.fillRect(-hw-60,-30,2*hw+120,40);
+    c.fillStyle=grad(-6,bot,"#5b6772","#3b4550");c.fillRect(-hw-60,-8,2*hw+120,bot+80);c.fillStyle="#eef2f5";c.fillRect(-hw-60,-6,2*hw+120,2.500);
+    for(let i=floor((t*170-hw-90)/78);i<=(t*170+hw+90)/78;i++)poly([[i*78-t*170,30],[i*78-t*170+40,30],[i*78-t*170+36,36],[i*78-t*170-6,36]],"#eef2f5");
+    // Leitpfosten
+    for(let i=floor((t*170-hw-90)/210);i<=(t*170+hw+90)/210;i++){box(i*210-t*170,-36,6,30,2,"#f4f7fa");box(i*210-t*170,-30,6,6,1,"#e4574c")}
+    c.beginPath();c.ellipse(0,6,92,6,0,0,TAU);fill("rgb(20 28 36/.35)");
+    const y=2+sin(t*9)*.6,cr=t*7.500,bx=-8,by=y-31,H=[-30,y-112+sin(cr*2)*1.200],S=[17,y-156+sin(cr*2)*.8],G=[48,y-105];
+    const sk="#d9976d",skD="#b97a53";
+    const leg=(a,far)=>{const p=at(bx,by,16,a),k=joint(H[0],H[1],p[0]-3,p[1]-7,49,49,-1),f=far?"#14263a":"#1c3553",s=far?skD:sk;
+      line([[bx,by],p],4,far?"#59646e":"#2c353d");limb(k[0],k[1],8,p[0]-4,p[1]-8,4.800,s);limb(H[0],H[1],13,k[0],k[1],8.500,f);limb(p[0]-7,p[1]-5,4.500,p[0]+9,p[1]-3,3.500,far?"#cfd8df":"#fff")};
+    leg(cr+PI,1);
+    for(const x of[-54,54]){c.beginPath();c.arc(x,y-34,32,0,TAU);c.lineWidth=5;c.strokeStyle="#1b222a";c.stroke();c.beginPath();c.arc(x,y-34,28.500,0,TAU);c.lineWidth=1.500;c.strokeStyle="#c9d3db";c.stroke();c.lineWidth=.8;c.strokeStyle="rgb(230 238 244/.55)";c.beginPath();for(let i=0;i<10;i++){const p=at(x,y-34,28,i*TAU/10+t*8);c.moveTo(x,y-34);c.lineTo(p[0],p[1])}c.stroke();circ(x,y-34,4,"#c9d3db")}
+    const F="#e4574c";line([[-54,y-34],[bx,by],[-27,y-88],[-54,y-34]],3.500,F);line([[bx,by],[39,y-80],[-25,y-84]],5,F);line([[38,y-90],[41,y-74],[54,y-34]],4.500,F);
+    line([[-27,y-88],[-30,y-100]],4,"#2c353d");limb(-40,y-102,4,-20,y-101,2.500,"#1b222a");line([[38,y-90],[37,y-97],[50,y-98],[57,y-92],[52,y-84]],4,"#1b222a");
+    circ(bx,by,9,"#2c353d");line([[bx,by-9],[-54,y-38]],1.200,"#2c353d");
+    const e=joint(S[0],S[1]+4,G[0],G[1],31,29,1);limb(S[0],S[1]+4,7,e[0]+3,e[1],5.500,"#cfa23a");limb(e[0]+3,e[1],5.500,G[0]+3,G[1],4,skD);
+    leg(cr,0);
+    // Rumpf mit rundem Rücken, Kopf mit Helm
+    c.beginPath();c.moveTo(H[0]-12,H[1]+2);c.quadraticCurveTo(H[0]-10,S[1]-2,S[0]-3,S[1]-11);c.quadraticCurveTo(S[0]+13,S[1]-8,S[0]+10,S[1]+10);c.quadraticCurveTo(S[0]-8,H[1]-10,H[0]+13,H[1]+4);c.closePath();fill("#f2b33d");
+    limb(S[0]+5,S[1]-5,7,S[0]+17,S[1]-17,6.500,skD);const hx=S[0]+21,hy=S[1]-21;c.beginPath();c.ellipse(hx,hy,11,12.500,.25,0,TAU);fill(sk);limb(hx+9,hy,2.500,hx+12,hy+2,1.500,sk);
+    c.beginPath();c.moveTo(hx-16,hy);c.quadraticCurveTo(hx-14,hy-18,hx+3,hy-17);c.quadraticCurveTo(hx+14,hy-14,hx+13,hy-5);c.closePath();fill("#f4f7fa");line([[hx-9,hy-10],[hx+6,hy-12]],2,"#e4574c");limb(hx+4,hy-1,2.800,hx+11,hy-1,2.500,"#1b222a");
+    const e2=joint(S[0]-1,S[1]+4,G[0],G[1],32,31,1);limb(S[0]-1,S[1]+3,8.500,e2[0],e2[1],6,"#f2b33d");limb(e2[0],e2[1],6,G[0],G[1],4.200,sk);circ(G[0],G[1],4.800,"#1b222a");
+    c.restore();
+  }
+
+  function swim(t,hw,top,bot){
+    const wl=-118,wave=(x,k=1)=>wl+k*(3.500*sin(x*.035+t*2.200)+2*sin(x*.071-t*3.100));
+    c.fillStyle=grad(top,wl,"#9fd3e6","#d8f0f4","#fff4dc");c.fillRect(-hw,top,2*hw,wl-top+10);
+    // Schwimmhalle: Fenster, Tribüne, Wimpel
+    for(let i=-4;i<5;i++){const X=i*84-((t*9)%84);box(X-34,-330,68,130,4,"rgb(255 255 255/.55)");c.fillStyle="rgb(120 180 200/.35)";c.fillRect(X-1,-330,2,130)}
+    glow(70,-270,190,"rgb(255 250 225/.7)");c.fillStyle="#c5e2ea";c.fillRect(-hw,-186,2*hw,42);c.fillStyle="#a9d0dc";c.fillRect(-hw,-150,2*hw,40);
+    for(let i=floor((t*14-hw)/22)-1;i<=(t*14+hw)/22+1;i++){const X=i*22-t*14,Y=-236+5*sin(X*.02);poly([[X-8,Y],[X+8,Y],[X,Y+17]],i%2?"#e4574c":"#f7fbff")}
+    c.fillStyle=grad(wl,bot,"#3fb4d3","#1f86b4","#0e4f7d");c.beginPath();c.moveTo(-hw,bot);for(let x=-hw;x<=hw+8;x+=8)c.lineTo(x,wave(x)-7);c.lineTo(hw+8,bot);fill(c.fillStyle);
+    // Hintere Leine
+    for(let i=floor((t*45-hw)/13)-1;i<=(t*45+hw)/13+1;i++){const X=i*13-t*45;limb(X-3.500,wave(X)-5,3,X+3.500,wave(X)-5,3,floor(i/4)%2?"#e4574c":"#fff")}
+    c.fillStyle=grad(wl,bot,"rgb(47 165 202/.75)","rgb(14 79 125/.9)");c.beginPath();c.moveTo(-hw,bot);for(let x=-hw;x<=hw+8;x+=8)c.lineTo(x,wave(x));c.lineTo(hw+8,bot);fill(c.fillStyle);
+    // Lichtstrahlen und Kacheln am Grund
+    for(let i=-4;i<5;i++){const X=i*78+22*sin(t*.5+i);poly([[X,wl+6],[X+22,wl+6],[X-38,bot],[X-96,bot]],"rgb(220 248 255/.09)")}
+    const sk="#dc9c74",skD="#b7785a",o=[4,wl+4+sin(t*3.200)*1.500],ph=t*3.300;
+    c.save();c.translate(o[0],o[1]);c.rotate(rad(-2+1.500*sin(ph)));
+    const arm=(p,far)=>{const g=((p*180/PI)%360+360)%360,[b]=key(g,[[0,0],[60,38],[95,48],[170,8],[195,20],[250,98],[285,92],[330,38],[360,0]]),a=rad(g),E=at(33,2,37,a),h=at(E[0],E[1],35,a+rad(b)),s=far?skD:sk;limb(33,2,9.500,E[0],E[1],7,s);limb(E[0],E[1],7,h[0],h[1],4.500,s);limb(h[0],h[1],4.500,h[0]+cos(a+rad(b))*8,h[1]+sin(a+rad(b))*8,2.500,s);return[h,g]};
+    const leg=(p,far)=>{const a=PI-rad(3+11*sin(p)),k=at(-36,7,45,a),f=at(k[0],k[1],43,PI-rad(3+15*sin(p-.9))),s=far?skD:sk;limb(k[0],k[1],8,f[0],f[1],5,s);limb(-36,7,12,k[0],k[1],8.500,s);limb(f[0],f[1],4.500,f[0]-15,f[1]+3*sin(p-1.400),2,s)};
+    arm(ph+PI,1);leg(ph*3+PI,1);
+    limb(26,2,15,-32,6,12,sk);limb(-20,6,13.500,-42,7,12.500,"#1c3553");leg(ph*3,0);limb(-30,6,13.500,-52,8,11.500,"#1c3553");
+    const br=max(0,sin(ph-1.300))*7;limb(38,0,8,50,-3,8,skD);c.beginPath();c.ellipse(59,-3-br*.5,14.500,12,-.15,0,TAU);fill(sk);c.beginPath();c.moveTo(48,6-br*.5);c.quadraticCurveTo(40,-18,60,-17-br*.5);c.quadraticCurveTo(74,-15,72,-5-br*.5);c.closePath();fill("#e4574c");limb(65,-2-br*.5,3.200,70,-1-br*.5,3,"#14263a");line([[49,-3],[64,-2-br*.5]],1.800,"#14263a");
+    const [h,g]=arm(ph,0);c.restore();
+    // Wasser vor dem Körper
+    c.fillStyle=grad(wl,bot,"rgb(56 176 212/.42)","rgb(14 79 125/.55)");c.beginPath();c.moveTo(-hw,bot);for(let x=-hw;x<=hw+8;x+=8)c.lineTo(x,wave(x)+3);c.lineTo(hw+8,bot);fill(c.fillStyle);
+    line(Array.from({length:floor(hw/4)+3},(_,i)=>[-hw+i*8,wave(-hw+i*8)+3]),1.800,"rgb(255 255 255/.6)");
+    // Gischt an Füßen, Kopf und eintauchender Hand
+    const spray=(x,n,r,k,sd)=>{for(let i=0;i<n;i++){const q=(t*1.900+hash(i+sd))%1;circ(x-q*r*(.4+hash(i+sd+3)),wave(x)+2-sin(q*PI)*k*hash(i+sd+7),(1-q)*3.200+.8,`rgb(255 255 255/${.75*(1-q)})`)}};
+    spray(-114,20,52,30,1);spray(80,9,26,9,40);if(g>335||g<40)spray(o[0]+h[0]+14,12,30,20,70);
+    for(let i=0;i<20;i++){const q=(t*.55+hash(i))%1;circ(60-hash(i+2)*170-q*50,wl+66-q*54+hash(i+5)*28,1+2.200*hash(i+6),`rgb(235 250 255/${.5*(1-q)})`)}
+    // Vordere Leine
+    for(let i=floor((t*95-hw)/24)-1;i<=(t*95+hw)/24+1;i++){const X=i*24-t*95,Y=wave(X,1.300)+76;limb(X-6.500,Y,6,X+6.500,Y,6,floor(i/3)%2?"rgb(242 179 61/.9)":"rgb(255 255 255/.85)")}
+  }
+
+  function run(t,hw,top,bot){
+    c.fillStyle=grad(top,-40,"#4a6fa8","#e79a86","#ffd9a0");c.fillRect(-hw,top,2*hw,-top);
+    circ(-70,-128,34,"#fff0c2");glow(-70,-128,190,"rgb(255 226 160/.8)");clouds(t+40,hw,-290,"rgb(255 235 225/.45)");
+    mountains(t*5,150,88,-40,150,"#b98a9c","#a77b90",0,hw);
+    // Stadt in der Ferne
+    for(let i=floor((t*10-hw)/26)-1;i<=(t*10+hw)/26+1;i++){const h=24+hash(i)*58;box(i*26-t*10,-44-h+10,23,h+20,2,"#7d6488");for(let k=0;k<h/13-1;k++)if(hash(i*7+k)>.45)box(i*26-t*10+(k%2?5:13),-30-h+k*13,4,5,1,"rgb(255 225 160/.75)")}
+    c.beginPath();c.moveTo(-hw,bot);for(let x=-hw;x<=hw+12;x+=12)c.lineTo(x,-34-8*sin((x+t*26)*.02));c.lineTo(hw+12,bot);fill("#5b7f6b");
+    for(let i=floor((t*60-hw-60)/92);i<=(t*60+hw+60)/92;i++){const X=i*92-t*60+hash(i)*40,h=52+hash(i+3)*26;box(X-3,-20-h*.6,6,h*.6,2,"#54403c");for(const [a,b,r] of[[-15,0,17],[13,2,16],[0,-15,19]])circ(X+a,-20-h*.75+b,r,i%2?"#41695a":"#4b7763")}
+    c.fillStyle="#6e9474";c.fillRect(-hw,-22,2*hw,30);c.fillStyle=grad(-6,bot,"#c9765c","#8f4a3e");c.fillRect(-hw,-8,2*hw,bot+8);
+    for(const [y,w] of[[-7,2],[26,3.500],[74,5]]){c.fillStyle="rgb(255 245 235/.8)";c.fillRect(-hw,y,2*hw,w)}
+    const p=(t*1.420)%1,sk="#8d5a3c",skD="#6f4329";
+    const pose=q=>key((q%1+1)%1,[[0,30,12],[.15,8,34],[.35,-26,14],[.5,-14,74],[.65,18,104],[.82,46,74],[.95,35,16],[1,30,12]]);
+    const leg=q=>{const [h,k]=pose(q),a=PI/2-rad(h),K=at(0,0,48,a),f=at(K[0],K[1],47,a+rad(k));return{K,f,u:rad(key((q%1+1)%1,[[0,-10],[.1,0],[.25,4],[.36,45],[.5,92],[.65,84],[.82,25],[.95,-12],[1,-10]])[0])}},A=leg(p),B=leg(p+.5);
+    const fly=max(0,sin((p*2-.72)*TAU))*8,hy=-max(A.f[1],B.f[1])-6-fly+4,lean=rad(9);
+    c.beginPath();c.ellipse(4,8,48-fly,6,0,0,TAU);fill("rgb(60 20 20/.32)");
+    c.save();c.translate(-4,hy);
+    const S=[sin(lean)*58,-cos(lean)*58],drawLeg=(L,far)=>{const s=far?skD:sk,u=L.u;limb(L.K[0],L.K[1],8.500,L.f[0],L.f[1],5,s);limb(0,0,13.500,L.K[0],L.K[1],9,s);limb(0,-1,14,L.K[0]*.55,L.K[1]*.55,12.500,far?"#17324a":"#214a6d");
+      c.save();c.translate(L.f[0],L.f[1]);c.rotate(u);limb(-4,2,5.500,13,4,4,far?"#c9d3db":"#fff");box(-9,6,27,3.500,1.700,"#e4574c");c.restore()};
+    const arm=(q,far)=>{const w=cos(q*TAU)*42,a=PI/2+rad(w)-lean,E=at(S[0],S[1]+5,31,a),h=at(E[0],E[1],28,a-rad(88+w*-.35)),s=far?skD:sk;limb(S[0],S[1]+5,8.500,E[0],E[1],6,s);limb(E[0],E[1],6,h[0],h[1],4.200,s);circ(h[0],h[1],5,s);limb(S[0],S[1]+4,9.500,mix(S[0],E[0],.35),mix(S[1]+5,E[1],.35),8,far?"#1c8a80":"#2bb3a3")};
+    arm(p+.5,1);drawLeg(B,1);drawLeg(A,0);
+    c.beginPath();c.moveTo(-12,2);c.quadraticCurveTo(-13,-28,S[0]-14,S[1]+4);c.quadraticCurveTo(S[0]-4,S[1]-9,S[0]+9,S[1]-4);c.quadraticCurveTo(S[0]+16,S[1]+16,12,2);c.closePath();fill("#2bb3a3");
+    const X=S[0]+7,Y=S[1]-25;limb(S[0]+1,S[1]-4,6.500,X-2,Y+8,6,skD);const sw=sin(p*2*TAU);limb(X-10,Y-4,5,X-26,Y+3+sw*4,2.500,"#23140c");c.beginPath();c.ellipse(X,Y,11.500,13.500,.12,0,TAU);fill(sk);limb(X+10,Y+1,2.300,X+12.500,Y+3,1.300,sk);c.beginPath();c.ellipse(X-1.500,Y-3,12.500,12.500,-.1,PI*.8,PI*1.93);c.quadraticCurveTo(X,Y-6,X-11,Y+4);fill("#23140c");line([[X-11,Y-5],[X+11,Y-7]],3,"#f2b33d");circ(X+6.500,Y,1.300,"#1b100a");
+    arm(p,0);c.restore();
+    for(let i=0;i<7;i++){const q=(t*1.420*2+hash(i)*.5)%1;circ(-26-q*34-hash(i+3)*12,2-q*12*hash(i+5),2.500*(1-q)+.5,`rgb(255 235 215/${.4*(1-q)})`)}
+  }
+
+  const SHOTS=[gym,ride,machine,swim,run],LEN=8,FADE=1.100;
+  // F = Höhe des freien Bereichs über dem Login-Feld, dort sitzt die Figur
+  function shot(i,t,W,H,F){
+    const S=max(.55,min(2,F/300,W/255))*(1+.045*t/LEN),y=F*.9;
+    c.save();c.translate(W/2,y);c.scale(S,S);SHOTS[i](t,W/2/S+4,-y/S-4,(H-y)/S+4);c.restore();
+  }
+  const buf=document.createElement("canvas");
+  function draw(ctx,W,H,F,time){
+    const n=SHOTS.length,i=floor(time/LEN)%n,t=time%LEN,k=t-LEN+FADE;
+    c=ctx;shot(i,t,W,H,F);
+    if(k<=0)return;
+    // Die nächste Szene läuft schon an und wird eingeblendet
+    const w=ctx.canvas.width,h=ctx.canvas.height;if(buf.width!==w||buf.height!==h){buf.width=w;buf.height=h}
+    c=buf.getContext("2d");c.setTransform(w/W,0,0,h/H,0,0);shot((i+1)%n,0,W,H,F);
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=ease(min(1,k/FADE));ctx.drawImage(buf,0,0);ctx.restore();
+  }
+  return{draw};
+})();
+// Läuft nur, solange der Login zu sehen ist. Bei reduzierter Bewegung bleibt ein Standbild.
+let filming=0;
+function playFilm(){
+  const run=++filming,el=$("film"),x=el.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)");let t0=null;
+  const frame=now=>{
+    if(ME||run!==filming)return;
+    t0??=now;
+    const W=el.clientWidth,H=el.clientHeight,q=Math.min(2,devicePixelRatio||1),w=Math.round(W*q),h=Math.round(H*q);
+    if(W&&H){
+      if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+      x.setTransform(w/W,0,0,h/H,0,0);
+      FILM.draw(x,W,H,Math.max(document.querySelector(".lbox").offsetTop,H*.3),still.matches?5:(now-t0)/1000);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+// Alles vom vorherigen Benutzer aus dem Speicher nehmen
+function clearUser(){
+  stopTimer();clearTimeout(hideT);
+  const each=f=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,f()]));
+  notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));
+  rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;autoReady=goalReady=planReady=loadFailed=false;
+  PLANS=START;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
+  COLOR=COLORS[0][0];PAT="";DAYS=[];setDays=[];helloDays=[];pick=restNote="";restLen=1;plan="A";view="home";
+  $("hello").hidden=true;$("edit").disabled=true;$("kg").value="";$("hist").innerHTML="";paint(COLOR,PAT);
+}
+// d: Stand vor einer Aktualisierung der Seite, nur für denselben Benutzer
+function login(u,d){
+  clearUser();ME=u;PREMIUM=!!u.premium;NAME=u.name;remember("user",u.id);
+  document.body.classList.remove("out");
+  if(d&&d.draft){plan=KINDS[d.plan]?d.plan:"A";Object.assign(draft,d.draft);Object.assign(notes,d.notes);Object.assign(extra,d.extra);Object.assign(done,d.done);ed=d.ed||null}
+  $("dt").value=d&&d.dt||today();
+  setupHello();setLang(LANG);
+  go(ed?"train":["home","train","hist","prem","prof"].includes(d&&d.view)?d.view:"home");
+  connect();
+}
+function logout(){
+  subs.splice(0).forEach(f=>f());ME=null;PREMIUM=false;clearUser();remember("user",null);
+  document.body.classList.add("out");document.body.dataset.view="home";$("loU").value=$("loP").value=$("loMsg").textContent="";snap();scrollTo(0,0);playFilm();
+}
+$("logout").onclick=()=>{
+  const b=$("logout"),open=Object.values(draft).some(d=>Object.keys(d).length)||Object.values(notes).some(Boolean);
+  if(open&&!b.dataset.on){b.dataset.on="1";b.textContent=tr("Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen");return}
+  logout();
+};
+let hot=null;
+$("login").onsubmit=async ev=>{
+  ev.preventDefault();
+  const id=$("loU").value.trim().toLowerCase(),u=USERS.find(x=>x.id===id);let h="";
+  try{h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`trainingsplan:${id}:${$("loP").value}`)))].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}
+  if(!u||h!==u.h){$("loMsg").textContent=tr("Benutzername oder Passwort stimmt nicht.");$("loP").value="";$("loP").focus();return}
+  if(ME)return;
+  document.activeElement?.blur();$("loP").value="";scrollTo(0,0);login(u,hot&&(hot.user===undefined||hot.user===u.id)?hot:null);hot=null;
+};
+function start(d){
+  const l=remember("lang"),id=d&&d.user!==undefined?d.user:remember("user"),u=USERS.find(x=>x.id===id);
+  setLang(Object.hasOwn(LANGS,l||"")?l:"de");hot=d;
+  if(u)login(u,d);else playFilm();
+}
+// Jeder Benutzer hat eigene Speicherorte. Nach dem Abmelden kommen keine alten Daten mehr an.
+let base=null;const subs=[];
+function scoped(b,me){
+  const p=me.main?"":`users/${me.id}/`,g=f=>f&&(x=>{if(ME===me)f(x)}),sub=(r,f,e)=>{const u=r.onSnapshot(g(f),g(e)),off=()=>{if(typeof u==="function")u()};subs.push(off);return off};
+  return{doc:k=>{const r=b.doc(p+k);return{set:v=>r.set(v),delete:()=>r.delete(),onSnapshot:(f,e)=>sub(r,f,e)}},collection:c=>({onSnapshot:(f,e)=>sub(b.collection(p+c),f,e)})};
+}
+async function connect(){
+  const me=ME,timer=setTimeout(()=>{if(ME!==me)return;if(!sessions.length)$("hist").innerHTML=`<li class="empty">${tr("Verlauf lädt gerade nicht. Später nochmal öffnen.")}</li>`;if(!planReady){loadFailed=true;renderHome()}},10000);
+  if(!base){
+    if(WEB){base=localDb();setupWeb()}
+    else try{base=await window.claude?.use?.("db")}catch(e){base=null}
+  }
+  if(ME!==me){clearTimeout(timer);return}
+  db=base&&scoped(base,me);
+  if(!db){clearTimeout(timer);loadFailed=true;renderHome();$("hist").innerHTML=`<li class="empty">${tr("Speichern ist in dieser Ansicht nicht verfügbar. Öffne den Tracker angemeldet in Claude.")}</li>`;return}
+  let seen="";
+  db.doc("settings/plan").onSnapshot(x=>{
+    const d=x.exists?x.data():null,j=JSON.stringify(d);
+    if(isNew())$("hello").hidden=!!d;
+    if(d&&j!==seen){seen=j;applyPlan(d);if(!ed)render();renderHist();renderHome()}
+    // Erst bearbeiten lassen, wenn der gespeicherte Stand sicher da ist
+    if(!x.metadata?.fromCache){planReady=true;$("edit").disabled=false;if(needDays()&&view==="train"&&!ed)go("home");else renderHome()}
+  },()=>{loadFailed=true;renderHome()});
+  db.doc("settings/wow").onSnapshot(x=>{const o=x.exists?x.data().picks:null;wowPicks=o&&typeof o==="object"?{...o}:{};renderWow();if(plan==="wow"&&!$("list").contains(document.activeElement))render()},()=>{});
+  db.doc("settings/photo").onSnapshot(x=>{const i=x.exists?x.data().img:"";photo=okPhoto(i)?i:"";showPhoto()},()=>{});
+  if(PREMIUM)db.doc("settings/auto").onSnapshot(x=>{const a=x.exists?x.data():null;auto=okAuto(a)?a:null;autoReady=true;if(auto)learn(auto.plans);syncPlan();if(!ed)render();renderHome();renderAuto()},()=>{});
+  if(PREMIUM)db.doc("settings/goal").onSnapshot(x=>{const g=x.exists?x.data():null;goal=okGoal(g)?g:null;goalReady=true;renderGoal()},()=>{});
+  db.collection("rests").onSnapshot(q=>{
+    rests=new Map(q.docs.map(x=>x.data()).filter(okRest).map(r=>[r.date,r]));renderHome();renderHist();
+  },()=>{});
+  db.collection("weights").onSnapshot(q=>{
+    weights=q.docs.map(x=>x.data()).filter(okWeight).sort((a,b)=>b.date.localeCompare(a.date));renderHome();
+  },()=>{});
+  db.collection("sessions").onSnapshot(q=>{
+    clearTimeout(timer);
+    sessions=q.docs.map(x=>x.data()).filter(x=>x&&x.date).sort((a,b)=>(b.date.localeCompare(a.date))||(b.ts-a.ts));
+    renderHist();renderHome();if(!$("list").contains(document.activeElement))render();
+  },()=>{clearTimeout(timer);$("hist").innerHTML=`<li class="empty">${tr("Verlauf konnte nicht geladen werden.")}</li>`});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
