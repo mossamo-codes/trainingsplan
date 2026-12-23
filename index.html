@@ -37,7 +37,9 @@ h1 b{color:var(--title)}
 .sub{color:#12364e;font-size:20px;font-weight:700;margin:0 0 16px}
 .seg{display:grid;grid-auto-flow:column;gap:0;margin:0 -16px;padding:0 6px;background:var(--deep);box-shadow:0 0 0 100vmax var(--deep);clip-path:inset(0 -100vmax)}
 .seg button[hidden],nav button[hidden]{display:none}.seg.many button{font-size:min(13px,3.1vw)}
-body.edit .seg{grid-auto-columns:1fr}
+.seg.scroll{overflow-x:auto;grid-auto-columns:max-content;scrollbar-width:none}.seg.scroll::-webkit-scrollbar{display:none}.seg.scroll button{min-width:44px;padding-left:8px;padding-right:8px;box-sizing:border-box}
+#edNum{display:flex;flex-wrap:wrap;gap:8px}#edNum .edbtn{flex:1 1 140px;margin:10px 0 0}#edNum [hidden]{display:none}
+body.edit .seg:not(.scroll){grid-auto-columns:1fr}
 body.edit .sport{display:none}
 .wod{list-style:none;margin:10px 0 0;padding:0}
 .wod li{padding:8px 0;border-top:1px solid var(--line);font-weight:700}
@@ -86,6 +88,12 @@ main{padding:16px}
 .trend .tl b{color:var(--ink)}
 .yt{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:8px;min-height:36px}
 .yt::before{content:"";width:0;height:0;border-left:9px solid #e00;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.yt.own{background:none;font-family:inherit;cursor:pointer;min-height:44px}.yt.own::before{border-left-color:var(--accLine)}
+.demo{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.demo .dv{position:relative;border-radius:12px;overflow:hidden;background:#20415c}
+.demo canvas{display:block;width:100%;aspect-ratio:1/1;max-height:70vh}.demo .dv p{margin:0;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.35;color:#fff;background:#14283a;min-height:81px;box-sizing:border-box}
+.dplay{all:unset;position:absolute;inset:0 0 81px;cursor:pointer}.dplay::before{content:"";position:absolute;left:50%;top:42%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgb(10 24 36/.6)}.dplay::after{content:"";position:absolute;left:50%;top:42%;margin:-14px 0 0 -8px;border-left:24px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent}
+.dplay.on::before,.dplay.on::after{display:none}.dplay:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:12px}
+.demo h3{margin:14px 0 6px;font-size:16px}.demo ol{margin:0;padding-left:22px;font-size:15px}.demo li{padding:4px 0}.demo li.on{font-weight:700}.demo .ai{margin:12px 0;padding:10px 12px;border-left:3px solid #d99a1c;border-radius:0 8px 8px 0;background:var(--bg);font-size:14px}
 .yt:focus-visible{outline:2px solid var(--acc)}
 .ok{width:48px;height:48px;border-radius:10px;border:2px solid #d93025;background:var(--bg);color:#d93025;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
 .ok.on{background:#1e9e4a;border-color:#1e9e4a;color:#fff}
@@ -383,7 +391,7 @@ h3{font-size:22px;font-weight:800;font-stretch:115%;margin:28px 0 8px}
 </div>
 <div class="view v-train">
 <button class="edbtn normal" id="edit" disabled>Plan bearbeiten</button>
-<section class="ex ed editonly" id="edTop"><h2 id="edWho"></h2><label>Wie viele Trainingspläne?</label><div class="lang" id="edNum"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div><p class="hint" id="edLess"></p></section>
+<section class="ex ed editonly" id="edTop"><h2 id="edWho"></h2><p id="edCnt"></p><div class="two2" id="edNum"><button type="button" class="edbtn" data-n="1">+ Plan hinzufügen</button><button type="button" class="edbtn" data-n="-1" id="edCut"></button></div><p class="hint" id="edLess"></p></section>
 <div id="list"></div>
 <div class="editonly">
 <button class="edbtn" id="edAdd">+ Übung hinzufügen</button>
@@ -465,6 +473,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.5.0",d:"2026-12-23",x:[["Eigenes Video zu den Kniebeugen mit Hinweisen zur Ausführung, statt YouTube","Our own squat video with technique tips, instead of YouTube","Videoclip propriu pentru genuflexiuni, cu indicații de execuție, în loc de YouTube"],["Bis zu 7 Trainingspläne pro Person, neue kommen über „Plan hinzufügen“ dazu","Up to 7 training plans per person, add new ones with “Add plan”","Până la 7 planuri de antrenament de persoană, adaugi altele cu „Adaugă plan”"]]},
 {v:"0.4.0",d:"2026-12-23",x:[["Der Admin stellt deine Trainingspläne zusammen, 1 bis 3 pro Person. Selbst ändern geht online nicht mehr","The admin puts your training plans together, 1 to 3 per person. You can no longer change them yourself online","Adminul îți alcătuiește planurile de antrenament, 1 până la 3 de persoană. Online nu le mai poți modifica singur"],["Schwimmen, Radfahren und Workout of the Week schaltet der Admin für jede Person ein oder aus","The admin turns swimming, cycling and the Workout of the Week on or off for each person","Adminul activează sau dezactivează înotul, ciclismul și Workout of the Week pentru fiecare persoană"],["Eigener Bereich „Benutzer“ unten in der Leiste, nur für den Admin","Separate “Users” area in the bottom bar, only for the admin","Zonă separată „Utilizatori” în bara de jos, doar pentru admin"]]},
 {v:"0.3.0",d:"2026-12-23",x:[["Registrieren direkt im Login, der Admin gibt neue Konten frei","Register right on the login screen, the admin approves new accounts","Înregistrare direct din ecranul de conectare, adminul aprobă conturile noi"]]},
 {v:"0.2.0",d:"2026-12-23",x:[["Echte Konten auf einem Server: Dein Training ist auf jedem Gerät da, auf dem du dich anmeldest","Real accounts on a server: your workouts are there on every device you log in on","Conturi reale pe un server: antrenamentele tale sunt disponibile pe orice dispozitiv pe care te conectezi"],["Eigenes Passwort im Profil ändern","Change your own password in the profile","Îți poți schimba parola în profil"],["Admin-Bereich: Benutzer anlegen, Passwörter erzeugen, Premium und E-Mail-Adressen verwalten, gilt sofort überall","Admin area: create users, generate passwords, manage Premium and email addresses, applies everywhere right away","Zona de admin: creezi utilizatori, generezi parole, gestionezi Premium și adresele de e-mail, valabil imediat peste tot"]]},
@@ -517,8 +526,26 @@ B:[
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
 const EN={
+"Plan D":"Plan D",
+"Plan E":"Plan E",
+"Plan F":"Plan F",
+"Plan G":"Plan G",
+"+ Plan hinzufügen":"+ Add plan",
+"{0} entfernen":"Remove {0}",
+"Ausführung ansehen":"Watch technique",
+"Video: {0} richtig ausführen":"Video: proper form for {0}",
+"Darauf achten":"What to watch for",
+"Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.":"Note: AI-generated video. For proper form, please ask a trainer. Stop if anything hurts.",
+"Video schließen":"Close video",
+"Video anhalten":"Pause video",
+"Video abspielen":"Play video",
+"Stell die Füße etwa schulterbreit auf, die Zehen zeigen leicht nach außen.":"Place your feet about shoulder width apart, toes pointing slightly outwards.",
+"Leg die Stange auf den oberen Rücken, nicht auf den Nacken. Atme ein und spann den Bauch fest an.":"Rest the bar on your upper back, not on your neck. Breathe in and brace your core firmly.",
+"Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.":"Push your hips back and down. Only go as deep as you can keep your back straight.",
+"Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.":"Your knees point in the same direction as your toes and don’t cave in.",
+"Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus.":"Keep your heels on the floor. Push up through your whole foot and breathe out.",
+
 "Plan C":"Plan C",
-"Wie viele Trainingspläne?":"How many training plans?",
 "Trainingspläne von {0}":"Training plans for {0}",
 "Beim Speichern fällt weg: {0}":"Removed when you save: {0}",
 "Plan {0} braucht mindestens eine Übung.":"Plan {0} needs at least one exercise.",
@@ -999,8 +1026,26 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
 const RO={
-"Plan C":"Planul C",
-"Wie viele Trainingspläne?":"Câte planuri de antrenament?",
+"Plan D":"Plan D",
+"Plan E":"Plan E",
+"Plan F":"Plan F",
+"Plan G":"Plan G",
+"+ Plan hinzufügen":"+ Adaugă plan",
+"{0} entfernen":"Elimină {0}",
+"Ausführung ansehen":"Vezi execuția",
+"Video: {0} richtig ausführen":"Video: execuția corectă pentru {0}",
+"Darauf achten":"La ce să fii atent",
+"Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.":"Atenție: video generat cu AI. Pentru o execuție corectă, întreabă un antrenor. Oprește-te dacă simți durere.",
+"Video schließen":"Închide videoclipul",
+"Video anhalten":"Oprește videoclipul",
+"Video abspielen":"Redă videoclipul",
+"Stell die Füße etwa schulterbreit auf, die Zehen zeigen leicht nach außen.":"Așază picioarele cam la lățimea umerilor, cu vârfurile orientate ușor în afară.",
+"Leg die Stange auf den oberen Rücken, nicht auf den Nacken. Atme ein und spann den Bauch fest an.":"Așază bara pe partea de sus a spatelui, nu pe ceafă. Inspiră și încordează bine abdomenul.",
+"Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.":"Împinge șoldurile în spate și în jos. Coboară doar atât cât spatele rămâne drept.",
+"Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.":"Genunchii sunt orientați în aceeași direcție cu vârfurile picioarelor și nu cad spre interior.",
+"Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus.":"Călcâiele rămân pe podea. Împinge în sus cu toată talpa și expiră.",
+
+"Plan C":"Plan C",
 "Trainingspläne von {0}":"Planurile de antrenament pentru {0}",
 "Beim Speichern fällt weg: {0}":"La salvare dispare: {0}",
 "Plan {0} braucht mindestens eine Übung.":"Planul {0} are nevoie de cel puțin un exercițiu.",
@@ -1509,31 +1554,33 @@ get wow(){const w=wowNow();return [{k:w.id,n:w.n,t:"",s:1,c:1,l:1,wod:w}]},
 swim:[{k:"swim",n:"Schwimmen",t:"",s:1,c:1,l:1,h:"Trag deine Zeit ein, dazu Bahnen oder Meter"}],
 bike:[{k:"bike",n:"Radfahren",t:"",s:1,c:1,h:"Trag Zeit und Meter vom Ergometer ein"}]
 };
-const KINDS={A:"Plan A",B:"Plan B",C:"Plan C",PA:"Premium A",PB:"Premium B",swim:"Schwimmen",bike:"Radfahren",wow:"Workout of the Week"};
+const KINDS={A:"Plan A",B:"Plan B",C:"Plan C",D:"Plan D",E:"Plan E",F:"Plan F",G:"Plan G",PA:"Premium A",PB:"Premium B",swim:"Schwimmen",bike:"Radfahren",wow:"Workout of the Week"};
 // Schwimmen (l:1) hat zusätzlich Bahnen: Satz = {w: Minuten, r: Meter, l: Bahnen}
 const has=r=>r.w!==""||r.r!==""||!!r.l;
 const exOf=p=>PLANS[p]||SPORT[p]||auto?.plans[p]||PLANS.A;
 // Premium-Plan PA/PB liegt unter settings/auto und steht neben dem eigenen Plan A/B. Es gilt immer nur einer von beiden.
 let auto=null;
 const autoOn=()=>!!auto?.on;
-// Jede Person hat 1 bis 3 Pläne, sie wechseln sich der Reihe nach ab
-const LETTERS=["A","B","C"];
+// Jede Person hat 1 bis 7 Pläne, sie wechseln sich der Reihe nach ab
+const LETTERS=[..."ABCDEFG"];
+for(const l of LETTERS.slice(3)){const b=$("bC").cloneNode();b.id="b"+l;b.dataset.plan=l;$("seg").insertBefore(b,$("seg").querySelector(".sport"))}
 const duo=()=>autoOn()?["PA","PB"]:LETTERS.filter(p=>PLANS[p]);
 // Online weist der Admin die Sportarten zu, null = alle
 let MODS=null;
 const hasMod=k=>!MODS||MODS.includes(k);
-const isPlan=k=>/^P?[ABC]$/.test(k);
+const isPlan=k=>/^(P[AB]|[A-G])$/.test(k);
 const kinds=()=>Object.keys(KINDS).filter(k=>isPlan(k)?duo().includes(k):hasMod(k));
 const letter=p=>p.slice(-1);
 function syncPlan(){const D=duo();if(!kinds().includes(plan))plan=isPlan(plan)&&D[LETTERS.indexOf(letter(plan))]||D[0];if(pick&&pick!=="rest"&&!kinds().includes(pick))pick=""}
 let pick="",restNote="",restLen=1;
 // Eingetragene Rest Days: Datum -> {date, note}. Ein gespeichertes Training am selben Tag geht vor.
 let rests=new Map();
-let notes={A:"",B:"",C:"",PA:"",PB:"",swim:"",bike:"",wow:""};
+const each=f=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,f()]));
+let notes=each(()=>"");
 const NOTE=300;
 const noteHtml=n=>n?`<p class="noteq"><b>${tr("Bemerkung:")}</b> ${esc(n)}</p>`:"";
 let NAME="",COLOR=COLORS[0][0],PAT="",DAYS=[],weights=[],prof=null,view="home",setDays=[],helloDays=[],loadFailed=false,PLANS=START,LIB={},ed=null,planReady=false;
-let plan="A",sessions=[],db=null,draft={A:{},B:{},C:{},PA:{},PB:{},swim:{},bike:{},wow:{}},extra={A:{},B:{},C:{},PA:{},PB:{},swim:{},bike:{},wow:{}};
+let plan="A",sessions=[],db=null,draft=each(()=>({})),extra=each(()=>({}));
 
 function lastFor(k){
   const s=sessions.find(x=>x.ex&&x.ex[k]&&x.ex[k].some(r=>has(r)));
@@ -1549,7 +1596,7 @@ const isB=k=>!!LIB[k]?.b;
 const wodOf=k=>WODS.find(w=>w.id===k);
 function setTxt(sets,k){const wd=wodOf(k);if(wd)return sets.filter(has).map(r=>r.l?r.l+(r.l==="1"?" "+tr("Runde"):" "+tr("Runden")):(r.w||"0")+":"+(r.r||"0").padStart(2,"0")+" Min").join(", ");if(isC(k))return sets.filter(r=>has(r)).map(r=>[r.w!==""?num(r.w)+" Min":"",r.l?r.l+" "+tr("Bahnen"):"",r.r!==""?num(r.r)+" m":""].filter(Boolean).join(", ")).join("; ");return sets.filter(r=>has(r)).map(r=>(r.w!==""?num(r.w)+" kg":"")+(r.w!==""&&r.r!==""?" × ":"")+(r.r!==""?r.r:"")).join(", ")}
 const ok=x=>/^\s*\d+([.,]\d+)?\s*$/.test(x||"");
-const REST=120;let done={A:{},B:{},C:{},PA:{},PB:{},swim:{},bike:{},wow:{}},T=null,ac=null,hideT=0,wl=null;
+const REST=120;let done=each(()=>({})),T=null,ac=null,hideT=0,wl=null;
 function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}catch(e){}}
 const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 function startTimer(sec,label){
@@ -1610,20 +1657,47 @@ target:[88,88,'<g fill="none" stroke="#000" stroke-width="9"><circle cx="44" cy=
 moon:[84,84,'<path d="M50 6A38 38 0 1 0 78 56A32 32 0 0 1 50 6Z"/><path d="M62 14h14l-14 16h14" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'],
 body:[96,84,'<circle cx="82" cy="28" r="10"/><path d="M70 40L18 62" fill="none" stroke="#000" stroke-width="14" stroke-linecap="round"/><path d="M68 42L72 74M18 62L8 74" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><path d="M4 80H92" stroke="#000" stroke-width="5" stroke-linecap="round"/>']
 };
-const PLAN_ART={A:"bar",B:"bar",C:"kb",PA:"bar",PB:"bar",swim:"swim",bike:"bike",wow:"watch"};
+const PLAN_ART={A:"bar",B:"bar",C:"kb",D:"bar",E:"bar",F:"kb",G:"bar",PA:"bar",PB:"bar",swim:"swim",bike:"bike",wow:"watch"};
 const artOf=e=>e.k==="swim"?"swim":e.c?"bike":e.b?"body":/kettlebell|swing|kurzhantel|goblet/i.test(e.n)?"kb":"bar";
 {
   const st=document.createElement("style");
   st.textContent=Object.entries(ART).map(([k,[w,h,b]])=>`[data-art=${k}]{--art:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${b}</svg>`)}")}`).join("");
   document.head.append(st);
 }
+/* Eigene Übungsvideos statt YouTube: Zeichnung aus FILM, dazu die Hinweise in der Sprache der App */
+const DEMOS={squat:["Stell die Füße etwa schulterbreit auf, die Zehen zeigen leicht nach außen.","Leg die Stange auf den oberen Rücken, nicht auf den Nacken. Atme ein und spann den Bauch fest an.","Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.","Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.","Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus."]};
+// k = Übung, deren Video offen ist, t = Stelle in Sekunden
+let show={k:"",t:0,on:false};
+const demoBox=e=>show.k!==e.k?`<button type="button" class="yt own" data-demo="${e.k}">${tr("Ausführung ansehen")}</button>`:`<div class="demo"><div class="dv"><canvas role="img" aria-label="${esc(tr("Video: {0} richtig ausführen",tn(e.n)))}"></canvas><button type="button" class="dplay" data-dplay="1"></button><p aria-hidden="true"></p></div><h3>${tr("Darauf achten")}</h3><ol>${DEMOS[e.k].map(x=>`<li>${tr(x)}</li>`).join("")}</ol><p class="ai">${tr("Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.")}</p><button type="button" class="edbtn" data-demo="">${tr("Video schließen")}</button></div>`;
+let demoRun=0;
+function playDemo(){
+  const run=++demoRun,box=document.querySelector("#list .demo");if(!box)return;
+  const el=box.querySelector("canvas"),x=el.getContext("2d"),b=box.querySelector(".dplay"),cap=box.querySelector(".dv p"),li=box.querySelectorAll("li"),k=show.k;let last=0,step=-1;
+  b.setAttribute("aria-label",tr(show.on?"Video anhalten":"Video abspielen"));b.classList.toggle("on",show.on);
+  const frame=now=>{
+    if(run!==demoRun||!el.isConnected||show.k!==k)return;
+    if(show.on&&last)show.t+=Math.min(.1,(now-last)/1000);last=now;
+    const W=el.clientWidth,H=el.clientHeight,q=Math.min(2,devicePixelRatio||1),w=Math.round(W*q),h=Math.round(H*q);
+    if(W&&H){
+      if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+      x.setTransform(w/W,0,0,h/H,0,0);
+      const i=FILM.demo(x,W,H,k,show.t);
+      if(i!==step){step=i;cap.textContent=(i+1)+". "+tr(DEMOS[k][i]);li.forEach((l,j)=>l.classList.toggle("on",j===i))}
+    }
+    // Angehalten oder nicht zu sehen: nicht weiterzeichnen
+    if(show.on||!W)requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
 function render(){
-  if($("scene").dataset.k!==plan){$("scene").dataset.k=plan;$("scene").innerHTML=`<svg viewBox="0 0 390 100" preserveAspectRatio="xMaxYMax meet">${SCENES[SCENES[plan]?plan:letter(plan)]}</svg>`}
+  if($("scene").dataset.k!==plan){$("scene").dataset.k=plan;$("scene").innerHTML=`<svg viewBox="0 0 390 100" preserveAspectRatio="xMaxYMax meet">${SCENES[SCENES[plan]?plan:"ABC"[LETTERS.indexOf(letter(plan))%3]]}</svg>`}
   const D=ed?edLetters():duo(),own=ed||!autoOn();
-  LETTERS.forEach((l,i)=>{const b=$("b"+l),p=D[i];b.hidden=!p;b.dataset.plan=p||l;if(p){b.textContent=(own?"PLAN ":"★ ")+letter(p);b.setAttribute("aria-label",kn(p))}});
+  LETTERS.forEach((l,i)=>{const b=$("b"+l),p=D[i];b.hidden=!p;b.dataset.plan=p||l;if(p){b.textContent=(!own?"★ ":D.length>3?"":"PLAN ")+letter(p);b.setAttribute("aria-label",kn(p))}});
   document.querySelectorAll("#seg .sport").forEach(b=>b.hidden=!hasMod(b.dataset.plan));
-  $("seg").classList.toggle("many",!ed&&$("seg").querySelectorAll("button:not([hidden])").length>5);
+  const tabs=(ed?0:$("seg").querySelectorAll(".sport:not([hidden])").length)+D.length;
+  $("seg").classList.toggle("many",tabs===6);$("seg").classList.toggle("scroll",tabs>6);
   document.querySelectorAll("[data-plan]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.plan===plan));
+  if(tabs>6){const b=$("seg").querySelector(`[data-plan="${plan}"]`);if(b)$("seg").scrollLeft=b.offsetLeft-($("seg").clientWidth-b.offsetWidth)/2}
   $("edit").hidden=!canEdit()||!PLANS[plan];
   if($("note1").value!==notes[plan])$("note1").value=notes[plan];
   document.body.classList.toggle("edit",!!ed);
@@ -1637,9 +1711,9 @@ function render(){
       const v=d[0]||{w:"",r:"",l:""},inp=(f,l,x)=>`<input data-k="${e.k}" data-j="0" data-f="${f}" inputmode="numeric" maxlength="4" placeholder="${l}" value="${esc(x||"")}" class="o${ok(x)?" v":""}" aria-label="${l}">`,T=e.wod.score==="t";
       return `<section class="ex" data-art="watch"><h2>Workout of the Week</h2><p class="wowt">${esc(tn(e.n))}</p>${wodList(e.wod)}<button class="edbtn dice" data-dice="1">${tr("Anderes Workout auslosen")}</button></section><section class="ex"><h2>${tr("Dein Ergebnis")}</h2><div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols ${T?"w2":"w1"}">${T?`<span>${tr("Minuten")}</span><span>${tr("Sekunden")}</span>`:`<span>${tr("Runden")}</span>`}</div><div class="row ${T?"w2":"w1"}">${T?inp("w",tr("Minuten"),v.w)+inp("r",tr("Sekunden"),v.r):inp("l",tr("Runden"),v.l)}</div></section>`;
     }
-    return `<section class="ex" data-art="${artOf(e)}"><h2>${esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${SPORT[plan]?"":`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`}</section>`;
+    return `<section class="ex" data-art="${artOf(e)}"><h2>${esc(tn(e.n))}${e.t?`<span class="tgt">${esc(tgt(e.t))}</span>`:""}</h2>${e.h?`<p class="hint">${esc(tn(e.h))}</p>`:""}${trend(e.k)}<div class="last">${L?`<span>${tr("Letztes Mal")} (${fmtD(L.d)}):</span> ${esc(setTxt(L.sets,e.k))}`:`<span>${tr("Noch kein Eintrag")}</span>`}</div><div class="cols${e.b?" b":e.l?" l":""}"><span></span>${e.b?"":`<span>${e.c?"Min":"kg"}</span>`}${e.l?`<span>${tr("Bahnen")}</span>`:""}<span>${e.c?tr("Meter"):tr("Wdh")}</span><span>${e.c?"":tr("fertig")}</span></div>${rows}${e.c?"":`<button class="addset" data-add="${e.k}">${tr("+ Satz hinzufügen")}</button><br>`}${DEMOS[e.k]?demoBox(e):SPORT[plan]?"":`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((LANG==="de"&&e.y||tn(e.n))+" "+tr("richtig ausführen"))}" target="_blank" rel="noopener">${tr("Ausführung auf YouTube")}</a>`}</section>`;
   }).join("");
-  snap();
+  playDemo();snap();
 }
 // Aufeinanderfolgende Rest Days mit gleicher Bemerkung werden zu einem Eintrag
 function restGroups(){
@@ -1682,6 +1756,7 @@ function go(v){
   newDay();
   // Ohne Trainingstage geht es nicht ins Training
   if((v==="train"||v==="prem")&&needDays()&&!ed||v==="users"&&!isAdmin())v="home";
+  if(v!=="train"&&show.on){show.on=false;playDemo()}
   view=v;document.body.dataset.view=v;
   document.querySelectorAll("[data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   for(const i of ["msg","kgMsg","pMsg","picMsg"])$(i).textContent="";
@@ -2122,13 +2197,14 @@ function editFor(u){
   learn(START,lib);Object.assign(lib,copy(t?.lib||{}));learn(plans,lib);
   startEdit(plans,{who:{id:u.id,label:u.label},lib});
 }
-$("edNum").onclick=ev=>{const n=+ev.target.closest("[data-n]")?.dataset.n;if(!n||n===ed.n)return;const more=n>ed.n;ed.n=n;ed.dirty=true;disarm();if(more||!edLetters().includes(plan))plan=LETTERS[n-1];render()};
+$("edNum").onclick=ev=>{const d=+ev.target.closest("[data-n]")?.dataset.n,n=ed.n+d;if(!d||n<1||n>LETTERS.length)return;ed.n=n;ed.dirty=true;disarm();if(d>0||!edLetters().includes(plan))plan=LETTERS[n-1];render()};
 // Kann die Übung ihren Verlauf nach der Änderung überhaupt behalten?
 const renamed=e=>!!e.k&&norm(e.n)!==norm(e.on)&&(e.kind==="c")===(e.ok==="c");
 function renderEdit(){
   const L=ed.plans[plan];
   $("edWho").hidden=!ed.who;$("edWho").textContent=ed.who?tr("Trainingspläne von {0}",ed.who.label):"";
-  $("edNum").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===ed.n));
+  $("edCnt").textContent=tr("Trainingspläne")+": "+edLetters().join(", ");
+  $("edNum").firstElementChild.hidden=ed.n>=LETTERS.length;$("edCut").hidden=ed.n<2;$("edCut").textContent=tr("{0} entfernen",kn(LETTERS[ed.n-1]));
   $("edLess").textContent=ed.n<ed.was?tr("Beim Speichern fällt weg: {0}",LETTERS.slice(ed.n,ed.was).map(kn).join(", ")):"";
   $("list").innerHTML=(L.length?"":`<p class="empty">${tr("Plan {0} ist leer. Füge unten eine Übung hinzu.",plan)}</p>`)+
   L.map((e,i)=>`<section class="ex ed" data-i="${i}"><h2>${i+1}. ${esc(e.n||tr("Neue Übung"))}</h2>
@@ -2180,7 +2256,7 @@ function cleanPlans(){
   return {plans:out,lib};
 }
 const okList=l=>Array.isArray(l)&&l.every(e=>e&&/^[a-z0-9]+$/i.test(e.k)&&typeof e.n==="string"&&typeof e.t==="string"&&Number.isInteger(e.s)&&e.s>=1&&e.s<=10);
-const okPlan=d=>!!d&&okList(d.plans?.A)&&["B","C"].every(p=>d.plans[p]===undefined||okList(d.plans[p]))&&!(d.plans.C&&!d.plans.B);
+const okPlan=d=>!!d&&okList(d.plans?.A)&&LETTERS.every((p,i)=>!i||d.plans[p]===undefined||okList(d.plans[p])&&!!d.plans[LETTERS[i-1]]);
 // Online gelten die Pläne und Sportarten aus dem Konto (profiles.training), die nur der Server ändert
 function assigned(){
   const t=ME?.training;if(!SRV||!ME)return;
@@ -2208,7 +2284,7 @@ function disarm(){$("msg").textContent="";$("edCancel").textContent=tr("Abbreche
 function armed(b,t){if(b.dataset.on)return true;disarm();b.dataset.on="1";b.textContent=t;return false}
 $("edit").onclick=()=>{if(!planReady||!canEdit())return;SRV?editFor({id:ME.uid,label:ME.label,training:ME.training}):startEdit(PLANS)};
 $("edCancel").onclick=()=>{if(!ed.dirty||armed($("edCancel"),tr("Änderungen verwerfen? Nochmal tippen")))leaveEdit()};
-$("edReset").onclick=()=>{if(!armed($("edReset"),tr("Plan A und B ersetzen? Nochmal tippen")))return;disarm();ed.plans=toEdit(START);ed.n=2;if(plan==="C")plan="A";ed.dirty=true;render();$("msg").textContent=tr("Ausgangsplan geladen. Gilt erst nach „Plan speichern“.")};
+$("edReset").onclick=()=>{if(!armed($("edReset"),tr("Plan A und B ersetzen? Nochmal tippen")))return;disarm();ed.plans=toEdit(START);ed.n=2;if(!edLetters().includes(plan))plan="A";ed.dirty=true;render();$("msg").textContent=tr("Ausgangsplan geladen. Gilt erst nach „Plan speichern“.")};
 $("edAdd").onclick=()=>{
   ed.plans[plan].push({k:"",n:"",on:"",ok:"",kind:"w",s:"3",r:"8",h:"",oh:"",y:"",keep:false});ed.dirty=true;disarm();render();
   $("list").lastElementChild.querySelector('[data-e="n"]').focus();
@@ -2261,6 +2337,8 @@ $("list").addEventListener("input",ev=>{
 $("list").addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(ed){editClick(b);return}
+  if(b.dataset.demo!==undefined){const k=b.dataset.demo,old=show.k;show={k,t:0,on:!!k&&!matchMedia("(prefers-reduced-motion:reduce)").matches};render();const n=$("list").querySelector(k?".dplay":`[data-demo="${old}"]`);n?.focus({preventScroll:true});if(k)n?.closest(".demo").scrollIntoView({block:"nearest"});return}
+  if(b.dataset.dplay){show.on=!show.on;playDemo();return}
   if(b.dataset.dice){rollWow(b);return}
   if(b.dataset.add){const k=b.dataset.add;extra[plan][k]=(extra[plan][k]||0)+1;render();return}
   if(b.dataset.ok){const[k,j]=b.dataset.ok.split("|");const m=done[plan][k]||(done[plan][k]={});m[j]=!m[j];b.classList.toggle("on",m[j]);b.setAttribute("aria-pressed",m[j]);snap();if(m[j])startTimer(REST,tr("Pause"))}
@@ -2410,7 +2488,8 @@ const FILM=(()=>{
   const joint=(ax,ay,bx,by,l1,l2,s)=>{const d=min(l1+l2-.01,max(abs(l1-l2)+.01,hypot(bx-ax,by-ay))),a=atan2(by-ay,bx-ax)+s*acos((l1*l1+d*d-l2*l2)/(2*l1*d));return[ax+cos(a)*l1,ay+sin(a)*l1]};
   const at=(x,y,l,a)=>[x+cos(a)*l,y+sin(a)*l];
 
-  function gym(t,hw,top,bot){
+  // Fitnessraum als Hintergrund, auch für die Übungsvideos
+  function room(t,hw,top,bot){
     c.fillStyle=grad(top,0,"#20415c","#3b6a8a","#6c9ab5");c.fillRect(-hw,top,2*hw,-top);
     // Fensterfront mit Licht
     for(let x=-3;x<4;x++){const X=x*92-t*2;box(X-40,-262,80,150,3,grad(-262,-112,"#ffe9c4","#ffd2a0","#f7b98d"));c.fillStyle="rgb(32 65 92/.55)";c.fillRect(X-1.500,-262,3,150);c.fillRect(X-40,-190,80,3)}
@@ -2425,6 +2504,9 @@ const FILM=(()=>{
     c.fillStyle=grad(0,bot,"#38586f","#22394c");c.fillRect(-hw,-8,2*hw,bot+8);
     poly([[-150,-6],[150,-6],[196,34],[-196,34]],"#c78f5d");poly([[-66,-6],[66,-6],[86,34],[-86,34]],"#dba873");poly([[-196,34],[196,34],[196,40],[-196,40]],"#8d5f39");
     c.beginPath();c.ellipse(0,8,112,9,0,0,TAU);fill("rgb(30 20 10/.28)");
+  }
+  function gym(t,hw,top,bot){
+    room(t,hw,top,bot);
     // Gewichtheber: aufheben, umsetzen, über Kopf stoßen, halten, ablassen
     const [hip,sh,bar,kn]=key(t,[[0,-50,-96,-27,1],[.7,-50,-96,-27,1],[1.700,-93,-153,-92,0],[2.100,-93,-155,-112,0],[2.450,-70,-130,-132,.8],[3.100,-93,-153,-156,0],[3.500,-93,-153,-156,0],[3.750,-84,-144,-147,.4],[4.100,-93,-154,-219,0],[6,-93,-153,-218,0],[6.500,-88,-148,-150,.2],[7.100,-93,-153,-92,0],[8,-50,-96,-27,1]]);
     const sk="#e2a67e",skD="#c98a64",y=4,trem=t>4.1&&t<6?sin(t*38)*.6:0,B=bar+y+trem,load=bar>-60?0:2.500;
@@ -2601,7 +2683,75 @@ const FILM=(()=>{
     c=buf.getContext("2d");c.setTransform(w/W,0,0,h/H,0,0);shot((i+1)%n,0,W,H,F);
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=ease(min(1,k/FADE));ctx.drawImage(buf,0,0);ctx.restore();
   }
-  return{draw};
+  /* Übungsvideos im selben Stil. Jede Szene: [Dauer, Zeichenfunktion]. u = 0 Stand bis 1 unterste Position. */
+  const HI="#ffe08a",sk="#e2a67e",skD="#c98a64";
+  const plates=(x,y,n)=>{for(const[d,h,f]of n)box(x+d-4.500,y-h,9,2*h,3,f)};
+  const arrow=(x1,y1,x2,y2)=>{const a=atan2(y2-y1,x2-x1);line([[x1,y1],[x2,y2]],4,HI);line([at(x2,y2,9,a+2.500),[x2,y2],at(x2,y2,9,a-2.500)],4,HI)};
+  const dots=(P,n)=>{for(let i=0;i<=n;i++){const k=i/n*(P.length-1),j=min(P.length-2,floor(k));circ(mix(P[j][0],P[j+1][0],k-j),mix(P[j][1],P[j+1][1],k-j),2.400,HI)}};
+  const rep=t=>key(t,[[0,0],[.8,0],[2.800,1],[3.300,1],[4.900,0],[6,0]])[0];
+  function head(X,Y,a){
+    c.save();c.translate(X,Y);c.rotate(a);
+    c.beginPath();c.ellipse(0,0,12,14,0,0,TAU);fill(sk);limb(10.500,1,2.300,13,3.500,1.400,sk);
+    c.beginPath();c.ellipse(-1.500,-3,12.500,13,-.1,PI*.72,PI*1.93);c.quadraticCurveTo(1,-6,-8,6);fill("#3a2417");
+    c.beginPath();c.ellipse(3.500,7,8,7,0,0,PI);fill("rgb(58 36 23/.75)");circ(6.500,-1,1.400,"#23140c");circ(-2,1,2.600,skD);c.restore();
+  }
+  // Von der Seite. Die Stange bleibt immer über der Fußmitte (x = 6), daraus ergibt sich, wie weit sich der Oberkörper neigt.
+  function side(u,show){
+    const A=[0,-10],ph=mix(.03,.5,u),th=mix(.03,1.620,u),K=[A[0]+43*sin(ph),A[1]-43*cos(ph)],H=[K[0]-45*sin(th),K[1]-45*cos(th)];
+    const dx=13-H[0],S=[13,H[1]-Math.sqrt(3600-dx*dx)],la=atan2(dx,H[1]-S[1]),B=[5,S[1]-4];
+    c.beginPath();c.ellipse(4,2,74,7,0,0,TAU);fill("rgb(30 20 10/.28)");
+    const leg=(d,f,g)=>{limb(K[0]+d,K[1],9.500,A[0]+d,A[1],6,f);limb(H[0]+d,H[1],14,K[0]+d,K[1],10,g);limb(K[0]+d,K[1],9.800,mix(K[0],A[0],.3)+d,mix(K[1],A[1],.3),9,g);limb(A[0]-3+d,-5,6,A[0]+17+d,-3,4.500,d?"#c9d3db":"#f4f7fa");box(A[0]-10+d,-1,34,4,2,d?"#a83e37":"#e4574c")};
+    const el=[S[0]-9-17*sin(la),S[1]+25],arm=(d,f)=>{limb(S[0]+d,S[1]+2,8.500,el[0]+d,el[1],6.500,f);limb(el[0]+d,el[1],6.500,B[0]+3+d,B[1]+1,4.800,f)};
+    leg(7,skD,"#14233a");arm(6,skD);
+    // Rumpf mit geradem Rücken
+    c.save();c.translate(H[0],H[1]);c.rotate(la);
+    circ(-1,0,14.500,"#1c2f45");c.beginPath();c.moveTo(-14,2);c.bezierCurveTo(-11,-20,-15,-42,-12,-60);c.quadraticCurveTo(-2,-71,8,-64);c.bezierCurveTo(20,-46,14,-22,13,2);c.closePath();fill("#e4574c");
+    c.beginPath();c.moveTo(-14,3);c.lineTo(13,3);c.lineTo(13,-7);c.lineTo(-13.500,-7);c.closePath();fill("#2b2f36");
+    if(show==="brace"){const g=.35+.25*sin(now*3);c.beginPath();c.ellipse(1,-22,17,19,0,0,TAU);c.lineWidth=3.500;c.strokeStyle=HI;c.globalAlpha=.6+g;c.stroke();c.globalAlpha=1}
+    c.restore();
+    const n=la*.45,N=[S[0]+2+30*sin(n),S[1]-26*cos(n)-1];limb(S[0]+1,S[1]-3,8.500,N[0]-3,N[1]+9,7.500,skD);head(N[0],N[1],n*.55);
+    leg(0,sk,"#1c2f45");
+    // Stange auf dem oberen Rücken; die vordere Scheibe ist durchsichtig, damit man die Haltung sieht
+    circ(B[0],B[1],27,"rgb(228 87 76/.2)");c.beginPath();c.arc(B[0],B[1],26,0,TAU);c.lineWidth=4;c.strokeStyle="rgb(228 87 76/.75)";c.stroke();
+    limb(S[0],S[1]+2,11,mix(S[0],el[0],.4),mix(S[1]+2,el[1],.4),9.500,"#c9473d");arm(0,sk);limb(S[0],S[1]+2,10.500,mix(S[0],el[0],.4),mix(S[1]+2,el[1],.4),9.300,"#d94f45");
+    circ(B[0],B[1],7,"#dfe7ec");circ(B[0],B[1],3.200,"#8fa9ba");circ(B[0]+3,B[1]+6,5.500,sk);
+    if(show==="brace"){c.beginPath();c.arc(B[0],B[1],12,0,TAU);c.lineWidth=3.500;c.strokeStyle=HI;c.stroke()}
+    if(show==="back"){const q=(x,y)=>[H[0]+x*cos(la)-y*sin(la),H[1]+x*sin(la)+y*cos(la)];dots([q(-21,6),q(-21,-62)],9);if(u>.15)arrow(H[0]-24,H[1]-14,H[0]-38,H[1]+6)}
+    if(show==="heel"){line([[-10,8],[24,8]],4.500,HI);if(u<.95&&u>.05&&rising)arrow(-52,H[1]+26,-52,H[1]-10);circ(-6,8,5,HI)}
+  }
+  // Von vorn
+  function front(u,show){
+    const hip=mix(-97,-46,u),sh=mix(-157,-101,u),B=sh+1;
+    c.beginPath();c.ellipse(0,4,92,8,0,0,TAU);fill("rgb(30 20 10/.28)");
+    const kx=mix(22,47,u),ky=mix(-52,-49,u);
+    line([[-104,B],[104,B]],4.500,"#dfe7ec");
+    c.beginPath();c.moveTo(-31,sh+2);c.quadraticCurveTo(-29,sh+32,-20,hip+4);c.lineTo(20,hip+4);c.quadraticCurveTo(29,sh+32,31,sh+2);c.quadraticCurveTo(20,sh-10,0,sh-12);c.quadraticCurveTo(-20,sh-10,-31,sh+2);c.closePath();fill("#e4574c");
+    c.beginPath();c.moveTo(-11,sh-11);c.quadraticCurveTo(0,sh+12,11,sh-11);c.closePath();fill(sk);box(-20,hip-10,40,12,3,"#2b2f36");
+    const hy=sh-27;limb(0,sh-8,8,0,hy+8,7.500,skD);circ(-12.500,hy+1,3,sk);circ(12.500,hy+1,3,sk);c.beginPath();c.ellipse(0,hy,12,14.500,0,0,TAU);fill(sk);
+    c.beginPath();c.ellipse(0,hy-3,12.500,13,0,PI,TAU);c.quadraticCurveTo(6,hy-7,-12.500,hy-3);fill("#3a2417");c.beginPath();c.ellipse(0,hy+6,9,8.500,0,0,PI);fill("rgb(58 36 23/.75)");circ(-4.500,hy-.5,1.400,"#23140c");circ(4.500,hy-.5,1.400,"#23140c");
+    for(const s of[-1,1]){
+      const fx=s*33;limb(s*kx,ky,9.800,fx,-10,6,sk);limb(s*12,hip+2,14.500,s*kx,ky,11,"#1c2f45");limb(s*kx,ky,10.500,mix(s*kx,fx,.3),mix(ky,-10,.3),9,"#1c2f45");
+      limb(fx,-6,6,fx+s*8,-1,5.500,"#f4f7fa");c.save();c.translate(fx+s*5,3);c.rotate(s*.16);box(-10,-1.500,20,4,2,"#e4574c");c.restore();
+      const e=[s*44,sh+31],hx=s*47;limb(s*29,sh+3,11.500,e[0],e[1],7.500,sk);limb(s*28,sh+2,12,mix(s*29,e[0],.4),mix(sh+3,e[1],.4),10,"#d94f45");limb(e[0],e[1],7.500,hx,B,5,sk);circ(hx,B,6,sk);
+    }
+    for(const s of[-1,1])for(const[d,h,f]of[[70,27,"#e4574c"],[81,27,"#2f6fb0"],[92,20,"#f2b33d"]])box(s*d-4.500,B-h,9,2*h,3,f);
+    if(show==="feet"){arrow(-8,17,-31,17);arrow(8,17,31,17);for(const s of[-1,1])arrow(s*42,6,s*57,15)}
+    if(show==="knee")for(const s of[-1,1]){dots([[s*(kx+1),ky],[s*42,2]],5);if(u>.12)arrow(s*(kx+14),ky,s*(kx+32),ky)}
+  }
+  let now=0,rising=false;
+  const DEMO={squat:[[5,front,"feet",0],[5,side,"brace",0],[6,side,"back",1],[6,front,"knee",1],[6,side,"heel",1]]};
+  // Zeichnet ein Übungsvideo und gibt zurück, welcher Hinweis gerade dran ist
+  function demo(ctx,W,H,name,time){
+    const L=DEMO[name],sum=L.reduce((a,x)=>a+x[0],0);let t=time%sum,i=0;while(t>=L[i][0])t-=L[i++][0];
+    const one=(j,q)=>{const[,f,show,go]=L[j],S=min(H/232,W/236),y=H*.885;now=q;rising=go&&q>3.200;c.save();c.translate(W/2-(f===side?4*S:0),y);c.scale(S,S);room(q*.4+j*3,W/2/S+4,-y/S-4,(H-y)/S+4);f(go?rep(q):0,show);c.restore()};
+    c=ctx;one(i,t);
+    const k=t-L[i][0]+.5;if(k>0){
+      const w=ctx.canvas.width,h=ctx.canvas.height;if(buf.width!==w||buf.height!==h){buf.width=w;buf.height=h}
+      c=buf.getContext("2d");c.setTransform(w/W,0,0,h/H,0,0);one((i+1)%L.length,0);
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=ease(min(1,k/.5));ctx.drawImage(buf,0,0);ctx.restore();
+    }
+    return i;
+  }  return{draw,demo};
 })();
 // Läuft nur, solange der Login zu sehen ist. Bei reduzierter Bewegung bleibt ein Standbild.
 let filming=0;
@@ -2623,10 +2773,9 @@ function playFilm(){
 // Alles vom vorherigen Benutzer aus dem Speicher nehmen
 function clearUser(){
   stopTimer();clearTimeout(hideT);
-  const each=f=>Object.fromEntries(Object.keys(KINDS).map(k=>[k,f()]));
   notes=each(()=>"");draft=each(()=>({}));extra=each(()=>({}));done=each(()=>({}));
   rests=new Map();sessions=[];weights=[];wowPicks={};photo="";auto=goal=gf=af=ap=prof=ed=db=null;editUser="";$("uMsg").textContent="";acc={list:null,open:"",fresh:null,at:0};$("accts").innerHTML="";badge();closePw();autoReady=goalReady=planReady=loadFailed=false;
-  PLANS=START;MODS=null;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
+  show={k:"",t:0,on:false};PLANS=START;MODS=null;LIB={};learn(START);learn(ALLWODS);learn({s:[...SPORT.swim,...SPORT.bike]});
   COLOR=COLORS[0][0];PAT="";DAYS=[];setDays=[];helloDays=[];pick=restNote="";restLen=1;plan="A";view="home";
   $("hello").hidden=true;$("edit").disabled=true;$("kg").value="";$("hist").innerHTML="";paint(COLOR,PAT);
 }
