@@ -157,12 +157,12 @@ nav{--n1:light-dark(#fff,#2f3942);--n2:light-dark(#dfe7ee,#1d242b);--g1:light-da
 nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{all:unset;box-sizing:border-box;cursor:pointer;height:68px;display:grid;place-content:center;justify-items:center;gap:3px;color:light-dark(#3f4d59,#c9d2da);font-size:min(12px,3vw);font-weight:700;background:linear-gradient(var(--n1),var(--n2));box-shadow:inset 0 2px 0 var(--g2),inset 0 -3px 0 rgb(0 0 0/.12);border-left:1px solid var(--g2);border-right:1px solid var(--g1)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* Premium: für alle ausgegraut, mit kleinem Schloss am Stern */
+/* Premium: goldener Stern, ohne Freischaltung ausgegraut und mit kleinem Schloss */
 nav .locked{position:relative}
-nav .locked:not([aria-current]) span{opacity:.45}
+body:not(.vip) nav .locked:not([aria-current]) span{opacity:.45}
 nav .locked:not([aria-current]) svg{fill:#f3cf62;stroke:light-dark(#b07d12,#d9a935)}
 nav .locked[aria-current]{background:var(--gold)}
-nav .locked::after{content:"";position:absolute;left:calc(50% + 7px);top:9px;width:13px;height:14px;background:currentColor;opacity:.75;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat;--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 14'%3E%3Cpath d='M3.500 7V4.500a3 3 0 0 1 6 0V7' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='1' y='6' width='11' height='8' rx='2'/%3E%3C/svg%3E")}
+body:not(.vip) nav .locked::after{content:"";position:absolute;left:calc(50% + 7px);top:9px;width:13px;height:14px;background:currentColor;opacity:.75;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat;--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 14'%3E%3Cpath d='M3.500 7V4.500a3 3 0 0 1 6 0V7' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='1' y='6' width='11' height='8' rx='2'/%3E%3C/svg%3E")}
 .prem p{margin:6px 0 0;font-size:15px}.prem ul{margin:8px 0 0;padding-left:20px;font-weight:700}
 #auto h4{margin:16px 0 4px;font-size:17px}
 #auto .edbtn{margin:12px 0 0}
@@ -224,6 +224,10 @@ header::before{content:"";position:absolute;inset:0;pointer-events:none;--pc:rgb
 #uList li{flex-wrap:wrap}#uList small{display:block;color:var(--mut);font-weight:400}
 #uList form{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}#uList form label{flex-basis:100%;margin:0}#uList input{flex:1 1 100%}#uList form button{flex:1;margin:0;min-height:44px;font-size:14px}
 #uList .go{background:var(--acc);border-color:var(--accLine);color:var(--accInk)}#users[hidden]{display:none}
+#uList li>span:first-child{flex-basis:100%}#uList li>button{flex:1;min-height:44px}#uList li{padding:10px 0}
+#uList .sw2[aria-checked=true]{background:linear-gradient(#f8dc86,#e6b53c);border-color:#c98f17;color:#2b1c02}
+#uList .sw2::after{content:"";display:inline-block;width:34px;height:20px;border-radius:10px;margin-left:8px;vertical-align:-5px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.5px),light-dark(#9aa8b4,#55616c)}
+#uList .sw2[aria-checked=true]::after{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 7.5px),#8a5e08}
 /* Login vor der App (Film: siehe FILM im Skript): solange niemand angemeldet ist, bleibt alles andere ausgeblendet */
 #login{display:none;min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;padding:min(180px,24vh) 16px max(20px,26vh - 110px,env(safe-area-inset-bottom));align-content:end;justify-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 88%,#fff),color-mix(in srgb,var(--acc) 72%,var(--deep)));--i1:color-mix(in srgb,var(--acc) 72%,#fff);--i2:color-mix(in srgb,var(--acc) 70%,var(--deep));--i3:var(--deep);--i4:#fff}
 body.out #login{display:grid}
@@ -415,6 +419,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.1.2",d:"2026-12-23",x:[["Der Admin schaltet Premium für jeden Benutzer ein oder aus","The admin turns Premium on or off for each user","Adminul activează sau dezactivează Premium pentru fiecare utilizator"],["Schloss am Stern nur noch ohne Premium","Lock on the star only without Premium","Lacătul de pe stea apare doar fără Premium"]]},
 {v:"0.1.1",d:"2026-12-23",x:[["Ein weiterer Benutzer für den Login","One more user for the login","Încă un utilizator pentru conectare"],["Benutzerliste für den Admin im Profil, Passwörter lassen sich ändern","User list for the admin in the profile, passwords can be changed","Listă de utilizatori pentru admin în profil, parolele pot fi schimbate"]]},
 {v:"0.1.0",d:"2026-12-23",x:[["Start des Alpha-Tests: Die App gibt es jetzt auch als Web-App fürs Handy","Start of the alpha test: the app is now also available as a web app for your phone","Începe testul alfa: aplicația este disponibilă acum și ca aplicație web pentru telefon"]]},
 {v:"0.0.9",d:"2026-12-23",x:[["Login-Film softer und mit neuer Szene am Latzug, Anmeldefeld sitzt höher","Softer login film with a new lat pulldown scene, login box sits higher","Film mai discret la conectare, cu o scenă nouă la aparat, iar câmpul de conectare este mai sus"]]},
@@ -462,15 +467,17 @@ B:[
 ]};
 /* Sprache: Deutsch ist die Grundlage, EN und EX enthalten das Englische. Umschalten geht nur im Profil. */
 let LANG="de";
-const EN={"Benutzer":"Users",
+const EN={"Immer mit Premium":"Always has Premium",
+"Premium für {0}":"Premium for {0}",
+"{0} hat jetzt Premium.":"{0} now has Premium.",
+"{0} hat jetzt kein Premium mehr.":"{0} no longer has Premium.",
+"Benutzer":"Users",
 "(du)":"(you)",
-"Mit Premium-Bereich":"With Premium area",
-"Ohne Premium-Bereich":"Without Premium area",
 "Neues Passwort für {0}":"New password for {0}",
 "Passwort ändern":"Change password",
 "Passwort von {0} ändern":"Change password for {0}",
-"Ein neues Passwort gilt nur auf diesem Gerät. Auf anderen Handys bleibt das alte gültig.":"A new password only works on this device. The old one stays valid on other phones.",
-"Ein neues Passwort gilt nur hier in Claude, nicht in der Online-App.":"A new password only works here in Claude, not in the online app.",
+"Änderungen gelten nur auf diesem Gerät. Auf anderen Handys bleibt alles wie vorher.":"Changes only apply on this device. Nothing changes on other phones.",
+"Änderungen gelten nur hier in Claude, nicht in der Online-App.":"Changes only apply here in Claude, not in the online app.",
 "Bitte mindestens 4 Zeichen, Leerzeichen zählen nicht.":"Please use at least 4 characters, spaces don't count.",
 "Neues Passwort für {0} gespeichert.":"New password for {0} saved.",
 "Benutzername":"Username",
@@ -482,8 +489,8 @@ const EN={"Benutzer":"Users",
 "Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen":"Unsaved entries will be lost. Tap again",
 "Premium A":"Premium A",
 "Premium B":"Premium B",
-"Vorschau: Diesen Bereich kannst im Moment nur du nutzen. Für alle anderen ist er ausgegraut.":"Preview: only you can use this area right now. For everyone else it is greyed out.",
-"Daran arbeiten wir noch. Diese Funktionen sind geplant:":"We're still working on this. These features are planned:",
+"Dieser Bereich ist für dich freigeschaltet.":"This area is unlocked for you.",
+"Dieser Bereich ist für dich noch nicht freigeschaltet. Das steckt drin:":"This area isn't unlocked for you yet. Here's what's inside:",
 "Dein eigener Plan und das Workout of the Week bleiben kostenlos.":"Your own plan and the Workout of the Week stay free.",
 "Automatischer Trainingsplan":"Automatic training plan",
 "Tauschen":"Swap",
@@ -861,15 +868,17 @@ const EX={"Goblet Squats mit Kettlebell":"Goblet squats with kettlebell",
 "21, 15 und 9 Wiederholungen auf Zeit":"21, 15 and 9 reps for time",
 "Kniebeugen ohne Gewicht":"Air squats"};
 // Rumänisch. {0#} setzt nach Zahlen ab 20 das nötige "de" ein (3 zile, 20 de zile).
-const RO={"Benutzer":"Utilizatori",
+const RO={"Immer mit Premium":"Are mereu Premium",
+"Premium für {0}":"Premium pentru {0}",
+"{0} hat jetzt Premium.":"{0} are acum Premium.",
+"{0} hat jetzt kein Premium mehr.":"{0} nu mai are Premium.",
+"Benutzer":"Utilizatori",
 "(du)":"(tu)",
-"Mit Premium-Bereich":"Cu zona Premium",
-"Ohne Premium-Bereich":"Fără zona Premium",
 "Neues Passwort für {0}":"Parolă nouă pentru {0}",
 "Passwort ändern":"Schimbă parola",
 "Passwort von {0} ändern":"Schimbă parola pentru {0}",
-"Ein neues Passwort gilt nur auf diesem Gerät. Auf anderen Handys bleibt das alte gültig.":"Parola nouă este valabilă doar pe acest dispozitiv. Pe alte telefoane rămâne valabilă cea veche.",
-"Ein neues Passwort gilt nur hier in Claude, nicht in der Online-App.":"Parola nouă este valabilă doar aici, în Claude, nu și în aplicația online.",
+"Änderungen gelten nur auf diesem Gerät. Auf anderen Handys bleibt alles wie vorher.":"Modificările sunt valabile doar pe acest dispozitiv. Pe alte telefoane totul rămâne ca înainte.",
+"Änderungen gelten nur hier in Claude, nicht in der Online-App.":"Modificările sunt valabile doar aici, în Claude, nu și în aplicația online.",
 "Bitte mindestens 4 Zeichen, Leerzeichen zählen nicht.":"Folosește cel puțin 4 caractere, spațiile nu se iau în calcul.",
 "Neues Passwort für {0} gespeichert.":"Parola nouă pentru {0} a fost salvată.",
 "Benutzername":"Nume de utilizator",
@@ -881,8 +890,8 @@ const RO={"Benutzer":"Utilizatori",
 "Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen":"Datele nesalvate se pierd. Apasă din nou",
 "Premium A":"Premium A",
 "Premium B":"Premium B",
-"Vorschau: Diesen Bereich kannst im Moment nur du nutzen. Für alle anderen ist er ausgegraut.":"Previzualizare: deocamdată doar tu poți folosi această zonă. Pentru toți ceilalți este dezactivată.",
-"Daran arbeiten wir noch. Diese Funktionen sind geplant:":"Încă lucrăm la asta. Sunt planificate aceste funcții:",
+"Dieser Bereich ist für dich freigeschaltet.":"Această zonă este deblocată pentru tine.",
+"Dieser Bereich ist für dich noch nicht freigeschaltet. Das steckt drin:":"Această zonă nu este încă deblocată pentru tine. Iată ce conține:",
 "Dein eigener Plan und das Workout of the Week bleiben kostenlos.":"Planul tău și Workout of the Week rămân gratuite.",
 "Automatischer Trainingsplan":"Plan de antrenament automat",
 "Tauschen":"Schimbă",
@@ -1692,7 +1701,7 @@ function others(plans,p,i,q){
 const okAuto=a=>!!a&&okList(a.plans?.PA)&&okList(a.plans?.PB)&&!!a.q&&["gear","ache","days"].every(k=>Array.isArray(a.q[k]))&&AIMS.some(x=>x[0]===a.q.aim)&&LEVELS.some(x=>x[0]===a.q.level);
 let autoReady=false,af=null,ap=null;
 function renderTease(){
-  $("tease").innerHTML=PREMIUM?`<h2>Premium</h2><p>${tr("Vorschau: Diesen Bereich kannst im Moment nur du nutzen. Für alle anderen ist er ausgegraut.")}</p>`:`<h2>Premium</h2><p>${tr("Daran arbeiten wir noch. Diese Funktionen sind geplant:")}</p><ul><li>${tr("Zielrechner")}</li><li>${tr("Automatischer Trainingsplan")}</li></ul><p>${tr("Dein eigener Plan und das Workout of the Week bleiben kostenlos.")}</p>`;
+  $("tease").innerHTML=PREMIUM?`<h2>Premium</h2><p>${tr("Dieser Bereich ist für dich freigeschaltet.")}</p>`:`<h2>Premium</h2><p>${tr("Dieser Bereich ist für dich noch nicht freigeschaltet. Das steckt drin:")}</p><ul><li>${tr("Zielrechner")}</li><li>${tr("Automatischer Trainingsplan")}</li></ul><p>${tr("Dein eigener Plan und das Workout of the Week bleiben kostenlos.")}</p>`;
 }
 const planList=(P,q)=>["PA","PB"].map(p=>`<h4>${kn(p)}</h4><ul class="plist">${P[p].map((e,i)=>`<li><span>${esc(tn(e.n))}</span><span class="tgt">${esc(tgt(e.t))}</span>${q&&others(P,p,i,q).length?`<button data-swap="${p}|${i}" aria-label="${esc(tr("{0} tauschen",tn(e.n)))}">${tr("Tauschen")}</button>`:""}</li>`).join("")}</ul>`).join("");
 const dayList=d=>[1,2,3,4,5,6,0].filter(x=>d.includes(x)).map(x=>tr(WD[x])).join(", ");
@@ -2360,7 +2369,7 @@ function clearUser(){
 }
 // d: Stand vor einer Aktualisierung der Seite, nur für denselben Benutzer
 function login(u,d){
-  clearUser();ME=u;PREMIUM=!!u.premium;NAME=u.name;remember("user",u.id);
+  clearUser();ME=u;PREMIUM=isPrem(u);document.body.classList.toggle("vip",PREMIUM);NAME=u.name;remember("user",u.id);
   document.body.classList.remove("out");
   if(d&&d.draft){plan=KINDS[d.plan]?d.plan:"A";Object.assign(draft,d.draft);Object.assign(notes,d.notes);Object.assign(extra,d.extra);Object.assign(done,d.done);ed=d.ed||null}
   $("dt").value=d&&d.dt||today();
@@ -2377,24 +2386,39 @@ $("logout").onclick=()=>{
   if(open&&!b.dataset.on){b.dataset.on="1";b.textContent=tr("Nicht gespeicherte Eingaben gehen verloren. Nochmal tippen");return}
   logout();
 };
-/* Passwörter: Ausgangswerte in USERS, Änderungen des Admins unter settings/logins. Online gilt das nur auf dem jeweiligen Gerät. */
-let logins={},loginsReady=null,editUser="";
+/* Passwörter (pw) und Premium (prem): Ausgangswerte in USERS, Änderungen des Admins unter settings/logins. Online gilt das nur auf dem jeweiligen Gerät. */
+let logins={},prems={},loginsReady=null,editUser="";
 const isHash=h=>typeof h==="string"&&/^[0-9a-f]{64}$/.test(h);
 const pwOf=u=>Object.hasOwn(logins,u.id)?logins[u.id]:u.h;
+const isPrem=u=>!!u.main||(Object.hasOwn(prems,u.id)?prems[u.id]:!!u.premium);
 const cleanPw=v=>v.replace(/\s/g,"");
+const saveLogins=async(pw,prem)=>{await db.doc("settings/logins").set({pw,prem,ts:Date.now()});logins=pw;prems=prem};
 async function hashPw(id,v){
   try{return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`trainingsplan:${id}:${cleanPw(v)}`)))].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return""}
 }
 const loadLogins=()=>loginsReady||=getBase().then(b=>b&&new Promise(done=>b.doc("settings/logins").onSnapshot(x=>{
-  const m=x.exists?x.data().pw:null;logins=Object.fromEntries(Object.entries(m||{}).filter(([k,h])=>USERS.some(u=>u.id===k)&&isHash(h)));
+  const d=x.exists?x.data():{},own=(m,ok)=>Object.fromEntries(Object.entries(m||{}).filter(([k,v])=>USERS.some(u=>u.id===k)&&ok(v)));
+  logins=own(d.pw,isHash);prems=own(d.prem,v=>typeof v==="boolean");
+  applyPremium();if(ME?.main&&view==="prof"&&!editUser)renderUsers();
   if(!x.metadata?.fromCache)done();
 },done)));
 function renderUsers(){
   $("users").hidden=!ME?.main;if(!ME?.main)return;
-  $("uList").innerHTML=USERS.map(u=>`<li><span>${u.label}${u===ME?" "+tr("(du)"):""}<small>${tr(u.premium?"Mit Premium-Bereich":"Ohne Premium-Bereich")}</small></span>${editUser===u.id?`<form data-pw="${u.id}"><label for="uPw">${tr("Neues Passwort für {0}",u.label)}</label><input id="uPw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"><button class="go">${tr("Passwort ändern")}</button><button type="button" data-u="">${tr("Abbrechen")}</button></form>`:`<button type="button" data-u="${u.id}" aria-label="${tr("Passwort von {0} ändern",u.label)}">${tr("Passwort ändern")}</button>`}</li>`).join("");
-  $("uNote").textContent=tr(WEB?"Ein neues Passwort gilt nur auf diesem Gerät. Auf anderen Handys bleibt das alte gültig.":"Ein neues Passwort gilt nur hier in Claude, nicht in der Online-App.");
+  $("uList").innerHTML=USERS.map(u=>`<li><span>${u.label}${u===ME?" "+tr("(du)"):""}${u.main?`<small>${tr("Immer mit Premium")}</small>`:""}</span>${u.main?"":`<button type="button" class="sw2" role="switch" aria-checked="${isPrem(u)}" data-prem="${u.id}" aria-label="${tr("Premium für {0}",u.label)}">★ Premium</button>`}${editUser===u.id?`<form data-pw="${u.id}"><label for="uPw">${tr("Neues Passwort für {0}",u.label)}</label><input id="uPw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"><button class="go">${tr("Passwort ändern")}</button><button type="button" data-u="">${tr("Abbrechen")}</button></form>`:`<button type="button" data-u="${u.id}" aria-label="${tr("Passwort von {0} ändern",u.label)}">${tr("Passwort ändern")}</button>`}</li>`).join("");
+  $("uNote").textContent=tr(WEB?"Änderungen gelten nur auf diesem Gerät. Auf anderen Handys bleibt alles wie vorher.":"Änderungen gelten nur hier in Claude, nicht in der Online-App.");
 }
-$("uList").onclick=ev=>{const b=ev.target.closest("[data-u]");if(!b)return;const old=editUser;editUser=b.dataset.u;$("uMsg").textContent="";renderUsers();(editUser?$("uPw"):$("uList").querySelector(`[data-u="${old}"]`))?.focus()};
+$("uList").onclick=async ev=>{
+  const q=ev.target.closest("[data-prem]"),say=t=>$("uMsg").textContent=t;
+  if(q){
+    const u=USERS.find(x=>x.id===q.dataset.prem);if(!ME?.main||!u||u.main)return;
+    if(!db)return say(tr("Speichern ist hier gerade nicht verfügbar."));
+    q.disabled=true;
+    try{await loadLogins();const on=!isPrem(u);await saveLogins(logins,{...prems,[u.id]:on});renderUsers();say(tr(on?"{0} hat jetzt Premium.":"{0} hat jetzt kein Premium mehr.",u.label));$("uList").querySelector(`[data-prem="${u.id}"]`)?.focus()}
+    catch(e){q.disabled=false;say(tr("Speichern fehlgeschlagen. Bitte nochmal versuchen."))}
+    return;
+  }
+  const b=ev.target.closest("[data-u]");if(!b)return;const old=editUser;editUser=b.dataset.u;$("uMsg").textContent="";renderUsers();(editUser?$("uPw"):$("uList").querySelector(`[data-u="${old}"]`))?.focus();
+};
 $("uList").onsubmit=async ev=>{
   ev.preventDefault();
   const id=ev.target.dataset.pw,u=USERS.find(x=>x.id===id),v=$("uPw").value,say=t=>$("uMsg").textContent=t;
@@ -2402,7 +2426,7 @@ $("uList").onsubmit=async ev=>{
   if(cleanPw(v).length<4)return say(tr("Bitte mindestens 4 Zeichen, Leerzeichen zählen nicht."));
   const h=await hashPw(id,v);
   if(!h||!db)return say(tr("Speichern ist hier gerade nicht verfügbar."));
-  try{await loadLogins();const pw={...logins,[id]:h};await db.doc("settings/logins").set({pw,ts:Date.now()});logins=pw;editUser="";renderUsers();say(tr("Neues Passwort für {0} gespeichert.",u.label));$("uList").querySelector(`[data-u="${id}"]`)?.focus()}
+  try{await loadLogins();await saveLogins({...logins,[id]:h},prems);editUser="";renderUsers();say(tr("Neues Passwort für {0} gespeichert.",u.label));$("uList").querySelector(`[data-u="${id}"]`)?.focus()}
   catch(e){say(tr("Speichern fehlgeschlagen. Bitte nochmal versuchen."))}
 };
 let hot=null;
@@ -2432,6 +2456,19 @@ function scoped(b,me){
   const p=me.main?"":`users/${me.id}/`,g=f=>f&&(x=>{if(ME===me)f(x)}),sub=(r,f,e)=>{const u=r.onSnapshot(g(f),g(e)),off=()=>{if(typeof u==="function")u()};subs.push(off);return off};
   return{doc:k=>{const r=b.doc(p+k);return{set:v=>r.set(v),delete:()=>r.delete(),onSnapshot:(f,e)=>sub(r,f,e)}},collection:c=>({onSnapshot:(f,e)=>sub(b.collection(p+c),f,e)})};
 }
+const premSubs=[];
+function watchPremium(){
+  premSubs.splice(0).forEach(f=>f());
+  premSubs.push(db.doc("settings/auto").onSnapshot(x=>{const a=x.exists?x.data():null;auto=okAuto(a)?a:null;autoReady=true;if(auto)learn(auto.plans);syncPlan();if(!ed)render();renderHome();renderAuto()},()=>{}));
+  premSubs.push(db.doc("settings/goal").onSnapshot(x=>{const g=x.exists?x.data():null;goal=okGoal(g)?g:null;goalReady=true;renderGoal()},()=>{}));
+}
+// Der Admin hat Premium umgestellt, während jemand angemeldet ist. Die Premium-Daten bleiben gespeichert.
+function applyPremium(){
+  const p=!!ME&&isPrem(ME);if(!ME||p===PREMIUM)return;
+  PREMIUM=p;document.body.classList.toggle("vip",p);
+  if(!p){premSubs.splice(0).forEach(f=>f());auto=goal=gf=af=ap=null;autoReady=goalReady=false}else if(db)watchPremium();
+  syncPlan();if(!ed)render();renderHome();renderTease();renderGoal();renderAuto(1);if(view==="prof")renderProf();
+}
 async function connect(){
   const me=ME,timer=setTimeout(()=>{if(ME!==me)return;if(!sessions.length)$("hist").innerHTML=`<li class="empty">${tr("Verlauf lädt gerade nicht. Später nochmal öffnen.")}</li>`;if(!planReady){loadFailed=true;renderHome()}},10000);
   const base=await getBase();
@@ -2448,8 +2485,7 @@ async function connect(){
   },()=>{loadFailed=true;renderHome()});
   db.doc("settings/wow").onSnapshot(x=>{const o=x.exists?x.data().picks:null;wowPicks=o&&typeof o==="object"?{...o}:{};renderWow();if(plan==="wow"&&!$("list").contains(document.activeElement))render()},()=>{});
   db.doc("settings/photo").onSnapshot(x=>{const i=x.exists?x.data().img:"";photo=okPhoto(i)?i:"";showPhoto()},()=>{});
-  if(PREMIUM)db.doc("settings/auto").onSnapshot(x=>{const a=x.exists?x.data():null;auto=okAuto(a)?a:null;autoReady=true;if(auto)learn(auto.plans);syncPlan();if(!ed)render();renderHome();renderAuto()},()=>{});
-  if(PREMIUM)db.doc("settings/goal").onSnapshot(x=>{const g=x.exists?x.data():null;goal=okGoal(g)?g:null;goalReady=true;renderGoal()},()=>{});
+  if(PREMIUM)watchPremium();
   db.collection("rests").onSnapshot(q=>{
     rests=new Map(q.docs.map(x=>x.data()).filter(okRest).map(r=>[r.date,r]));renderHome();renderHist();
   },()=>{});
