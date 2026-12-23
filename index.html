@@ -100,7 +100,7 @@ main{padding:16px}
 .demo{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.demo .dv{position:relative;border-radius:12px;overflow:hidden;background:#20415c}
 .demo canvas{display:block;width:100%;aspect-ratio:1/1;max-height:70vh}.demo .dv p{margin:0;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.35;color:#fff;background:#14283a;min-height:81px;box-sizing:border-box}
 .dplay{all:unset;position:absolute;inset:0 0 81px;cursor:pointer}.dplay::before{content:"";position:absolute;left:50%;top:42%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgb(10 24 36/.6)}.dplay::after{content:"";position:absolute;left:50%;top:42%;margin:-14px 0 0 -8px;border-left:24px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent}
-.dplay.on::before,.dplay.on::after{display:none}.dplay:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:12px}
+@media(max-width:374px){.demo .dv p{min-height:101px}.dplay{bottom:101px}}.dplay.on::before,.dplay.on::after{display:none}.dplay:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:12px}
 .demo h3{margin:14px 0 6px;font-size:16px}.demo ol{margin:0;padding-left:22px;font-size:15px}.demo li{padding:4px 0}.demo li.on{font-weight:700}.demo .ai{margin:12px 0;padding:10px 12px;border-left:3px solid #d99a1c;border-radius:0 8px 8px 0;background:var(--bg);font-size:14px}
 .yt:focus-visible{outline:2px solid var(--acc)}
 .ok{width:48px;height:48px;border-radius:10px;border:2px solid #d93025;background:var(--bg);color:#d93025;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
@@ -481,6 +481,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.7.0",d:"2026-12-23",x:[["Eigene Videos mit Hinweisen für alle Übungen in Plan A und B, auch für Warm-up am Rower und Cooldown auf dem Bike","Our own videos with technique tips for every exercise in plans A and B, including the warm-up on the rower and the cooldown on the bike","Videoclipuri proprii cu indicații pentru toate exercițiile din planurile A și B, inclusiv încălzirea la aparatul de vâslit și revenirea pe bicicletă"]]},
 {v:"0.6.0",d:"2026-12-23",x:[["Eigenes Video zum Bankdrücken mit Hinweisen zur Ausführung, statt YouTube","Our own bench press video with technique tips, instead of YouTube","Videoclip propriu pentru împins la bancă, cu indicații de execuție, în loc de YouTube"]]},
 {v:"0.5.1",d:"2026-12-23",x:[["Kleine Icons neben jeder Übung zeigen, welche Muskeln sie trainiert","Small icons next to each exercise show which muscles it trains","Pictograme mici lângă fiecare exercițiu arată ce mușchi lucrează"]]},
 {v:"0.5.0",d:"2026-12-23",x:[["Eigenes Video zu den Kniebeugen mit Hinweisen zur Ausführung, statt YouTube","Our own squat video with technique tips, instead of YouTube","Videoclip propriu pentru genuflexiuni, cu indicații de execuție, în loc de YouTube"],["Bis zu 7 Trainingspläne pro Person, neue kommen über „Plan hinzufügen“ dazu","Up to 7 training plans per person, add new ones with “Add plan”","Până la 7 planuri de antrenament de persoană, adaugi altele cu „Adaugă plan”"]]},
@@ -565,6 +566,61 @@ const EN={
 "Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.":"Grip slightly wider than your shoulders, thumbs around the bar. Keep your wrists straight.",
 "Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.":"Breathe in, lower the bar slowly to mid-chest. Elbows at an angle, not straight out.",
 "Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage.":"Press up over your shoulders and breathe out. Go heavy only with a spotter or safety bars.",
+"Stell dich hüftbreit hin, die Stange über der Fußmitte. Greif sie knapp neben den Beinen.":"Stand hip-width apart with the bar over mid-foot. Grip it just outside your legs.",
+"Heb die Brust, bis der Rücken gerade ist. Atme ein und spann den Bauch fest an.":"Lift your chest until your back is flat. Breathe in and brace your core.",
+"Drück den Boden mit den Füßen weg. Hüfte und Schultern kommen gleichzeitig hoch.":"Push the floor away with your feet. Hips and shoulders rise together.",
+"Die Stange bleibt dicht an den Beinen, die Arme bleiben gestreckt.":"Keep the bar close to your legs and your arms straight.",
+"Steh oben gerade, ohne dich nach hinten zu lehnen. Schieb dann die Hüfte zurück und setz die Stange ab.":"Stand tall at the top without leaning back. Then push your hips back and lower the bar.",
+"Stell dich hüftbreit hin und greif die Stange etwas breiter als schulterbreit.":"Stand hip-width apart and grip the bar slightly wider than your shoulders.",
+"Schieb die Hüfte nach hinten und beug dich weit vor. Der Rücken bleibt gerade, der Bauch fest.":"Push your hips back and lean well forward. Keep your back flat and your core tight.",
+"Zieh die Stange zum unteren Brustkorb. Die Ellbogen gehen nah am Körper nach hinten.":"Pull the bar to your lower chest. Drive your elbows back, close to your body.",
+"Der Oberkörper bleibt ruhig. Hol keinen Schwung aus Beinen oder Rücken.":"Keep your upper body still. Don’t use momentum from your legs or back.",
+"Atme beim Ziehen aus. Lass die Stange langsam ab, bis die Arme gestreckt sind.":"Breathe out as you pull. Lower the bar slowly until your arms are straight.",
+"Stell die Füße etwas breiter als hüftbreit auf. Die Kettlebell steht eine Fußlänge vor dir.":"Feet slightly wider than your hips. The kettlebell stands one foot length in front of you.",
+"Schieb die Hüfte nach hinten, statt tief in die Knie zu gehen. Der Rücken bleibt gerade.":"Push your hips back instead of squatting down. Keep your back flat.",
+"Schwing die Kettlebell nah am Körper zwischen den Beinen nach hinten, über Kniehöhe.":"Swing the kettlebell back between your legs, close to your body and above your knees.",
+"Streck die Hüfte kräftig und spann den Po an. Der Schwung kommt aus der Hüfte, nicht aus den Armen.":"Snap your hips forward and squeeze your glutes. The power comes from your hips, not your arms.",
+"Brusthöhe reicht. Oben stehst du gerade und lehnst dich nicht nach hinten.":"Chest height is enough. Stand tall at the top and don’t lean back.",
+"Knie dich auf eine Matte. Das Rad steht unter den Schultern, die Arme sind gestreckt.":"Kneel on a mat. The wheel is under your shoulders and your arms are straight.",
+"Spann Bauch und Po fest an und mach den Rücken leicht rund.":"Brace your core, squeeze your glutes and round your back slightly.",
+"Roll langsam nach vorn und atme ein. Hüfte und Schultern bewegen sich zusammen.":"Roll forward slowly and breathe in. Hips and shoulders move together.",
+"Roll nur so weit, wie du nicht ins Hohlkreuz fällst. Am Anfang reicht ein kurzer Weg.":"Only roll as far as you can without arching your lower back. Start with a short distance.",
+"Zieh dich mit dem Bauch zurück und atme aus. Die Arme bleiben gestreckt.":"Pull yourself back with your abs and breathe out. Keep your arms straight.",
+"Leg dich mit Kopf und Rücken auf die Bank. Beide Füße stehen fest am Boden.":"Lie with your head and back on the bench. Keep both feet flat on the floor.",
+"Drück beide Hände von unten gegen die obere Scheibe. Prüf vorher, ob die Scheiben fest sitzen.":"Press both palms against the underside of the top plate. Check first that the plates are tight.",
+"Atme ein und senk das Gewicht langsam im Bogen hinter den Kopf. Die Arme sind fast gestreckt.":"Breathe in and lower the weight slowly in an arc behind your head. Arms almost straight.",
+"Geh nur so tief, wie es den Schultern guttut. Die Rippen bleiben unten, kein Hohlkreuz.":"Only go as low as your shoulders allow. Keep your ribs down and don’t arch your back.",
+"Zieh das Gewicht auf demselben Weg zurück über die Brust und atme aus.":"Pull the weight back over your chest along the same path and breathe out.",
+"Mach das Band oben an der Klimmzugstange fest. Zieh kurz daran und prüf, ob es hält und keine Risse hat.":"Fix the band to the pull-up bar. Give it a tug to check that it holds and has no tears.",
+"Geh zurück, bis das Band spannt. Beug dich leicht vor, der Rücken bleibt gerade.":"Step back until the band is tight. Lean forward slightly and keep your back flat.",
+"Zieh das Band mit gestreckten Armen im Bogen nach unten bis zu den Oberschenkeln.":"With straight arms, pull the band down in an arc to your thighs.",
+"Die Schultern bleiben unten, weg von den Ohren. Der Oberkörper bewegt sich nicht mit.":"Keep your shoulders down, away from your ears. Your upper body stays still.",
+"Halt unten kurz und lass das Band langsam wieder hoch. Lass es nicht zurückschnellen.":"Pause at the bottom and let the band rise slowly. Don’t let it snap back.",
+"Greif die Stange knapp breiter als die Schultern. Die Unterarme stehen senkrecht.":"Grip the bar just outside your shoulders. Your forearms are vertical.",
+"Spann Bauch und Po fest an. So fällst du nicht ins Hohlkreuz.":"Brace your core and squeeze your glutes. This keeps your lower back from arching.",
+"Drück die Stange nah am Gesicht gerade nach oben. Nimm den Kopf dafür kurz etwas zurück.":"Press the bar straight up, close to your face. Move your head back briefly to let it pass.",
+"Ist die Stange über dem Kopf, komm wieder nach vorn. Sie steht oben über Schultern und Fußmitte.":"Once the bar is past your head, move forward again. It ends over your shoulders and mid-foot.",
+"Streck die Arme oben ganz durch und atme aus. Senk die Stange langsam auf die Schultern.":"Straighten your arms fully at the top and breathe out. Lower the bar slowly to your shoulders.",
+"Setz die Hände etwas breiter als schulterbreit auf, die Finger zeigen nach vorn.":"Place your hands slightly wider than your shoulders, fingers pointing forward.",
+"Kopf, Rücken und Beine bilden eine Linie. Spann Bauch und Po fest an.":"Head, back and legs form one line. Brace your core and squeeze your glutes.",
+"Atme ein und senk dich langsam ab, bis die Brust knapp über dem Boden ist.":"Breathe in and lower yourself slowly until your chest is just above the floor.",
+"Die Ellbogen zeigen schräg nach hinten, nicht gerade zur Seite.":"Your elbows point back at an angle, not straight out to the sides.",
+"Drück dich hoch und atme aus, ohne dass die Hüfte durchhängt. Zu schwer? Dann erst auf den Knien.":"Push up and breathe out without letting your hips sag. Too hard? Start on your knees.",
+"Leg dich auf den Rücken. Streck die Arme zur Decke, die Knie stehen über der Hüfte.":"Lie on your back. Reach your arms to the ceiling, knees above your hips.",
+"Drück den unteren Rücken in den Boden und spann den Bauch an. Er bleibt die ganze Zeit unten.":"Press your lower back into the floor and brace your core. It stays down the whole time.",
+"Streck langsam einen Arm nach hinten und das andere Bein nach vorn. Atme ruhig weiter.":"Slowly reach one arm back and extend the opposite leg. Keep breathing calmly.",
+"Geh nur so tief, wie der Rücken am Boden bleibt.":"Only go as low as you can keep your back on the floor.",
+"Komm langsam zurück und wechsle die Seite. Schwung hilft hier nicht.":"Come back slowly and switch sides. Don’t use momentum.",
+"Am Rower: Mach die Füße fest. Vorn sind die Arme gestreckt und die Schienbeine fast senkrecht.":"On the rower: strap your feet in. At the front, arms are straight and shins almost vertical.",
+"Drück dich zuerst mit den Beinen ab. Die Arme bleiben dabei noch gestreckt.":"Push with your legs first. Your arms stay straight for now.",
+"Lehn dich dann leicht zurück und zieh den Griff locker bis unter die Rippen.":"Then lean back slightly and pull the handle to just below your ribs.",
+"Zurück geht es umgekehrt: erst die Arme, dann der Oberkörper, dann die Knie.":"Go back in reverse order: arms first, then your upper body, then your knees.",
+"Fang ganz locker an, mit ruhigen Zügen. Der Rücken bleibt gerade, die Schultern bleiben unten.":"Start easy with calm strokes. Keep your back straight and your shoulders down.",
+"Auf dem Bike: Der Sattel passt, wenn dein Bein mit der Ferse auf dem unteren Pedal gerade gestreckt ist.":"On the bike: the saddle is right if your leg is just straight with your heel on the lower pedal.",
+"Beim Fahren steht der Fußballen auf dem Pedal. Unten bleibt das Knie leicht gebeugt.":"When riding, the ball of your foot is on the pedal. Your knee stays slightly bent at the bottom.",
+"Der Rücken bleibt lang, die Schultern sind locker und die Ellbogen leicht gebeugt.":"Keep your back long, your shoulders relaxed and your elbows slightly bent.",
+"Tritt gleichmäßig und rund. Die Hüfte bleibt ruhig auf dem Sattel.":"Pedal smoothly and evenly. Your hips stay still on the saddle.",
+"Stell wenig Widerstand ein und werde immer langsamer, bis dein Atem wieder ruhig ist.":"Use low resistance and gradually slow down until your breathing is calm again.",
 
 "Plan C":"Plan C",
 "Trainingspläne von {0}":"Training plans for {0}",
@@ -1076,6 +1132,61 @@ const RO={
 "Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.":"Apucă bara puțin mai larg decât umerii, cu policele în jurul ei. Încheieturile rămân drepte.",
 "Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.":"Inspiră și coboară bara încet spre mijlocul pieptului. Coatele stau oblic, nu drept în lateral.",
 "Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage.":"Împinge bara deasupra umerilor și expiră. Greu doar cu ajutor sau bare de siguranță.",
+"Stell dich hüftbreit hin, die Stange über der Fußmitte. Greif sie knapp neben den Beinen.":"Stai cu picioarele la lățimea șoldurilor, bara deasupra mijlocului tălpii. Apuc-o chiar lângă picioare.",
+"Heb die Brust, bis der Rücken gerade ist. Atme ein und spann den Bauch fest an.":"Ridică pieptul până când spatele e drept. Inspiră și încordează bine abdomenul.",
+"Drück den Boden mit den Füßen weg. Hüfte und Schultern kommen gleichzeitig hoch.":"Împinge podeaua cu picioarele. Șoldurile și umerii urcă în același timp.",
+"Die Stange bleibt dicht an den Beinen, die Arme bleiben gestreckt.":"Bara rămâne aproape de picioare, brațele rămân întinse.",
+"Steh oben gerade, ohne dich nach hinten zu lehnen. Schieb dann die Hüfte zurück und setz die Stange ab.":"Sus stai drept, fără să te lași pe spate. Apoi împinge șoldurile în spate și coboară bara.",
+"Stell dich hüftbreit hin und greif die Stange etwas breiter als schulterbreit.":"Stai cu picioarele la lățimea șoldurilor și apucă bara puțin mai larg decât umerii.",
+"Schieb die Hüfte nach hinten und beug dich weit vor. Der Rücken bleibt gerade, der Bauch fest.":"Împinge șoldurile în spate și apleacă-te mult în față. Spatele rămâne drept, abdomenul încordat.",
+"Zieh die Stange zum unteren Brustkorb. Die Ellbogen gehen nah am Körper nach hinten.":"Trage bara spre partea de jos a pieptului. Coatele merg în spate, aproape de corp.",
+"Der Oberkörper bleibt ruhig. Hol keinen Schwung aus Beinen oder Rücken.":"Trunchiul rămâne nemișcat. Nu-ți lua avânt din picioare sau din spate.",
+"Atme beim Ziehen aus. Lass die Stange langsam ab, bis die Arme gestreckt sind.":"Expiră când tragi. Coboară bara încet, până când brațele sunt întinse.",
+"Stell die Füße etwas breiter als hüftbreit auf. Die Kettlebell steht eine Fußlänge vor dir.":"Picioarele puțin mai depărtate decât șoldurile. Kettlebellul e la o lungime de talpă în fața ta.",
+"Schieb die Hüfte nach hinten, statt tief in die Knie zu gehen. Der Rücken bleibt gerade.":"Împinge șoldurile în spate, nu te lăsa jos din genunchi. Spatele rămâne drept.",
+"Schwing die Kettlebell nah am Körper zwischen den Beinen nach hinten, über Kniehöhe.":"Du kettlebellul în spate printre picioare, aproape de corp și deasupra genunchilor.",
+"Streck die Hüfte kräftig und spann den Po an. Der Schwung kommt aus der Hüfte, nicht aus den Armen.":"Întinde șoldurile cu forță și încordează fesele. Avântul vine din șolduri, nu din brațe.",
+"Brusthöhe reicht. Oben stehst du gerade und lehnst dich nicht nach hinten.":"Până la înălțimea pieptului e de ajuns. Sus stai drept și nu te lași pe spate.",
+"Knie dich auf eine Matte. Das Rad steht unter den Schultern, die Arme sind gestreckt.":"Stai în genunchi pe o saltea. Roata e sub umeri, brațele sunt întinse.",
+"Spann Bauch und Po fest an und mach den Rücken leicht rund.":"Încordează bine abdomenul și fesele și rotunjește ușor spatele.",
+"Roll langsam nach vorn und atme ein. Hüfte und Schultern bewegen sich zusammen.":"Rulează încet în față și inspiră. Șoldurile și umerii se mișcă împreună.",
+"Roll nur so weit, wie du nicht ins Hohlkreuz fällst. Am Anfang reicht ein kurzer Weg.":"Mergi doar atât cât nu ți se arcuiește spatele. La început ajunge o distanță scurtă.",
+"Zieh dich mit dem Bauch zurück und atme aus. Die Arme bleiben gestreckt.":"Revino cu forța abdomenului și expiră. Brațele rămân întinse.",
+"Leg dich mit Kopf und Rücken auf die Bank. Beide Füße stehen fest am Boden.":"Întinde-te cu capul și spatele pe bancă. Ambele picioare stau ferm pe podea.",
+"Drück beide Hände von unten gegen die obere Scheibe. Prüf vorher, ob die Scheiben fest sitzen.":"Pune palmele sub discul de sus. Verifică înainte dacă discurile sunt bine fixate.",
+"Atme ein und senk das Gewicht langsam im Bogen hinter den Kopf. Die Arme sind fast gestreckt.":"Inspiră și coboară greutatea încet, în arc, în spatele capului. Brațele sunt aproape întinse.",
+"Geh nur so tief, wie es den Schultern guttut. Die Rippen bleiben unten, kein Hohlkreuz.":"Coboară doar cât îți permit umerii. Coastele rămân jos, fără să arcuiești spatele.",
+"Zieh das Gewicht auf demselben Weg zurück über die Brust und atme aus.":"Adu greutatea înapoi deasupra pieptului pe același drum și expiră.",
+"Mach das Band oben an der Klimmzugstange fest. Zieh kurz daran und prüf, ob es hält und keine Risse hat.":"Prinde banda sus, de bara de tracțiuni. Trage scurt de ea: trebuie să țină și să nu fie crăpată.",
+"Geh zurück, bis das Band spannt. Beug dich leicht vor, der Rücken bleibt gerade.":"Fă un pas în spate până se întinde banda. Apleacă-te ușor, spatele rămâne drept.",
+"Zieh das Band mit gestreckten Armen im Bogen nach unten bis zu den Oberschenkeln.":"Cu brațele întinse, trage banda în jos, în arc, până la coapse.",
+"Die Schultern bleiben unten, weg von den Ohren. Der Oberkörper bewegt sich nicht mit.":"Umerii rămân jos, departe de urechi. Trunchiul nu se mișcă.",
+"Halt unten kurz und lass das Band langsam wieder hoch. Lass es nicht zurückschnellen.":"Ține puțin jos și lasă banda să urce încet. Nu o lăsa să revină brusc.",
+"Greif die Stange knapp breiter als die Schultern. Die Unterarme stehen senkrecht.":"Apucă bara puțin mai larg decât umerii. Antebrațele sunt verticale.",
+"Spann Bauch und Po fest an. So fällst du nicht ins Hohlkreuz.":"Încordează bine abdomenul și fesele. Așa nu ți se arcuiește spatele.",
+"Drück die Stange nah am Gesicht gerade nach oben. Nimm den Kopf dafür kurz etwas zurück.":"Împinge bara drept în sus, aproape de față. Trage capul puțin înapoi cât trece bara.",
+"Ist die Stange über dem Kopf, komm wieder nach vorn. Sie steht oben über Schultern und Fußmitte.":"Când bara a trecut de cap, revino în față. Sus, ea stă deasupra umerilor și a mijlocului tălpii.",
+"Streck die Arme oben ganz durch und atme aus. Senk die Stange langsam auf die Schultern.":"Întinde complet brațele sus și expiră. Coboară bara încet pe umeri.",
+"Setz die Hände etwas breiter als schulterbreit auf, die Finger zeigen nach vorn.":"Pune mâinile puțin mai larg decât umerii, cu degetele îndreptate în față.",
+"Kopf, Rücken und Beine bilden eine Linie. Spann Bauch und Po fest an.":"Capul, spatele și picioarele formează o linie. Încordează bine abdomenul și fesele.",
+"Atme ein und senk dich langsam ab, bis die Brust knapp über dem Boden ist.":"Inspiră și coboară încet, până când pieptul e chiar deasupra podelei.",
+"Die Ellbogen zeigen schräg nach hinten, nicht gerade zur Seite.":"Coatele sunt îndreptate oblic în spate, nu drept în lateral.",
+"Drück dich hoch und atme aus, ohne dass die Hüfte durchhängt. Zu schwer? Dann erst auf den Knien.":"Împinge-te în sus și expiră, fără să lași șoldurile să cadă. Prea greu? Începe pe genunchi.",
+"Leg dich auf den Rücken. Streck die Arme zur Decke, die Knie stehen über der Hüfte.":"Întinde-te pe spate. Brațele sunt întinse spre tavan, genunchii deasupra șoldurilor.",
+"Drück den unteren Rücken in den Boden und spann den Bauch an. Er bleibt die ganze Zeit unten.":"Apasă partea de jos a spatelui pe podea și încordează abdomenul. Rămâne jos tot timpul.",
+"Streck langsam einen Arm nach hinten und das andere Bein nach vorn. Atme ruhig weiter.":"Întinde încet un braț în spate și piciorul opus în față. Respiră liniștit.",
+"Geh nur so tief, wie der Rücken am Boden bleibt.":"Coboară doar atât cât spatele rămâne pe podea.",
+"Komm langsam zurück und wechsle die Seite. Schwung hilft hier nicht.":"Revino încet și schimbă partea. Fără avânt.",
+"Am Rower: Mach die Füße fest. Vorn sind die Arme gestreckt und die Schienbeine fast senkrecht.":"La aparatul de vâslit: fixează picioarele. În față, brațele sunt întinse și gambele aproape verticale.",
+"Drück dich zuerst mit den Beinen ab. Die Arme bleiben dabei noch gestreckt.":"Împinge mai întâi cu picioarele. Brațele rămân încă întinse.",
+"Lehn dich dann leicht zurück und zieh den Griff locker bis unter die Rippen.":"Apoi lasă-te ușor pe spate și trage mânerul până sub coaste.",
+"Zurück geht es umgekehrt: erst die Arme, dann der Oberkörper, dann die Knie.":"Înapoi e invers: mai întâi brațele, apoi trunchiul, apoi genunchii.",
+"Fang ganz locker an, mit ruhigen Zügen. Der Rücken bleibt gerade, die Schultern bleiben unten.":"Începe ușor, cu mișcări calme. Spatele rămâne drept, umerii rămân jos.",
+"Auf dem Bike: Der Sattel passt, wenn dein Bein mit der Ferse auf dem unteren Pedal gerade gestreckt ist.":"Pe bicicletă: șaua e bine reglată dacă piciorul e întins cu călcâiul pe pedala de jos.",
+"Beim Fahren steht der Fußballen auf dem Pedal. Unten bleibt das Knie leicht gebeugt.":"Când pedalezi, partea din față a tălpii stă pe pedală. Jos, genunchiul rămâne ușor îndoit.",
+"Der Rücken bleibt lang, die Schultern sind locker und die Ellbogen leicht gebeugt.":"Spatele rămâne lung, umerii relaxați și coatele ușor îndoite.",
+"Tritt gleichmäßig und rund. Die Hüfte bleibt ruhig auf dem Sattel.":"Pedalează uniform și fluid. Șoldurile rămân liniștite pe șa.",
+"Stell wenig Widerstand ein und werde immer langsamer, bis dein Atem wieder ruhig ist.":"Folosește o rezistență mică și încetinește treptat, până când respirația se liniștește.",
 
 "Plan C":"Plan C",
 "Trainingspläne von {0}":"Planurile de antrenament pentru {0}",
@@ -1737,7 +1848,18 @@ const musIcons=e=>{const m=muscles(e);return m.length?`<span class="mus" role="i
 }
 /* Eigene Übungsvideos statt YouTube: Zeichnung aus FILM, dazu die Hinweise in der Sprache der App */
 const DEMOS={squat:["Stell die Füße etwa schulterbreit auf, die Zehen zeigen leicht nach außen.","Leg die Stange auf den oberen Rücken, nicht auf den Nacken. Atme ein und spann den Bauch fest an.","Schieb die Hüfte nach hinten und unten. Geh nur so tief, wie dein Rücken gerade bleibt.","Die Knie zeigen in dieselbe Richtung wie die Zehen und fallen nicht nach innen.","Die Fersen bleiben am Boden. Drück dich über den ganzen Fuß nach oben und atme aus."],
-bench:["Leg dich so hin, dass deine Augen unter der Stange sind. Beide Füße stehen fest am Boden.","Zieh die Schulterblätter nach hinten und unten zusammen. Schultern und Po bleiben auf der Bank.","Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.","Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.","Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage."]};
+bench:["Leg dich so hin, dass deine Augen unter der Stange sind. Beide Füße stehen fest am Boden.","Zieh die Schulterblätter nach hinten und unten zusammen. Schultern und Po bleiben auf der Bank.","Greif etwas breiter als schulterbreit, die Daumen um die Stange. Die Handgelenke bleiben gerade.","Atme ein und senk die Stange langsam zur Brustmitte. Die Ellbogen zeigen schräg, nicht gerade zur Seite.","Drück die Stange hoch bis über die Schultern und atme aus. Schwere Sätze nur mit Helfer oder Sicherheitsablage."],
+deadlift:["Stell dich hüftbreit hin, die Stange über der Fußmitte. Greif sie knapp neben den Beinen.","Heb die Brust, bis der Rücken gerade ist. Atme ein und spann den Bauch fest an.","Drück den Boden mit den Füßen weg. Hüfte und Schultern kommen gleichzeitig hoch.","Die Stange bleibt dicht an den Beinen, die Arme bleiben gestreckt.","Steh oben gerade, ohne dich nach hinten zu lehnen. Schieb dann die Hüfte zurück und setz die Stange ab."],
+bbrow:["Stell dich hüftbreit hin und greif die Stange etwas breiter als schulterbreit.","Schieb die Hüfte nach hinten und beug dich weit vor. Der Rücken bleibt gerade, der Bauch fest.","Zieh die Stange zum unteren Brustkorb. Die Ellbogen gehen nah am Körper nach hinten.","Der Oberkörper bleibt ruhig. Hol keinen Schwung aus Beinen oder Rücken.","Atme beim Ziehen aus. Lass die Stange langsam ab, bis die Arme gestreckt sind."],
+swing:["Stell die Füße etwas breiter als hüftbreit auf. Die Kettlebell steht eine Fußlänge vor dir.","Schieb die Hüfte nach hinten, statt tief in die Knie zu gehen. Der Rücken bleibt gerade.","Schwing die Kettlebell nah am Körper zwischen den Beinen nach hinten, über Kniehöhe.","Streck die Hüfte kräftig und spann den Po an. Der Schwung kommt aus der Hüfte, nicht aus den Armen.","Brusthöhe reicht. Oben stehst du gerade und lehnst dich nicht nach hinten."],
+abwheel:["Knie dich auf eine Matte. Das Rad steht unter den Schultern, die Arme sind gestreckt.","Spann Bauch und Po fest an und mach den Rücken leicht rund.","Roll langsam nach vorn und atme ein. Hüfte und Schultern bewegen sich zusammen.","Roll nur so weit, wie du nicht ins Hohlkreuz fällst. Am Anfang reicht ein kurzer Weg.","Zieh dich mit dem Bauch zurück und atme aus. Die Arme bleiben gestreckt."],
+pullover:["Leg dich mit Kopf und Rücken auf die Bank. Beide Füße stehen fest am Boden.","Drück beide Hände von unten gegen die obere Scheibe. Prüf vorher, ob die Scheiben fest sitzen.","Atme ein und senk das Gewicht langsam im Bogen hinter den Kopf. Die Arme sind fast gestreckt.","Geh nur so tief, wie es den Schultern guttut. Die Rippen bleiben unten, kein Hohlkreuz.","Zieh das Gewicht auf demselben Weg zurück über die Brust und atme aus."],
+bandpull:["Mach das Band oben an der Klimmzugstange fest. Zieh kurz daran und prüf, ob es hält und keine Risse hat.","Geh zurück, bis das Band spannt. Beug dich leicht vor, der Rücken bleibt gerade.","Zieh das Band mit gestreckten Armen im Bogen nach unten bis zu den Oberschenkeln.","Die Schultern bleiben unten, weg von den Ohren. Der Oberkörper bewegt sich nicht mit.","Halt unten kurz und lass das Band langsam wieder hoch. Lass es nicht zurückschnellen."],
+ohp:["Greif die Stange knapp breiter als die Schultern. Die Unterarme stehen senkrecht.","Spann Bauch und Po fest an. So fällst du nicht ins Hohlkreuz.","Drück die Stange nah am Gesicht gerade nach oben. Nimm den Kopf dafür kurz etwas zurück.","Ist die Stange über dem Kopf, komm wieder nach vorn. Sie steht oben über Schultern und Fußmitte.","Streck die Arme oben ganz durch und atme aus. Senk die Stange langsam auf die Schultern."],
+pushup:["Setz die Hände etwas breiter als schulterbreit auf, die Finger zeigen nach vorn.","Kopf, Rücken und Beine bilden eine Linie. Spann Bauch und Po fest an.","Atme ein und senk dich langsam ab, bis die Brust knapp über dem Boden ist.","Die Ellbogen zeigen schräg nach hinten, nicht gerade zur Seite.","Drück dich hoch und atme aus, ohne dass die Hüfte durchhängt. Zu schwer? Dann erst auf den Knien."],
+deadbug:["Leg dich auf den Rücken. Streck die Arme zur Decke, die Knie stehen über der Hüfte.","Drück den unteren Rücken in den Boden und spann den Bauch an. Er bleibt die ganze Zeit unten.","Streck langsam einen Arm nach hinten und das andere Bein nach vorn. Atme ruhig weiter.","Geh nur so tief, wie der Rücken am Boden bleibt.","Komm langsam zurück und wechsle die Seite. Schwung hilft hier nicht."],
+warmup:["Am Rower: Mach die Füße fest. Vorn sind die Arme gestreckt und die Schienbeine fast senkrecht.","Drück dich zuerst mit den Beinen ab. Die Arme bleiben dabei noch gestreckt.","Lehn dich dann leicht zurück und zieh den Griff locker bis unter die Rippen.","Zurück geht es umgekehrt: erst die Arme, dann der Oberkörper, dann die Knie.","Fang ganz locker an, mit ruhigen Zügen. Der Rücken bleibt gerade, die Schultern bleiben unten."],
+cooldown:["Auf dem Bike: Der Sattel passt, wenn dein Bein mit der Ferse auf dem unteren Pedal gerade gestreckt ist.","Beim Fahren steht der Fußballen auf dem Pedal. Unten bleibt das Knie leicht gebeugt.","Der Rücken bleibt lang, die Schultern sind locker und die Ellbogen leicht gebeugt.","Tritt gleichmäßig und rund. Die Hüfte bleibt ruhig auf dem Sattel.","Stell wenig Widerstand ein und werde immer langsamer, bis dein Atem wieder ruhig ist."]};
 // k = Übung, deren Video offen ist, t = Stelle in Sekunden
 let show={k:"",t:0,on:false};
 const demoBox=e=>show.k!==e.k?`<button type="button" class="yt own" data-demo="${e.k}">${tr("Ausführung ansehen")}</button>`:`<div class="demo"><div class="dv"><canvas role="img" aria-label="${esc(tr("Video: {0} richtig ausführen",tn(e.n)))}"></canvas><button type="button" class="dplay" data-dplay="1"></button><p aria-hidden="true"></p></div><h3>${tr("Darauf achten")}</h3><ol>${DEMOS[e.k].map(x=>`<li>${tr(x)}</li>`).join("")}</ol><p class="ai">${tr("Achtung: KI-generiertes Video. Frag für eine saubere Ausführung bitte einen Trainer. Bei Schmerzen hör auf.")}</p><button type="button" class="edbtn" data-demo="">${tr("Video schließen")}</button></div>`;
@@ -2758,8 +2880,10 @@ const FILM=(()=>{
   /* Übungsvideos im selben Stil. Jede Szene: [Dauer, Zeichenfunktion]. u = 0 Stand bis 1 unterste Position. */
   const HI="#ffe08a",sk="#e2a67e",skD="#c98a64";
   const plates=(x,y,n)=>{for(const[d,h,f]of n)box(x+d-4.500,y-h,9,2*h,3,f)};
-  const arrow=(x1,y1,x2,y2)=>{const a=atan2(y2-y1,x2-x1);line([[x1,y1],[x2,y2]],4,HI);line([at(x2,y2,9,a+2.500),[x2,y2],at(x2,y2,9,a-2.500)],4,HI)};
-  const dots=(P,n)=>{for(let i=0;i<=n;i++){const k=i/n*(P.length-1),j=min(P.length-2,floor(k));circ(mix(P[j][0],P[j+1][0],k-j),mix(P[j][1],P[j+1][1],k-j),2.400,HI)}};
+  // edge = dunkler Rand um Pfeile und Punkte, damit man sie auch vor den hellen Fenstern sieht
+  const EDGE="rgb(20 40 60/.5)";let edge=false;
+  const arrow=(x1,y1,x2,y2)=>{const a=atan2(y2-y1,x2-x1);for(const[w,f]of edge?[[7,EDGE],[4,HI]]:[[4,HI]]){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);for(const g of[2.500,-2.500]){c.moveTo(...at(x2,y2,9,a+g));c.lineTo(x2,y2)}c.lineWidth=w;c.lineCap=c.lineJoin="round";c.strokeStyle=f;c.stroke()}};
+  const dots=(P,n)=>{for(const[r,f]of edge?[[3.700,EDGE],[2.400,HI]]:[[2.400,HI]])for(let i=0;i<=n;i++){const k=i/n*(P.length-1),j=min(P.length-2,floor(k));circ(mix(P[j][0],P[j+1][0],k-j),mix(P[j][1],P[j+1][1],k-j),r,f)}};
   const rep=t=>key(t,[[0,0],[.8,0],[2.800,1],[3.300,1],[4.900,0],[6,0]])[0];
   function head(X,Y,a){
     c.save();c.translate(X,Y);c.rotate(a);
@@ -2767,22 +2891,25 @@ const FILM=(()=>{
     c.beginPath();c.ellipse(-1.500,-3,12.500,13,-.1,PI*.72,PI*1.93);c.quadraticCurveTo(1,-6,-8,6);fill("#3a2417");
     c.beginPath();c.ellipse(3.500,7,8,7,0,0,PI);fill("rgb(58 36 23/.75)");circ(6.500,-1,1.400,"#23140c");circ(-2,1,2.600,skD);c.restore();
   }
+  // Bein, Schuh und Oberkörper von der Seite, fa = Winkel des Fußes, r = runder Rücken
+  const legS=(H,K,A,fa,far)=>{const f=far?skD:sk,g=far?"#14233a":"#1c2f45";limb(K[0],K[1],9.500,A[0],A[1],6,f);limb(H[0]+(far?7:0),H[1],14,K[0],K[1],10,g);limb(K[0],K[1],9.800,mix(K[0],A[0],.3),mix(K[1],A[1],.3),9,g);c.save();c.translate(A[0],A[1]);c.rotate(fa);limb(-3,5,6,17,7,4.500,far?"#c9d3db":"#f4f7fa");box(-10,9,34,4,2,far?"#a83e37":"#e4574c");c.restore()};
+  function torso(H,la,r,belly){
+    c.save();c.translate(H[0],H[1]);c.rotate(la);
+    circ(-1,0,14.500,"#1c2f45");c.beginPath();c.moveTo(-14,2);c.bezierCurveTo(-11-r,-20,-15-r,-42,-12,-60);c.quadraticCurveTo(-2,-71,8,-64);c.bezierCurveTo(20-r,-46,14-r,-22,13,2);c.closePath();fill("#e4574c");
+    c.beginPath();c.moveTo(-14,3);c.lineTo(13,3);c.lineTo(13,-7);c.lineTo(-13.500,-7);c.closePath();fill("#2b2f36");
+    if(belly){const g=.35+.25*sin(now*3);c.beginPath();c.ellipse(1-r,-22,17,19,0,0,TAU);c.lineWidth=3.500;c.strokeStyle=HI;c.globalAlpha=.6+g;c.stroke();c.globalAlpha=1}
+    c.restore();
+  }
   // Von der Seite. Die Stange bleibt immer über der Fußmitte (x = 6), daraus ergibt sich, wie weit sich der Oberkörper neigt.
   function side(u,show){
     const A=[0,-10],ph=mix(.03,.5,u),th=mix(.03,1.620,u),K=[A[0]+43*sin(ph),A[1]-43*cos(ph)],H=[K[0]-45*sin(th),K[1]-45*cos(th)];
     const dx=13-H[0],S=[13,H[1]-Math.sqrt(3600-dx*dx)],la=atan2(dx,H[1]-S[1]),B=[5,S[1]-4];
     c.beginPath();c.ellipse(4,2,74,7,0,0,TAU);fill("rgb(30 20 10/.28)");
-    const leg=(d,f,g)=>{limb(K[0]+d,K[1],9.500,A[0]+d,A[1],6,f);limb(H[0]+d,H[1],14,K[0]+d,K[1],10,g);limb(K[0]+d,K[1],9.800,mix(K[0],A[0],.3)+d,mix(K[1],A[1],.3),9,g);limb(A[0]-3+d,-5,6,A[0]+17+d,-3,4.500,d?"#c9d3db":"#f4f7fa");box(A[0]-10+d,-1,34,4,2,d?"#a83e37":"#e4574c")};
     const el=[S[0]-9-17*sin(la),S[1]+25],arm=(d,f)=>{limb(S[0]+d,S[1]+2,8.500,el[0]+d,el[1],6.500,f);limb(el[0]+d,el[1],6.500,B[0]+3+d,B[1]+1,4.800,f)};
-    leg(7,skD,"#14233a");arm(6,skD);
-    // Rumpf mit geradem Rücken
-    c.save();c.translate(H[0],H[1]);c.rotate(la);
-    circ(-1,0,14.500,"#1c2f45");c.beginPath();c.moveTo(-14,2);c.bezierCurveTo(-11,-20,-15,-42,-12,-60);c.quadraticCurveTo(-2,-71,8,-64);c.bezierCurveTo(20,-46,14,-22,13,2);c.closePath();fill("#e4574c");
-    c.beginPath();c.moveTo(-14,3);c.lineTo(13,3);c.lineTo(13,-7);c.lineTo(-13.500,-7);c.closePath();fill("#2b2f36");
-    if(show==="brace"){const g=.35+.25*sin(now*3);c.beginPath();c.ellipse(1,-22,17,19,0,0,TAU);c.lineWidth=3.500;c.strokeStyle=HI;c.globalAlpha=.6+g;c.stroke();c.globalAlpha=1}
-    c.restore();
+    legS(H,shift(K,7),shift(A,7),0,1);arm(6,skD);
+    torso(H,la,0,show==="brace");
     const n=la*.45,N=[S[0]+2+30*sin(n),S[1]-26*cos(n)-1];limb(S[0]+1,S[1]-3,8.500,N[0]-3,N[1]+9,7.500,skD);head(N[0],N[1],n*.55);
-    leg(0,sk,"#1c2f45");
+    legS(H,K,A,0);
     // Stange auf dem oberen Rücken; die vordere Scheibe ist durchsichtig, damit man die Haltung sieht
     circ(B[0],B[1],27,"rgb(228 87 76/.2)");c.beginPath();c.arc(B[0],B[1],26,0,TAU);c.lineWidth=4;c.strokeStyle="rgb(228 87 76/.75)";c.stroke();
     limb(S[0],S[1]+2,11,mix(S[0],el[0],.4),mix(S[1]+2,el[1],.4),9.500,"#c9473d");arm(0,sk);limb(S[0],S[1]+2,10.500,mix(S[0],el[0],.4),mix(S[1]+2,el[1],.4),9.300,"#d94f45");
@@ -2795,20 +2922,21 @@ const FILM=(()=>{
     const hy=sh-27;limb(0,sh-8,8,0,hy+8,7.500,skD);circ(-12.500,hy+1,3,sk);circ(12.500,hy+1,3,sk);c.beginPath();c.ellipse(0,hy,12,14.500,0,0,TAU);fill(sk);
     c.beginPath();c.ellipse(0,hy-3,12.500,13,0,PI,TAU);c.quadraticCurveTo(6,hy-7,-12.500,hy-3);fill("#3a2417");c.beginPath();c.ellipse(0,hy+6,9,8.500,0,0,PI);fill("rgb(58 36 23/.75)");circ(-4.500,hy-.5,1.400,"#23140c");circ(4.500,hy-.5,1.400,"#23140c");
   }
-  // Von vorn
+  // Von vorn: Rumpf mit Kopf, Bein und Arm. s = Seite, hx/hy = Hand
+  function trunk(hip,sh){
+    c.beginPath();c.moveTo(-31,sh+2);c.quadraticCurveTo(-29,sh+32,-20,hip+4);c.lineTo(20,hip+4);c.quadraticCurveTo(29,sh+32,31,sh+2);c.quadraticCurveTo(20,sh-10,0,sh-12);c.quadraticCurveTo(-20,sh-10,-31,sh+2);c.closePath();fill("#e4574c");
+    c.beginPath();c.moveTo(-11,sh-11);c.quadraticCurveTo(0,sh+12,11,sh-11);c.closePath();fill(sk);box(-20,hip-10,40,12,3,"#2b2f36");
+    face(sh);
+  }
+  const legF=(s,kx,ky,x,hip=-97)=>{const fx=s*x;limb(s*kx,ky,9.800,fx,-10,6,sk);limb(s*12,hip+2,14.500,s*kx,ky,11,"#1c2f45");limb(s*kx,ky,10.500,mix(s*kx,fx,.3),mix(ky,-10,.3),9,"#1c2f45");
+    limb(fx,-6,6,fx+s*8,-1,5.500,"#f4f7fa");c.save();c.translate(fx+s*5,3);c.rotate(s*.16);box(-10,-1.500,20,4,2,"#e4574c");c.restore()};
+  const armF=(s,e,x,hy,sh=-157)=>{const hx=s*x;limb(s*29,sh+3,11.500,e[0],e[1],7.500,sk);limb(s*28,sh+2,12,mix(s*29,e[0],.4),mix(sh+3,e[1],.4),10,"#d94f45");limb(e[0],e[1],7.500,hx,hy,5,sk);circ(hx,hy,6,sk)};
   function front(u,show){
     const hip=mix(-97,-46,u),sh=mix(-157,-101,u),B=sh+1;
     c.beginPath();c.ellipse(0,4,92,8,0,0,TAU);fill("rgb(30 20 10/.28)");
     const kx=mix(22,47,u),ky=mix(-52,-49,u);
     line([[-104,B],[104,B]],4.500,"#dfe7ec");
-    c.beginPath();c.moveTo(-31,sh+2);c.quadraticCurveTo(-29,sh+32,-20,hip+4);c.lineTo(20,hip+4);c.quadraticCurveTo(29,sh+32,31,sh+2);c.quadraticCurveTo(20,sh-10,0,sh-12);c.quadraticCurveTo(-20,sh-10,-31,sh+2);c.closePath();fill("#e4574c");
-    c.beginPath();c.moveTo(-11,sh-11);c.quadraticCurveTo(0,sh+12,11,sh-11);c.closePath();fill(sk);box(-20,hip-10,40,12,3,"#2b2f36");
-    face(sh);
-    for(const s of[-1,1]){
-      const fx=s*33;limb(s*kx,ky,9.800,fx,-10,6,sk);limb(s*12,hip+2,14.500,s*kx,ky,11,"#1c2f45");limb(s*kx,ky,10.500,mix(s*kx,fx,.3),mix(ky,-10,.3),9,"#1c2f45");
-      limb(fx,-6,6,fx+s*8,-1,5.500,"#f4f7fa");c.save();c.translate(fx+s*5,3);c.rotate(s*.16);box(-10,-1.500,20,4,2,"#e4574c");c.restore();
-      const e=[s*44,sh+31],hx=s*47;limb(s*29,sh+3,11.500,e[0],e[1],7.500,sk);limb(s*28,sh+2,12,mix(s*29,e[0],.4),mix(sh+3,e[1],.4),10,"#d94f45");limb(e[0],e[1],7.500,hx,B,5,sk);circ(hx,B,6,sk);
-    }
+    trunk(hip,sh);for(const s of[-1,1]){legF(s,kx,ky,33,hip);armF(s,[s*44,sh+31],47,B,sh)}
     for(const s of[-1,1])for(const[d,h,f]of[[70,27,"#e4574c"],[81,27,"#2f6fb0"],[92,20,"#f2b33d"]])box(s*d-4.500,B-h,9,2*h,3,f);
     if(show==="feet"){arrow(-8,17,-31,17);arrow(8,17,31,17);for(const s of[-1,1])arrow(s*42,6,s*57,15)}
     if(show==="knee")for(const s of[-1,1]){dots([[s*(kx+1),ky],[s*42,2]],5);if(u>.12)arrow(s*(kx+14),ky,s*(kx+32),ky)}
@@ -2816,28 +2944,33 @@ const FILM=(()=>{
   // Bankdrücken. Arm in Schulterhöhe y: [Ellbogen x zur Seite, Ellbogen Richtung Füße, Ellbogen y, Stange y]. Unten steht der Unterarm senkrecht.
   const press=(u,y)=>{const a=u*1.760,e=y-33*cos(a);return[mix(41,53,sin(a)),14*sin(a),e,e-30]};
   const GRIP=52,SHIRT="#e4574c",NAVY="#1c2f45",STEEL="#5f7d8a",PAD="#22323a";
-  // Von der Seite, Kopf links
-  function lying(u,show){
-    const S=[-32,-54],H=[30,-52],A=[66,-10],K=joint(H[0],H[1],A[0],A[1],44,43,-1),racked=show==="setup",[,ex,ey,by]=press(u,S[1]);
-    const E=racked?[-37,-87]:[S[0]+1+ex,ey],B=racked?[-59,-109]:[S[0]+1+ex,by];
-    c.beginPath();c.ellipse(-4,4,104,8,0,0,TAU);fill("rgb(30 20 10/.28)");
-    // Rack mit Ablage und Sicherheitsablage auf der hinteren Seite
-    box(-84,-150,8,152,2,"#142c40");box(-94,-2,34,6,2,"#142c40");line([[-80,-62],[16,-62]],5,"#f2b33d");line([[-78,-103],[-55,-103],[-55,-109]],4.500,STEEL);
-    // Bank
+  // Auf der Bank von der Seite, Kopf links. back, far und near zeichnen Gerät und Arme dahinter und davor
+  function supine({back,far,near}){
+    const H=[30,-52],A=[66,-10],K=joint(H[0],H[1],A[0],A[1],44,43,-1);
+    c.beginPath();c.ellipse(-4,4,104,8,0,0,TAU);fill("rgb(30 20 10/.28)");back?.();
     for(const x of[-58,22])box(x,-32,6,32,1,STEEL);box(-66,-2,22,5,2,STEEL);box(14,-2,22,5,2,STEEL);box(-76,-39,116,9,4,PAD);
     const leg=(d,f,g)=>{limb(K[0]+d,K[1],9.500,A[0]+d,A[1],6,f);limb(H[0],H[1],13.500,K[0]+d,K[1],10,g);limb(K[0]+d,K[1],9.800,mix(K[0],A[0],.3)+d,mix(K[1],A[1],.3),9,g);limb(A[0]-3+d,-5,6,A[0]+17+d,-3,4.500,d?"#c9d3db":"#f4f7fa");box(A[0]-10+d,-1,34,4,2,d?"#a83e37":SHIRT)};
-    const arm=(d,f)=>{limb(S[0]+d,S[1],8.500,E[0]+d,E[1],6.500,f);limb(E[0]+d,E[1],6.500,B[0]+d,B[1]+2,4.800,f)};
-    leg(7,skD,"#14233a");arm(5,skD);
+    leg(7,skD,"#14233a");far();
     limb(-38,-54,8,-50,-52,7.500,skD);head(-60,-52,-PI/2);
     // Rumpf: Schultern und Po liegen auf, der untere Rücken bleibt leicht hohl
     circ(H[0],H[1],13.500,NAVY);
     c.beginPath();c.moveTo(-43,-46);c.quadraticCurveTo(-43,-63,-32,-67);c.bezierCurveTo(-22,-75,-8,-75,4,-69);c.quadraticCurveTo(16,-65,29,-65.500);c.lineTo(29,-39);c.quadraticCurveTo(8,-45,-12,-39);c.lineTo(-37,-39);c.quadraticCurveTo(-43,-40,-43,-46);c.closePath();fill(SHIRT);
     poly([[24,-65.500],[31,-65.500],[31,-39],[24,-39.500]],"#2b2f36");
-    leg(0,sk,NAVY);
-    // Die vordere Scheibe ist durchsichtig, damit man die Haltung sieht
-    circ(B[0],B[1],27,"rgb(228 87 76/.2)");c.beginPath();c.arc(B[0],B[1],26,0,TAU);c.lineWidth=4;c.strokeStyle="rgb(228 87 76/.75)";c.stroke();
-    arm(0,sk);limb(S[0],S[1],10.500,mix(S[0],E[0],.45),mix(S[1],E[1],.45),9.300,"#d94f45");
-    circ(B[0],B[1],7,"#dfe7ec");circ(B[0],B[1],3.200,"#8fa9ba");circ(B[0],B[1]+6,5.500,sk);
+    leg(0,sk,NAVY);near();
+  }
+  function lying(u,show){
+    const S=[-32,-54],racked=show==="setup",[,ex,ey,by]=press(u,S[1]);
+    const E=racked?[-37,-87]:[S[0]+1+ex,ey],B=racked?[-59,-109]:[S[0]+1+ex,by];
+    const arm=(d,f)=>{limb(S[0]+d,S[1],8.500,E[0]+d,E[1],6.500,f);limb(E[0]+d,E[1],6.500,B[0]+d,B[1]+2,4.800,f)};
+    supine({
+      // Rack mit Ablage und Sicherheitsablage auf der hinteren Seite
+      back(){box(-84,-150,8,152,2,"#142c40");box(-94,-2,34,6,2,"#142c40");line([[-80,-62],[16,-62]],5,"#f2b33d");line([[-78,-103],[-55,-103],[-55,-109]],4.500,STEEL)},
+      far(){arm(5,skD)},
+      near(){
+        barS(...B,1);arm(0,sk);limb(S[0],S[1],10.500,mix(S[0],E[0],.45),mix(S[1],E[1],.45),9.300,"#d94f45");
+        circ(B[0],B[1],7,"#dfe7ec");circ(B[0],B[1],3.200,"#8fa9ba");circ(B[0],B[1]+6,5.500,sk);
+      }
+    });
     if(show==="setup"){dots([[-60,-64],[-60,-94]],4);line([[56,8],[90,8]],4.500,HI)}
     if(show==="blades"){const g=.7+.3*sin(now*3);c.globalAlpha=g;line([[-42,-35],[-14,-35]],4.500,HI);line([[20,-35],[38,-35]],4.500,HI);c.globalAlpha=1;arrow(-32,-72,-32,-50);arrow(30,-72,30,-52)}
     if(show==="push"){const P=[];for(let i=0;i<=8;i++){const q=press(i/8,S[1]);P.push([S[0]+1+q[1]+36,q[3]])}dots(P,8);if(rising&&u>.05)arrow(48,-84,48,-114)}
@@ -2876,13 +3009,208 @@ const FILM=(()=>{
     c.save();c.translate(0,B);c.scale(z,z);line([[-104,0],[104,0]],4.500,"#dfe7ec");discs(0);for(const s of[-1,1])limb(s*GRIP-3,0,5.500,s*GRIP+3,0,5.500,sk);c.restore();
     if(show==="elbow"&&u>.35){c.globalAlpha=min(1,(u-.35)*4);for(const s of[-1,1]){const w=atan2(e[1]-y,e[0]-29);dots([[s*29,y+3],[s*29,y+46]],4);dots([[s*29,y+3],[s*e[0],e[1]+3]],3);c.beginPath();if(s>0)c.arc(29,y+3,23,w,PI/2);else c.arc(-29,y+3,23,PI/2,PI-w);c.lineWidth=3.500;c.strokeStyle=HI;c.stroke()}c.globalAlpha=1}
   }
+  above.top=1;
+  /* Bausteine für die Übungen von der Seite, Blick nach rechts. H Hüfte, K Knie, A Knöchel, S Schulter, E Ellbogen, W Hand, la = Neigung des Oberkörpers */
+  const ARM=63.600,shade=(x,w)=>{c.beginPath();c.ellipse(x,4,w,8,0,0,TAU);fill("rgb(30 20 10/.28)")};
+  const up=(H,la,l=60)=>[H[0]+l*sin(la),H[1]-l*cos(la)];
+  const knee=(H,A)=>joint(H[0],H[1],A[0],A[1],45,43,-1),elbow=(S,W)=>joint(S[0],S[1],W[0],W[1],33,31,1);
+  // Weicher Weg durch drei Werte bei u = 0, 0.5 und 1
+  const via=(a,b,d,u)=>a*(1-u)*(1-2*u)+b*4*u*(1-u)+d*u*(2*u-1);
+  const shift=(P,x,y=0)=>[P[0]+x,P[1]+y];
+  const armS=(S,W,far,E=elbow(S,W))=>{limb(S[0],S[1],8.500,E[0],E[1],6.500,far?skD:sk);limb(E[0],E[1],6.500,W[0],W[1],4.800,far?skD:sk);limb(S[0],S[1],10.500,mix(S[0],E[0],.45),mix(S[1],E[1],.45),9.300,far?"#a83e37":"#d94f45");circ(W[0],W[1],5.500,far?skD:sk)};
+  const neck=(S,n,look)=>{const N=[S[0]+2+30*sin(n),S[1]-1-26*cos(n)];limb(S[0]+1,S[1]-1,8.500,mix(S[0],N[0],.7),mix(S[1],N[1],.7),7.500,skD);head(N[0],N[1],look)};
+  // Ganze Figur. o: H, la, A, W, dazu r = runder Rücken, n/look = Kopf, fa = Fußwinkel, K2/A2/W2 = hintere Seite, belly = Bauch markieren. mid zeichnet das Gerät vor den vorderen Arm
+  function person(o,mid){
+    const{H,la,A,W,r=0,n=la*.8,look=n*.8,fa=0,K=knee(H,A)}=o,S=up(H,la),A2=o.A2||shift(A,7),K2=o.K2||(o.A2?knee(H,A2):shift(K,7)),W2=o.W2||shift(W,5);
+    legS(H,K2,A2,o.fa2??fa,1);armS(shift(S,5),W2,1);neck(S,n,look);torso(H,la,r,o.belly);
+    if(o.between){mid?.();armS(S,W)}
+    legS(H,K,A,fa);if(!o.between){mid?.();armS(S,W)}
+    return S;
+  }
+  const spine=(H,la,d=-21)=>{const q=y=>[H[0]+d*cos(la)-y*sin(la),H[1]+d*sin(la)+y*cos(la)];dots([q(6),q(-62)],9)};
+  const ring=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,TAU);if(edge){c.lineWidth=6;c.strokeStyle=EDGE;c.stroke()}c.lineWidth=3.500;c.strokeStyle=HI;c.stroke()};
+  // Langhantel von der Seite, die Scheibe ist durchsichtig
+  const barS=(x,y,ringOnly)=>{circ(x,y,27,"rgb(228 87 76/.2)");c.beginPath();c.arc(x,y,26,0,TAU);c.lineWidth=4;c.strokeStyle="rgb(228 87 76/.75)";c.stroke();if(ringOnly)return;circ(x,y,7,"#dfe7ec");circ(x,y,3.200,"#8fa9ba")};
+
+  // Kreuzheben: u = 0 Stange am Boden, 1 aufrecht. Die Stange läuft senkrecht über der Fußmitte.
+  function deadlift(u,show){
+    const H=[via(-34,-25,0,u),via(-64,-84,-97,u)],la=via(1.172,.800,0,u),S=up(H,la),W=[11,S[1]+Math.sqrt(63.500**2-(11-S[0])**2)];
+    shade(4,74);person({H,la,A:[0,-10],W,n:la*.75,look:la*.5,belly:show==="chest"},()=>barS(...W));
+    if(show==="mid"){dots([[11,-30],[11,-62]],3);line([[-10,8],[24,8]],4.500,HI);circ(11,8,5,HI)}
+    if(show==="chest"){spine(H,la);arrow(S[0]+24,S[1]+4,S[0]+34,S[1]-20)}
+    if(show==="push"){line([[-10,8],[24,8]],4.500,HI);if(!rising&&u>.02&&u<.98){arrow(H[0]-32,H[1]+12,H[0]-32,H[1]-18);arrow(S[0]+38,S[1]+12,S[0]+38,S[1]-18)}}
+    if(show==="path")dots([[44,-24],[44,-94]],7);
+    if(show==="lock"&&u>.9){c.globalAlpha=min(1,(u-.9)*12);dots([[-24,-6],[-24,-190]],14);c.globalAlpha=1}
+  }
+  // Langhantel-Rudern: u = 0 Arme lang, 1 Stange am unteren Brustkorb
+  function row(u,show){
+    const H=[-38,-78],la=1.187,W=[mix(16,7,u),mix(-38,-80,u)];
+    shade(4,78);const S=person({H,la,A:[0,-10],W,n:1.050,look:.750,belly:show==="hinge"},()=>barS(...W));
+    if(show==="hinge"){spine(H,la);arrow(-54,-74,-76,-74)}
+    if(show==="pull"){const E=elbow(S,W);if(!rising&&u>.05)arrow(E[0]-8,E[1]-8,E[0]-24,E[1]-24);dots([[48,-38],[39,-80]],5)}
+    if(show==="still"){spine(H,la);line([[-10,8],[24,8]],4.500,HI)}
+    if(show==="slow"){dots([[48,-38],[39,-80]],5);if(rising&&u>.05)arrow(58,-78,58,-46)}
+  }
+  const kettle=(x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(-7,14);c.quadraticCurveTo(-12,-1,0,-1);c.quadraticCurveTo(12,-1,7,14);c.lineWidth=4.500;c.strokeStyle="#2b2f36";c.stroke();circ(0,20,13.500,"#2f6fb0");circ(0,20,6,"#dfe7ec");c.restore()};
+  // Kettlebell-Swing: ein Schwung dauert zwei Sekunden. Erst streckt sich die Hüfte, dann steigt die Kugel.
+  function swing(u,show){
+    shade(4,70);
+    if(show==="start"){const H=[-32,-58],la=1.152;person({H,la,A:[0,-10],W:[51,-27],n:.950,look:.700,between:1},()=>kettle(52,-28,0));arrow(26,14,50,14);return}
+    const k=.5-.5*cos(now*PI),p=ease(min(1,k/.45)),H=[via(-34,-21,0,p),via(-72,-88,-97,p)],la=via(1.012,.500,0,p),S=up(H,la),th=mix(-.650,1.400,k),W=[S[0]+ARM*sin(th),S[1]+ARM*cos(th)],goUp=now%2<1;
+    person({H,la,A:[0,-10],W,n:la*.75,look:la*.5,between:1},()=>kettle(...W,-th));
+    if(show==="hinge"){spine(H,la);if(p<.75)arrow(H[0]-22,H[1]-4,H[0]-44,H[1]-4)}
+    if(show==="back"){const x=W[0]+20*sin(th),y=W[1]+20*cos(th);c.globalAlpha=max(0,1-k*1.600);ring(x,y,18);c.globalAlpha=1;if(!goUp&&k<.6)arrow(x+22,y+20,x-6,y+26)}
+    if(show==="snap"){const g=min(1,p*1.200);c.globalAlpha=g;ring(-4,-97,20);c.globalAlpha=1;if(goUp&&p>.2&&k<.8)arrow(H[0]-46,H[1],H[0]-24,H[1])}
+    if(show==="top"){dots([[36,-142],[104,-142]],7);if(k>.6)dots([[-24,-6],[-24,-190]],14)}
+  }
+  // Ab-Wheel, kniend: u = 0 Rad unter den Schultern, 1 weit vorn
+  function abwheel(u,show){
+    const K=[-54,-7],A=[-97,-4],ph=mix(.130,.900,u),H=[K[0]+45*sin(ph),K[1]-45*cos(ph)],la=mix(1.180,1.410,u),S=up(H,la),dy=min(62,-12-S[1]),W=[S[0]+Math.sqrt(62*62-dy*dy),-12];
+    shade(-4,112);box(-112,0,96,5,2.500,"#2f6fb0");
+    person({H,la,A,K,A2:shift(A,5),K2:shift(K,5),W,r:mix(8,4,u),n:la*1.050,look:la*.95,fa:PI,belly:show==="round"},()=>{circ(W[0],W[1],15,PAD);circ(W[0],W[1],11,STEEL);circ(W[0],W[1],4,PAD);line([[W[0]-4,W[1]],[W[0]+4,W[1]]],6,"#e4574c")});
+    const q=(x,y)=>[H[0]+x*cos(la)-y*sin(la),H[1]+x*sin(la)+y*cos(la)],back=()=>dots([q(-19,4),q(-26,-18),q(-27,-40),q(-20,-60)],9);
+    if(show==="under")dots([shift(S,0,14),[W[0],-18]],4);
+    if(show==="round")back();
+    if(show==="out"&&!rising&&u>.02&&u<.98){arrow(H[0]-6,H[1]-34,H[0]+22,H[1]-34);arrow(S[0]-6,S[1]-34,S[0]+22,S[1]-34)}
+    if(show==="far"){back();if(!rising&&u<.98)arrow(W[0]-14,14,W[0]+14,14)}
+    if(show==="home"&&rising&&u>.02)arrow(W[0]+14,14,W[0]-14,14);
+  }
+  // Kurzhantel, hängt senkrecht unter den Händen
+  const dumbbell=(x,y)=>{box(x-2.500,y-2,5,30,1,"#dfe7ec");for(const d of[-5,22])box(x-12,y+d,24,9,3,NAVY)};
+  // Pullover auf der Bank: u = 0 über der Brust, 1 hinter dem Kopf
+  function pullover(u,show){
+    const S=[-32,-54],a=1.700*u-.060,P=v=>[S[0]-62.500*sin(v),S[1]-62.500*cos(v)],W=P(a),arc=[];
+    supine({far:()=>armS(shift(S,5),shift(W,4),1),near:()=>{dumbbell(W[0]+2,W[1]);armS(S,W)}});
+    if(show==="lie"){line([[-74,-35],[38,-35]],4.500,HI);line([[56,8],[90,8]],4.500,HI)}
+    if(show==="grip")ring(W[0]+2,W[1],15);
+    for(let i=0;i<=8;i++){const q=P(1.700*i/8-.060);arc.push([S[0]+(q[0]-S[0])*1.250,S[1]+(q[1]-S[1])*1.250])}
+    if(show==="down"||show==="pull")dots(arc,11);
+    if(show==="ribs"){c.globalAlpha=.7+.3*sin(now*3);line([[-14,-35],[20,-35]],4.500,HI);c.globalAlpha=1;arrow(-6,-98,-6,-76)}
+  }
+  // Pulldown mit Band an der Klimmzugstange: u = 0 Arme oben, 1 Hände an den Oberschenkeln
+  function pulldown(u,show){
+    const H=[-46,-94],la=.350,S=up(H,la),a=mix(-.440,1.510,u),W=[S[0]+ARM*cos(a),S[1]+ARM*sin(a)],B=[56,-212];
+    shade(8,104);box(86,-250,9,252,2,"#142c40");box(72,-2,38,6,2,"#142c40");line([[90,-212],B],6,"#142c40");line([[90,-180],[64,-210]],4,"#142c40");
+    const w=mix(5,3,u);line([shift(B,2,2),shift(W,5)],w,"#b93d34");
+    person({H,la,A:[-34,-10],W,n:.250,look:.150},()=>line([shift(B,-2,2),W],w,"#f2b33d"));circ(B[0],B[1],6,"#b9cad6");line([[B[0]-6,B[1]+1],[B[0]-3,B[1]+7],[B[0]+4,B[1]+7],[B[0]+6,B[1]+1]],4,"#f2b33d");
+    if(show==="fix")ring(B[0],B[1],16+1.500*sin(now*3));
+    if(show==="lean"){spine(H,la);arrow(16,12,-12,12)}
+    if(show==="arc"||show==="slow"){const P=[];for(let i=0;i<=8;i++){const v=mix(-.440,1.300,i/8);P.push([S[0]+80*cos(v),S[1]+80*sin(v)])}dots(P,9)}
+    if(show==="calm"){spine(H,la);arrow(S[0]-24,S[1]-30,S[0]-20,S[1]-8)}
+    if(show==="slow"&&rising&&u>.05)arrow(72,-92,72,-122);
+  }
+  // Schulterdrücken von der Seite: u = 0 Stange auf den Schultern, 1 über Kopf
+  const ohpBar=u=>[via(18,17,4,u),mix(-158,-219,u)];
+  function pressSide(u,show){
+    const W=ohpBar(u),H=[0,-97],back=max(0,1-abs(u-.3)/.3),la=.030-.060*back;
+    shade(4,74);person({H,la,A:[0,-10],W,n:mix(-.060,.100,u)-.200*back,look:0,belly:show==="tight"},()=>barS(...W));
+    if(show==="tight"){dots([[-24,-90],[-22,-160]],7);ring(-6,-94,17)}
+    if(show==="face"){const P=[];for(let i=0;i<=8;i++)P.push(shift(ohpBar(i/8),36));dots(P,8);if(!rising&&u>.02&&u<.6)arrow(-22,-186,-40,-186)}
+    if(show==="over"&&u>.55){c.globalAlpha=min(1,(u-.55)*4);dots([[4,-205],[4,8]],16);c.globalAlpha=1}
+  }
+  function pressFront(u,show){
+    const sh=-157,B=mix(-158,-219,u),hx=mix(46,44,u);
+    shade(0,92);trunk(-97,sh);for(const s of[-1,1])legF(s,14,-52,18);
+    line([[-104,B],[104,B]],4.500,"#dfe7ec");
+    for(const s of[-1,1])armF(s,joint(s*29,sh+3,s*hx,B,33,31,s),hx,B);
+    discs(B);
+    if(show==="grip")for(const s of[-1,1]){dots([[s*47,-127],[s*46,-156]],4);arrow(s*28,-176,s*46,-176)}
+    if(show==="down"){for(const s of[-1,1]){if(rising&&u>.05)arrow(s*60,-206,s*60,-176);if(!rising&&u>.05&&u<.98)arrow(s*60,-176,s*60,-206)}}
+  }
+  // Stand von vorn mit der Stange vor den Oberschenkeln
+  function holdFront(u,show){
+    shade(0,92);trunk(-97,-157);for(const s of[-1,1])legF(s,17,-52,20);
+    line([[-104,-93],[104,-93]],4.500,"#dfe7ec");for(const s of[-1,1])armF(s,[s*42,-124],45,-93);discs(-93);
+    for(const s of[-1,1]){arrow(s*20,-78,s*44,-78);arrow(s*4,16,s*22,16)}
+  }
+  // Liegestütze: u = 0 oben, 1 unten
+  function pushup(u,show){
+    const A=[-98,-23],W=[46,-2],y=mix(-61,-21,u),S=[A[0]+Math.sqrt(147*147-(y-A[1])**2),y],H=[mix(A[0],S[0],.592),mix(A[1],S[1],.592)],la=atan2(S[0]-H[0],H[1]-S[1]);
+    shade(-6,112);person({H,la,A,K:[mix(A[0],H[0],.49),mix(A[1],H[1],.49)],W,n:la,look:la,fa:1.130,belly:show==="line"});
+    if(show==="line")dots([[A[0],A[1]-14],[S[0]+26,S[1]-24]],14);
+    if(show==="low"){dots([[72,-46],[72,-2]],4);if(!rising&&u>.02&&u<.98)arrow(88,-48,88,-18)}
+    if(show==="push"){dots([[A[0],A[1]-14],[S[0]+26,S[1]-24]],14);if(rising&&u>.05)arrow(S[0]+44,-18,S[0]+44,-48)}
+  }
+  // Liegestütze von oben, Kopf oben
+  function pushTop(u,show){
+    const y=-136,z=mix(1.040,1,u),e=[mix(43,53,u),y+mix(4,25,u)],h=[54,y+1],sh=mix(9,4,u);
+    c.globalAlpha=.22;box(-24+sh,y-8+sh,50,70,12,"#1e140a");box(-20+sh,y+50+sh,42,92,8,"#1e140a");c.globalAlpha=1;
+    c.save();c.translate(0,y);c.scale(z,z);c.translate(0,-y);
+    for(const s of[-1,1]){limb(s*h[0],h[1],5.500,s*h[0]-s,h[1]-11,4.500,sk);limb(s*e[0],e[1],7.500,s*h[0],h[1],5,sk);limb(s*28,y+3,11,s*e[0],e[1],7.500,sk);
+      limb(s*12,-30,8.500,s*12,3,6,sk);limb(s*11,-76,13.500,s*12,-32,10,NAVY);limb(s*12,6,6,s*12,12,5.500,"#f4f7fa")}
+    c.beginPath();c.moveTo(-31,y+2);c.quadraticCurveTo(-29,y+32,-20,-72);c.lineTo(20,-72);c.quadraticCurveTo(29,y+32,31,y+2);c.quadraticCurveTo(20,y-10,0,y-12);c.quadraticCurveTo(-20,y-10,-31,y+2);c.closePath();fill(SHIRT);box(-20,-80,40,10,3,"#2b2f36");
+    for(const s of[-1,1])limb(s*27,y+2,11.500,mix(s*28,s*e[0],.45),mix(y+3,e[1],.45),10,"#d94f45");
+    limb(0,y-8,8,0,y-18,7.500,skD);circ(-12.500,y-27,3,sk);circ(12.500,y-27,3,sk);c.beginPath();c.ellipse(0,y-27,12.500,14.500,0,0,TAU);fill("#3a2417");c.restore();
+    if(show==="hands")for(const s of[-1,1]){ring(s*h[0],h[1]-3,12);arrow(s*68,y+14,s*68,y-14)}
+    if(show==="elbow"&&u>.35){c.globalAlpha=min(1,(u-.35)*4);for(const s of[-1,1]){const w=atan2(e[1]-y-3,e[0]-28);dots([[s*28,y+3],[s*28,y+46]],4);dots([[s*28,y+3],[s*e[0],e[1]]],3);c.beginPath();if(s>0)c.arc(28,y+3,25,w,PI/2);else c.arc(-28,y+3,25,PI/2,PI-w);c.lineWidth=3.500;c.strokeStyle=HI;c.stroke()}c.globalAlpha=1}
+  }
+  pushTop.top=1;
+  // Dead Bug: erst hinterer Arm und vorderes Bein, dann umgekehrt, je drei Sekunden
+  function deadbug(u,show){
+    const go=show==="reach"||show==="low"||show==="turn",v=t=>go?key(t,[[0,0],[.3,0],[1.400,1],[1.700,1],[2.800,0],[3,0]])[0]:0,a=now<3?v(now):0,b=now<3?0:v(now-3);
+    const H=[14,-13],la=-PI/2,S=up(H,la),hand=k=>at(S[0],S[1],ARM,mix(-PI/2,-PI+.130,k)),leg=k=>{const t=mix(-PI/2,-.230,k),K=at(H[0],H[1],45,t),q=mix(0,-.080,k);return[K,at(K[0],K[1],43,q)]},[K,A]=leg(a),[K2,A2]=leg(b),k=max(a,b);
+    shade(0,116);box(-116,0,232,5,2.500,"#2f6fb0");
+    person({H,la,A,K,A2:shift(A2,4),K2:shift(K2,4),W:hand(b),W2:shift(hand(a),4),n:la,look:la,fa:-PI/2,fa2:-PI/2,belly:show==="back"});
+    if(show==="start"){dots([[S[0]+12,-22],[S[0]+12,-72]],5);dots([[H[0]-18,-14],[H[0]-18,-60]],5)}
+    if(show==="back"||show==="low"){c.globalAlpha=.7+.3*sin(now*3);line([[-34,3],[8,3]],4.500,HI);c.globalAlpha=1;arrow(-12,-52,-12,-32)}
+    if(show==="reach"&&k>.1){const h=hand(k),f=leg(k)[1];ring(h[0],h[1],11);ring(f[0]+2,f[1]-6,15)}
+    if(show==="turn"&&k>.1){const h=hand(k),f=leg(k)[1];ring(h[0],h[1],11);ring(f[0]+2,f[1]-6,15)}
+  }
+  // Rudergerät: erst Beine, dann Rücken, dann Arme, zurück umgekehrt. Ein Zug dauert drei Sekunden.
+  function rower(u,show){
+    const t=show==="catch"?0:now%3/3,[legs]=key(t,[[0,0],[.300,1],[.660,1],[1,0]]),[back]=key(t,[[0,0],[.170,0],[.370,1],[.530,1],[.680,0],[1,0]]),[pull]=key(t,[[0,0],[.270,0],[.420,1],[.460,1],[.570,0],[1,0]]);
+    const A=[46,-33],H=[mix(12,-38,legs),-46],la=mix(.440,-.260,back),S=up(H,la),y=-76,W=[mix(S[0]+Math.sqrt(63.500**2-(y-S[1])**2),S[0]+27,pull),y];
+    shade(20,118);
+    // Schiene, Fußbrett, Schwungrad und Anzeige
+    line([[-88,-26],[-88,2]],5,STEEL);line([[-98,3],[-78,3]],5,STEEL);line([[82,-26],[82,2]],5,STEEL);line([[70,3],[140,3]],5,STEEL);box(-96,-32,180,7,3,"#b9cad6");
+    circ(116,-38,30,PAD);circ(116,-38,25,"#33454e");for(let i=0;i<8;i++){const p=at(116,-38,23,i*TAU/8+now*5);line([[116,-38],p],2,STEEL)}circ(116,-38,6,"#dfe7ec");
+    line([[104,-60],[86,-108]],4.500,STEEL);box(74,-122,24,16,3,PAD);box(77,-119,18,10,1.500,"#8fb9b4");line([[104,-62],[W[0],W[1]]],1.800,"#17252b");
+    poly([[36,-24],[44,-24],[66,-56],[60,-58]],STEEL);box(H[0]-15,-37,30,6,3,PAD);
+    person({H,la,A,W,n:la*.6+.050,look:la*.4,fa:-.850,fa2:-.850,A2:shift(A,5)},()=>line([[W[0],W[1]-6],[W[0],W[1]+6]],5,PAD));
+    const K=knee(H,A);
+    if(show==="catch"){dots([[K[0]-16,K[1]+4],[A[0]-16,A[1]-2]],4);ring(A[0]+8,A[1]-1,13)}
+    if(show==="legs"&&t<.32&&t>.02)arrow(H[0]-22,-46,H[0]-46,-46);
+    if(show==="legs"&&t<.32)dots([H,K,A],8);
+    if(show==="pull"){if(back>.1&&t<.5)spine(H,la);if(pull>.3)ring(W[0],W[1],12)}
+    if(show==="return"&&t>.46){const n=t<.57?1:t<.680?2:3;if(n===1)arrow(W[0]+12,W[1]-14,W[0]+36,W[1]-14);if(n===2)arrow(S[0]+4,S[1]-48,S[0]+28,S[1]-48);if(n===3)arrow(K[0],K[1]+30,K[0],K[1]+4)}
+    if(show==="easy")spine(H,la);
+  }
+  // Bike: Ferse auf dem unteren Pedal zeigt die richtige Sattelhöhe
+  function bike(u,show){
+    const fit=show==="seat",a=fit?PI/2:now*(show==="easy"?3.200:4.500)+PI/2,X=0,Y=-36,H=[-24,-114],la=.560,S=up(H,la),G=[52,-124];
+    const foot=q=>{const p=at(X,Y,15,q);return[p,fit&&q===a?[p[0]+3,p[1]-13]:[p[0]-9,p[1]-14]]},[P,A]=foot(a),[P2,A2]=foot(a+PI);
+    shade(6,100);line([[-58,2],[-34,2]],6,STEEL);line([[74,2],[98,2]],6,STEEL);line([[-46,0],[X,Y],[86,0]],5.500,STEEL);
+    circ(58,-40,29,PAD);circ(58,-40,24,"#33454e");for(let i=0;i<8;i++){const p=at(58,-40,22,i*TAU/8+(fit?0:a*2));line([[58,-40],p],2,STEEL)}circ(58,-40,6,"#dfe7ec");
+    line([[X,Y],[-20,-88]],6.500,STEEL);line([[-20,-88],[-25,-102]],4,"#dfe7ec");line([[X,Y],[40,-88]],6.500,STEEL);line([[40,-88],[44,-118]],4.500,"#dfe7ec");line([[42,-118],G,[62,-126]],5,PAD);line([[44,-116],[60,-144]],3,STEEL);box(50,-156,22,15,3,PAD);box(53,-153,16,9,1.500,"#8fb9b4");
+    line([[X,Y],P2],4,"#59646e");box(P2[0]-8,P2[1]-2,16,4,1.500,"#59646e");
+    person({H,la,A,A2:shift(A2,2),W:G,W2:shift(G,4),n:.350,look:.200,fa:fit?0:.120,fa2:.120},()=>{});
+    // Sattel und vordere Kurbel
+    limb(H[0]-12,H[1]+14,4.500,H[0]+10,H[1]+13,2.500,PAD);circ(X,Y,9,"#2c353d");line([[X,Y],P],4.500,"#2c353d");box(P[0]-8,P[1]-2,16,4,1.500,"#2c353d");
+    const K=knee(H,A);
+    if(fit){dots([H,A],8);ring(P[0]+1,P[1]-4,14);arrow(-62,-88,-62,-112);arrow(-62,-88,-62,-64)}
+    if(show==="ball"){ring(P[0],P[1]-2,13);const d=sin(a);if(d>.7){c.globalAlpha=min(1,(d-.7)*5);dots([H,K,A],8);c.globalAlpha=1}}
+    if(show==="long"){spine(H,la);const E=elbow(S,G);ring(E[0],E[1],13)}
+    if(show==="round"){c.beginPath();c.arc(X,Y,24,a-2.200,a-.3);c.lineWidth=4;c.strokeStyle=HI;c.stroke();ring(H[0],H[1],19)}
+  }
   let now=0,rising=false;
-  const DEMO={squat:[[5,front,"feet",0],[5,side,"brace",0],[6,side,"back",1],[6,front,"knee",1],[6,side,"heel",1]],
-    bench:[[5,lying,"setup",0],[5,lying,"blades",0],[6,headEnd,"wrist",1],[6,above,"elbow",1],[6,lying,"push",1]]};
+  // Szene: [Sekunden, Zeichnung, Markierung, Bewegung 0/1, Ausschnitt (größer = weiter weg), Versatz nach rechts]
+  const DEMO={squat:[[5,front,"feet",0],[5,side,"brace",0,1,-4],[6,side,"back",1,1,-4],[6,front,"knee",1],[6,side,"heel",1,1,-4]],
+    bench:[[5,lying,"setup",0],[5,lying,"blades",0],[6,headEnd,"wrist",1],[6,above,"elbow",1],[6,lying,"push",1]],
+    deadlift:[[5,deadlift,"mid",0],[5,deadlift,"chest",0],[6,deadlift,"push",1],[6,deadlift,"path",1],[6,deadlift,"lock",1]],
+    bbrow:[[5,holdFront,"",0],[5,row,"hinge",0,1,6],[6,row,"pull",1,1,6],[6,row,"still",1,1,6],[6,row,"slow",1,1,6]],
+    swing:[[5,swing,"start",0,1,-8],[6,swing,"hinge",0,1,-20],[6,swing,"back",0,1,-20],[6,swing,"snap",0,1,-20],[6,swing,"top",0,1,-20]],
+    abwheel:[[5,abwheel,"under",0,1.050],[5,abwheel,"round",0,1.050],[6,abwheel,"out",1,1.050],[6,abwheel,"far",1,1.050],[6,abwheel,"home",1,1.050]],
+    pullover:[[5,pullover,"lie",0],[5,pullover,"grip",0],[6,pullover,"down",1],[6,pullover,"ribs",1],[6,pullover,"pull",1]],
+    bandpull:[[5,pulldown,"fix",0,1.200],[5,pulldown,"lean",0,1.200],[6,pulldown,"arc",1,1.200],[6,pulldown,"calm",1,1.200],[6,pulldown,"slow",1,1.200]],
+    ohp:[[5,pressFront,"grip",0,1.240],[5,pressSide,"tight",0,1.240],[6,pressSide,"face",1,1.240],[6,pressSide,"over",1,1.240],[6,pressFront,"down",1,1.240]],
+    pushup:[[5,pushTop,"hands",0],[5,pushup,"line",0,1,4],[6,pushup,"low",1,1,4],[6,pushTop,"elbow",1],[6,pushup,"push",1,1,4]],
+    deadbug:[[5,deadbug,"start",0,1.040],[5,deadbug,"back",0,1.040],[6,deadbug,"reach",0,1.040],[6,deadbug,"low",0,1.040],[6,deadbug,"turn",0,1.040]],
+    warmup:[[5,rower,"catch",0,1.120,-26],[6,rower,"legs",0,1.120,-26],[6,rower,"pull",0,1.120,-26],[6,rower,"return",0,1.120,-26],[6,rower,"easy",0,1.120,-26]],
+    cooldown:[[5,bike,"seat",0,1.070],[6,bike,"ball",0,1.070],[6,bike,"long",0,1.070],[6,bike,"round",0,1.070],[6,bike,"easy",0,1.070]]};
   // Zeichnet ein Übungsvideo und gibt zurück, welcher Hinweis gerade dran ist
   function demo(ctx,W,H,name,time){
-    const L=DEMO[name],sum=L.reduce((a,x)=>a+x[0],0);let t=time%sum,i=0;while(t>=L[i][0])t-=L[i++][0];
-    const one=(j,q)=>{const[,f,show,go]=L[j],S=min(H/232,W/236),y=H*.885;now=q;rising=go&&q>3.200;c.save();c.translate(W/2-(f===side?4*S:0),y);c.scale(S,S);(f===above?floorTop:room)(q*.4+j*3,W/2/S+4,-y/S-4,(H-y)/S+4);f(go?rep(q):0,show);c.restore()};
+    edge=name!=="squat"&&name!=="bench";const L=DEMO[name],sum=L.reduce((a,x)=>a+x[0],0);let t=time%sum,i=0;while(t>=L[i][0])t-=L[i++][0];
+    const one=(j,q)=>{const[,f,show,go,z=1,dx=0]=L[j],S=min(H/232,W/236)/z,y=H*.885;now=q;rising=go&&q>3.200;c.save();c.translate(W/2+dx*S,y);c.scale(S,S);(f.top?floorTop:room)(q*.4+j*3,W/2/S+4+abs(dx),-y/S-4,(H-y)/S+4);f(go?rep(q):0,show);c.restore()};
     c=ctx;one(i,t);
     const k=t-L[i][0]+.5;if(k>0){
       const w=ctx.canvas.width,h=ctx.canvas.height;if(buf.width!==w||buf.height!==h){buf.width=w;buf.height=h}
