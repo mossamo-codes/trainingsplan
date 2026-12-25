@@ -606,6 +606,7 @@ const remember=(k,v)=>{try{if(v===undefined)return localStorage.getItem("trainin
 // Änderungsprotokoll im Profil, neueste Version zuerst. Bei jeder Änderung oben einen Eintrag ergänzen, dazu CHANGELOG.md.
 // Zeile = [Deutsch, Englisch, Rumänisch], mit 1 dahinter nur für Premium sichtbar
 const LOG=[
+{v:"0.14.2",d:"2026-12-24",x:[["Im Training bleibt der Bildschirm an, auch zwischen den Pausen. Auf dem iPhone braucht die App auf dem Home-Bildschirm dafür iOS 18.4 oder neuer","The screen stays on during your workout, not just while the rest timer runs. On iPhone, the Home Screen app needs iOS 18.4 or later for this","Ecranul rămâne aprins în timpul antrenamentului, nu doar cât merge pauza. Pe iPhone, aplicația de pe ecranul principal are nevoie de iOS 18.4 sau mai nou"]]},
 {v:"0.14.1",d:"2026-12-23",x:[["Rangliste: Auf zwei Handys stimmen die Medaillen jetzt immer, und alte Tippfehler wie 8050 kg geben keine Medaille","Leaderboard: medals now stay correct on two phones, and old typos such as 8050 kg no longer earn a medal","Clasament: medaliile sunt acum corecte și pe două telefoane, iar greșelile vechi, de exemplu 8050 kg, nu mai aduc medalii"]]},
 {v:"0.14.0",d:"2026-12-23",x:[["Rangliste: Vergleiche deine Medaillen mit den anderen, zu finden unter „Verlauf“. Mitmachen ist freiwillig, die anderen sehen nur deinen Namen und deine Medaillen","Leaderboard: compare your medals with others, shown under “History”. Joining is optional, and others only see your name and your medals","Clasament: compară-ți medaliile cu ale celorlalți, în „Istoric”. Participarea este opțională, iar ceilalți văd doar numele și medaliile tale"]]},
 {v:"0.13.0",d:"2026-12-23",x:[["Neuer Rekord? Nach dem Speichern springt ein Pokal auf. Dazu gibt es Medaillen von Blech bis Platin, alle zu sehen unter „Verlauf“","New record? A trophy pops up after you save. There are also medals from tin to platinum, all shown under “History”","Record nou? După salvare apare un trofeu. Primești și medalii, de la tablă la platină, toate în „Istoric”"]]},
@@ -2373,17 +2374,32 @@ function flag(box,x){
   const p=document.createElement("p");p.className="bad";p.setAttribute("role","alert");p.textContent=x.t;i.closest(".row").after(p);
   i.focus({preventScroll:true});i.scrollIntoView({block:"center"});
 }
-const REST=120;let done=each(()=>({})),T=null,ac=null,hideT=0,wl=null;
+const REST=120;let done=each(()=>({})),T=null,ac=null,hideT=0;
+// Solange der Bereich Training offen ist oder die Pause läuft, bleibt der Bildschirm an.
+// Das Handy gibt die Sperre selbst frei, sobald die App in den Hintergrund geht. Beim Zurückkommen und bei jedem Tippen wird sie neu geholt.
+let wl=null,wlBusy=false;
+const wantAwake=()=>!!ME&&!document.hidden&&(view==="train"||!!T);
+async function awake(){
+  if(wlBusy||!navigator.wakeLock)return;
+  const want=wantAwake(),old=wl;
+  if(want===(!!old&&!old.released))return;
+  wlBusy=true;
+  try{if(want)wl=await navigator.wakeLock.request("screen");else{wl=null;await old.release()}}catch(e){}
+  wlBusy=false;
+  // In der Zwischenzeit kann der Bereich gewechselt haben
+  if(wantAwake()!==want)awake();
+}
+document.addEventListener("visibilitychange",awake);
+document.addEventListener("click",awake);
 function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}catch(e){}}
 const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 function startTimer(sec,label){
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  try{navigator.wakeLock?.request("screen").then(l=>wl=l).catch(()=>{})}catch(e){}
-  clearTimeout(hideT);T={end:Date.now()+sec*1000,label,last:null};
+  clearTimeout(hideT);T={end:Date.now()+sec*1000,label,last:null};awake();
   $("tl").textContent=label;$("tm").classList.remove("end");$("bar").classList.add("show");document.body.classList.add("tim");tick();
 }
 function stopTimer(msg){
-  T=null;try{wl?.release();wl=null}catch(e){}
+  T=null;awake();
   if(msg){$("tm").textContent=msg;$("tm").classList.add("end");hideT=setTimeout(()=>{$("bar").classList.remove("show");document.body.classList.remove("tim")},4000)}
   else{$("bar").classList.remove("show");document.body.classList.remove("tim")}
 }
@@ -2902,7 +2918,7 @@ function go(v){
   // Ohne Trainingstage geht es nicht ins Training
   if((v==="train"||v==="prem")&&needDays()&&!ed||v==="users"&&!isAdmin())v="home";
   if(v!=="train"&&show.on){show.on=false;playDemo()}
-  view=v;document.body.dataset.view=v;
+  view=v;document.body.dataset.view=v;awake();
   document.querySelectorAll("[data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   for(const i of ["msg","kgMsg","pMsg","picMsg"])$(i).textContent="";
   if(v==="home")renderHome();
